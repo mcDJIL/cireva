@@ -20,6 +20,8 @@ export const CLAIM_ERRORS = {
   BUDGET_INSUFFICIENT: [409, "Alokasi program tidak mencukupi. Tidak ada penerimaan atau poin yang dicatat."],
   IDEMPOTENCY_CONFLICT: [409, "Kunci permintaan sudah digunakan untuk data yang berbeda."],
   MATERIAL_MISMATCH: [409, "Kategori material tidak sesuai katalog. Tolak atau tinjau kemasan."],
+  BATCH_CONFLICT: [409, "Item tidak dapat digabungkan atau sudah berada dalam batch."],
+  MASS_CONSTRAINT: [400, "Periksa berat batch dan isi alasan untuk selisih massa."],
   SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
 } as const;
 

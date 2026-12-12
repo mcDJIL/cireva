@@ -8,6 +8,10 @@ export function createEvidenceStorageClient() {
   return createRecognitionAdminClient().storage.from("claim-evidence");
 }
 
+export function createRecoveryStorageClient() {
+  return createRecognitionAdminClient().storage.from("recovery-evidence");
+}
+
 /** Only the trusted record_vision_result RPC uses this for recognition writes. */
 export function createRecognitionAdminClient() {
   if (typeof window !== "undefined") throw new Error("SERVER_ONLY");

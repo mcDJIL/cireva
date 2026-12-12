@@ -3,6 +3,38 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      batches: {
+        Row: { id: string; brand_id: string; partner_id: string; processor_id: string; material_category: Database["public"]["Enums"]["material_category"]; status: Database["public"]["Enums"]["batch_status"]; dispatched_at: string | null; received_at: string | null; closed_at: string | null; is_demo: boolean; created_at: string; updated_at: string };
+        Insert: { id?: string; brand_id: string; partner_id: string; processor_id: string; material_category: Database["public"]["Enums"]["material_category"]; status?: Database["public"]["Enums"]["batch_status"]; dispatched_at?: string | null; received_at?: string | null; closed_at?: string | null; is_demo?: boolean; created_at?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["batches"]["Row"]>; Relationships: [
+          { foreignKeyName: "batches_brand_id_fkey"; columns: ["brand_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
+          { foreignKeyName: "batches_partner_id_fkey"; columns: ["partner_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
+          { foreignKeyName: "batches_processor_id_fkey"; columns: ["processor_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
+        ];
+      };
+      batch_items: {
+        Row: { batch_id: string; claim_id: string; created_at: string }; Insert: { batch_id: string; claim_id: string; created_at?: string }; Update: Partial<Database["public"]["Tables"]["batch_items"]["Row"]>; Relationships: [
+          { foreignKeyName: "batch_items_batch_id_fkey"; columns: ["batch_id"]; isOneToOne: false; referencedRelation: "batches"; referencedColumns: ["id"] },
+          { foreignKeyName: "batch_items_claim_id_fkey"; columns: ["claim_id"]; isOneToOne: true; referencedRelation: "claims"; referencedColumns: ["id"] },
+        ];
+      };
+      recovery_evidence: {
+        Row: { id: string; batch_id: string; processor_user_id: string; private_path: string; sha256: string; created_at: string };
+        Insert: { id?: string; batch_id: string; processor_user_id: string; private_path: string; sha256: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["recovery_evidence"]["Row"]>; Relationships: [
+          { foreignKeyName: "recovery_evidence_batch_id_fkey"; columns: ["batch_id"]; isOneToOne: false; referencedRelation: "batches"; referencedColumns: ["id"] },
+          { foreignKeyName: "recovery_evidence_processor_user_id_fkey"; columns: ["processor_user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
+      recovery_events: {
+        Row: { id: string; batch_id: string; processor_user_id: string; event_type: "RECEIPT" | "OUTCOME"; received_weight_g: number | null; recovered_weight_g: number | null; residual_weight_g: number | null; evidence_id: string; evidence_path: string; reason: string | null; recorded_at: string };
+        Insert: { id?: string; batch_id: string; processor_user_id: string; event_type: "RECEIPT" | "OUTCOME"; received_weight_g?: number | null; recovered_weight_g?: number | null; residual_weight_g?: number | null; evidence_id: string; evidence_path: string; reason?: string | null; recorded_at?: string };
+        Update: Partial<Database["public"]["Tables"]["recovery_events"]["Row"]>; Relationships: [
+          { foreignKeyName: "recovery_events_batch_id_fkey"; columns: ["batch_id"]; isOneToOne: false; referencedRelation: "batches"; referencedColumns: ["id"] },
+          { foreignKeyName: "recovery_events_processor_user_id_fkey"; columns: ["processor_user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "recovery_events_evidence_id_fkey"; columns: ["evidence_id"]; isOneToOne: false; referencedRelation: "recovery_evidence"; referencedColumns: ["id"] },
+        ];
+      };
       verifications: {
         Row: { id: string; claim_id: string; partner_user_id: string; point_id: string; result: "ACCEPTED" | "REJECTED"; measured_weight_g: number | null; material_confirmed: Database["public"]["Enums"]["material_category"] | null; physical_checked: boolean; reason: string | null; verified_at: string };
         Insert: { id?: string; claim_id: string; partner_user_id: string; point_id: string; result: "ACCEPTED" | "REJECTED"; measured_weight_g?: number | null; material_confirmed?: Database["public"]["Enums"]["material_category"] | null; physical_checked: boolean; reason?: string | null; verified_at?: string };
@@ -683,6 +715,14 @@ export type Database = {
       };
     };
     Functions: {
+      create_batch: { Args: { p_claim_ids: string[]; p_processor_id: string; p_idempotency_key: string }; Returns: Json };
+      dispatch_batch: { Args: { p_batch_id: string; p_idempotency_key: string }; Returns: Json };
+      receive_batch: { Args: { p_batch_id: string; p_received_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
+      record_outcome: { Args: { p_batch_id: string; p_recovered_weight_g: number; p_residual_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
+      get_batch: { Args: { p_batch_id: string }; Returns: Json };
+      list_batches: { Args: { p_role: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
+      register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
       accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };
       reject_claim: { Args: { p_claim_id: string; p_token_hash: string; p_reason: string; p_idempotency_key: string }; Returns: Json };
       confirm_claim: { Args: { p_claim_id: string; p_candidate_id: string; p_token_hash: string }; Returns: Json };
@@ -728,6 +768,8 @@ export type Database = {
       };
     };
     Enums: {
+      batch_status: "OPEN" | "IN_TRANSIT" | "RECEIVED" | "RECOVERED" | "PARTIALLY_RECOVERED" | "NOT_RECOVERED";
+      recovery_event_type: "RECEIPT" | "OUTCOME";
       verification_result: "ACCEPTED" | "REJECTED";
       campaign_status: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
       ledger_direction: "CREDIT" | "DEBIT";
@@ -873,6 +915,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      batch_status: ["OPEN", "IN_TRANSIT", "RECEIVED", "RECOVERED", "PARTIALLY_RECOVERED", "NOT_RECOVERED"],
+      recovery_event_type: ["RECEIPT", "OUTCOME"],
       verification_result: ["ACCEPTED", "REJECTED"],
       campaign_status: ["DRAFT", "ACTIVE", "PAUSED", "CLOSED"],
       ledger_direction: ["CREDIT", "DEBIT"],
