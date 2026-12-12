@@ -21,6 +21,14 @@ const responseSchema = z.object({
 
 export type FetchLike = typeof fetch;
 
+export function isLoopbackUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash
+      && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  } catch { return false; }
+}
+
 function review(reason: string): VisionResult {
   return {
     source: "MANUAL_REVIEW",
@@ -57,6 +65,7 @@ export function createLocalVisionProvider(options: {
   return {
     name: "local-clip",
     async identify({ image, catalog, timeoutMs }): Promise<VisionResult> {
+      if (!isLoopbackUrl(options.url)) return review("vision_remote_not_approved");
       if (image.length === 0) return review("vision_image_missing");
       if (image.length > MAX_IMAGE_BYTES) return review("vision_image_too_large");
       if (catalog.length === 0) return review("vision_catalog_empty");
@@ -67,6 +76,9 @@ export function createLocalVisionProvider(options: {
       try {
         const response = await fetchImpl(endpoint, {
           method: "POST",
+          redirect: "error",
+          credentials: "omit",
+          cache: "no-store",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             imageBase64: Buffer.from(image).toString("base64"),

@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generateTypes = process.argv.includes("--types");
 const skipTests = process.argv.includes("--skip-tests");
+const recognitionOnly = process.argv.includes("--recognition-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -173,15 +174,18 @@ try {
   }
 
   if (!skipTests) {
-    console.log("[test:db] running RLS and catalog tests");
+    console.log(recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
     execFileSync(
       process.execPath,
       [
         "--test",
         "--test-concurrency=1",
-        "tests/integration/rls.test.mjs",
-        "tests/integration/catalog.test.mjs",
-        "tests/integration/claims.test.mjs",
+        ...(recognitionOnly ? [] : [
+          "tests/integration/rls.test.mjs",
+          "tests/integration/catalog.test.mjs",
+          "tests/integration/claims.test.mjs",
+        ]),
+        "tests/integration/recognition.test.mjs",
       ],
       {
         cwd: repoRoot,

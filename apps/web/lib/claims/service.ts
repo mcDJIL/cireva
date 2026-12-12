@@ -9,7 +9,7 @@ import { captureSchema, claimListSchema, createdClaimSchema, encodeClaimCursor }
 type Db = SupabaseClient<Database>;
 export type EvidenceStorage = Pick<ReturnType<Db["storage"]["from"]>, "upload" | "remove">;
 
-export async function consumeRequestSlot(db: Db, operation: "claim_upload" | "evidence_read") {
+export async function consumeRequestSlot(db: Db, operation: "claim_upload" | "evidence_read" | "review_read") {
   const { data, error } = await db.rpc("consume_claim_request_slot", { p_operation: operation });
   if (error) throwDatabaseError(error);
   if (!data) throw new ClaimError("RATE_LIMITED");

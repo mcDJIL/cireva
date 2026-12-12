@@ -9,6 +9,9 @@ export const CLAIM_ERRORS = {
   RATE_LIMITED: [429, "Terlalu banyak permintaan. Coba lagi nanti."],
   DUPLICATE_REQUEST: [409, "Gambar ini sudah digunakan untuk klaim."],
   INVALID_STATE: [409, "Status klaim tidak mengizinkan tindakan ini."],
+  VERSION_CONFLICT: [409, "Klaim telah berubah. Muat ulang status terbaru."],
+  IDENTIFICATION_IN_PROGRESS: [409, "Identifikasi sedang berlangsung. Coba lagi sebentar."],
+  INVALID_CANDIDATE: [400, "Pilih produk katalog yang masih memenuhi syarat."],
   SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
 } as const;
 

@@ -9,6 +9,27 @@ export function assertMutationOrigin(request: Request, appUrl = process.env.APP_
   if (request.headers.get("origin") !== origin) throw new ClaimError("FORBIDDEN");
 }
 
+export async function readClaimJson(request: Request): Promise<unknown> {
+  if (Number(request.headers.get("content-length")) > 4096) throw new ClaimError("PAYLOAD_TOO_LARGE");
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 4096) { await reader.cancel(); throw new ClaimError("PAYLOAD_TOO_LARGE"); }
+      chunks.push(value);
+    }
+    if (!size) return {};
+    if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") throw new ClaimError("UNSUPPORTED_MEDIA");
+    try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+    catch { throw new ClaimError("VALIDATION_ERROR"); }
+  } finally { reader.releaseLock(); }
+}
+
 /** Bound the complete multipart stream before formData() allocates its parts. */
 export async function readCaptureForm(request: Request): Promise<FormData> {
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("multipart/form-data;")) {

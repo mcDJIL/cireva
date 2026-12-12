@@ -651,6 +651,15 @@ export type Database = {
       };
     };
     Functions: {
+      begin_claim_identification: { Args: { p_claim_id: string }; Returns: Json };
+      record_vision_result: {
+        Args: { p_claim_id: string; p_consumer_id: string; p_lease_id: string; p_expected_version: number; p_result: Json };
+        Returns: Json;
+      };
+      review_claim: {
+        Args: { p_claim_id: string; p_decision: string; p_product_id: string | null; p_reason: string };
+        Returns: Json;
+      };
       has_staff_role: {
         Args: { allowed_roles: Database["public"]["Enums"]["staff_role"][] };
         Returns: boolean;

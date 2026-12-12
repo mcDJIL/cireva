@@ -13,7 +13,7 @@ const chatResponseSchema = z.object({
     .array(
       z.object({
         message: z.object({
-          content: z.string().min(1),
+          content: z.string().min(1).max(8192),
         }),
       }),
     )
@@ -90,18 +90,15 @@ export function detectImageMime(bytes: Uint8Array): string | null {
   return null;
 }
 
-export function isAllowedRemoteUrl(value: string): boolean {
+export const APPROVED_PROVIDER_HOSTS = ["ai.sumopod.com", "api.deepseek.com"] as const;
+
+export function isAllowedRemoteUrl(value: string, requiredHost?: string): boolean {
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:") return false;
-    const host = url.hostname;
-    return (
-      host.includes(".") &&
-      host !== "localhost" &&
-      !host.endsWith(".localhost") &&
-      host !== "127.0.0.1" &&
-      host !== "::1"
-    );
+    return url.protocol === "https:" && !url.username && !url.password && !url.port
+      && !url.href.includes("?") && !url.href.includes("#") && ["/", "/v1", "/v1/"].includes(url.pathname)
+      && APPROVED_PROVIDER_HOSTS.some((host) => host === url.hostname)
+      && (!requiredHost || url.hostname === requiredHost);
   } catch {
     return false;
   }
@@ -127,6 +124,24 @@ function parseMatchContent(content: string) {
   return parsed.success ? parsed.data : null;
 }
 
+async function readResponseJson(response: Response): Promise<unknown> {
+  const maximum = 32 * 1024;
+  if (Number(response.headers.get("content-length")) > maximum || !response.body) throw new Error("INVALID_RESPONSE");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maximum) { await reader.cancel(); throw new Error("INVALID_RESPONSE"); }
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } finally { reader.releaseLock(); }
+}
+
 /**
  * OpenAI-compatible remote gateway (DeepSeek, SumoPod, ...). Images are sent
  * inline as base64 data URLs and only after the team opted in through
@@ -150,12 +165,15 @@ export function createRemoteVisionProvider(options: {
   return {
     name: model,
     async identify({ image, catalog, timeoutMs: perCallTimeout }): Promise<VisionResult> {
+      // Validate here too: callers cannot bypass host approval through the constructor.
+      if (!isAllowedRemoteUrl(baseUrl)) return review("vision_base_url_not_allowed");
+      if (!model.trim() || model.length > 200) return review("vision_model_missing");
       if (image.length === 0) return review("vision_image_missing");
       if (image.length > REMOTE_MAX_IMAGE_BYTES) return review("vision_image_too_large");
       if (catalog.length === 0) return review("vision_catalog_empty");
 
       const mime = detectImageMime(image);
-      if (!mime) return review("vision_unsupported_image");
+      if (!mime || mime === "image/gif") return review("vision_unsupported_image");
 
       const catalogIds = new Set(catalog.map((entry) => entry.id));
       const budget = Math.min(
@@ -168,6 +186,9 @@ export function createRemoteVisionProvider(options: {
       try {
         const response = await fetchImpl(chatCompletionsUrl(baseUrl), {
           method: "POST",
+          redirect: "error",
+          credentials: "omit",
+          cache: "no-store",
           headers: {
             "content-type": "application/json",
             authorization: `Bearer ${options.apiKey}`,
@@ -214,7 +235,7 @@ export function createRemoteVisionProvider(options: {
         if (response.status === 429) return review("vision_rate_limited");
         if (!response.ok) return review("vision_http_error");
 
-        const envelope = chatResponseSchema.safeParse(await response.json());
+        const envelope = chatResponseSchema.safeParse(await readResponseJson(response));
         if (!envelope.success) return review("vision_invalid_response");
 
         const match = parseMatchContent(envelope.data.choices[0].message.content);
