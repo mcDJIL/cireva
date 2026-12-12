@@ -2,25 +2,24 @@
   "name": "cireva",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
   },
-  "dependencies": {
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+  "scripts": {
+    "dev": "npm run dev --workspace @cireva/web",
+    "build": "npm run build --workspace @cireva/web",
+    "start": "npm run start --workspace @cireva/web",
+    "lint": "npm run lint --workspace @cireva/web",
+    "typecheck": "npm run typecheck --workspace @cireva/web",
+    "test:db": "node scripts/test-db.mjs",
+    "db:types": "node scripts/test-db.mjs --types --skip-tests",
+    "smoke:auth": "node --env-file=.env scripts/smoke-auth.mjs",
+    "seed:auth": "node --env-file=.env scripts/seed-auth.mjs --demo"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "pg": "^8.23.1"
   }
 }
