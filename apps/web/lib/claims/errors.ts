@@ -7,11 +7,16 @@ export const CLAIM_ERRORS = {
   PAYLOAD_TOO_LARGE: [413, "Ukuran gambar maksimal 5 MB."],
   UNSUPPORTED_MEDIA: [415, "Gunakan gambar JPEG, PNG, atau WebP."],
   RATE_LIMITED: [429, "Terlalu banyak permintaan. Coba lagi nanti."],
-  DUPLICATE_REQUEST: [409, "Gambar ini sudah digunakan untuk klaim."],
+  DUPLICATE_REQUEST: [409, "Permintaan ini sudah tercatat."],
   INVALID_STATE: [409, "Status klaim tidak mengizinkan tindakan ini."],
   VERSION_CONFLICT: [409, "Klaim telah berubah. Muat ulang status terbaru."],
   IDENTIFICATION_IN_PROGRESS: [409, "Identifikasi sedang berlangsung. Coba lagi sebentar."],
   INVALID_CANDIDATE: [400, "Pilih produk katalog yang masih memenuhi syarat."],
+  RATE_UNAVAILABLE: [409, "Tarif program tidak tersedia untuk produk ini."],
+  CLAIM_EXPIRED: [409, "Klaim telah kedaluwarsa. Mulai klaim baru."],
+  TOKEN_EXPIRED: [409, "QR kedaluwarsa. Minta konsumen membuat QR pengganti."],
+  TOKEN_REVOKED: [409, "QR telah diganti. Gunakan QR terbaru."],
+  TOKEN_USED: [409, "QR sudah digunakan."],
   SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
 } as const;
 

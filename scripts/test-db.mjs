@@ -16,6 +16,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const generateTypes = process.argv.includes("--types");
 const skipTests = process.argv.includes("--skip-tests");
 const recognitionOnly = process.argv.includes("--recognition-only");
+const qrOnly = process.argv.includes("--qr-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -174,18 +175,19 @@ try {
   }
 
   if (!skipTests) {
-    console.log(recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
+    console.log(qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
     execFileSync(
       process.execPath,
       [
         "--test",
         "--test-concurrency=1",
-        ...(recognitionOnly ? [] : [
+        ...(recognitionOnly || qrOnly ? [] : [
           "tests/integration/rls.test.mjs",
           "tests/integration/catalog.test.mjs",
           "tests/integration/claims.test.mjs",
         ]),
-        "tests/integration/recognition.test.mjs",
+        ...(qrOnly ? [] : ["tests/integration/recognition.test.mjs"]),
+        ...(recognitionOnly ? [] : ["tests/integration/qr.test.mjs"]),
       ],
       {
         cwd: repoRoot,

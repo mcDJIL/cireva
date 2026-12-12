@@ -5,6 +5,7 @@ import type { Database } from "../db/types.ts";
 import { ClaimError, throwDatabaseError } from "./errors.ts";
 import { MAX_IMAGE_BYTES, normalizeClaimImage } from "./image.ts";
 import { captureSchema, claimListSchema, createdClaimSchema, encodeClaimCursor } from "./validation.ts";
+import { withClaimExpiry } from "./expiry.ts";
 
 type Db = SupabaseClient<Database>;
 export type EvidenceStorage = Pick<ReturnType<Db["storage"]["from"]>, "upload" | "remove">;
@@ -58,7 +59,10 @@ const CLAIM_FIELDS = "id,point_id,product_id,status,expires_at,version,is_demo,c
 export async function listClaims(db: Db, userId: string, filters: z.infer<typeof claimListSchema>) {
   let query = db.from("claims").select(CLAIM_FIELDS).eq("consumer_id", userId)
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(filters.limit + 1);
-  if (filters.status) query = query.eq("status", filters.status);
+  const now = new Date().toISOString();
+  if (filters.status === "EXPIRED") query = query.in("status", ["EXPIRED", "READY_FOR_DROPOFF"]).lte("expires_at", now);
+  else if (filters.status === "READY_FOR_DROPOFF") query = query.eq("status", filters.status).gt("expires_at", now);
+  else if (filters.status) query = query.eq("status", filters.status);
   if (filters.from) query = query.gte("created_at", filters.from);
   if (filters.to) query = query.lt("created_at", filters.to);
   if (filters.cursor) {
@@ -68,7 +72,7 @@ export async function listClaims(db: Db, userId: string, filters: z.infer<typeof
   }
   const { data, error } = await query;
   if (error) throwDatabaseError(error);
-  const items = (data ?? []).slice(0, filters.limit);
+  const items = (data ?? []).slice(0, filters.limit).map((claim) => withClaimExpiry(claim));
   const last = items.at(-1);
   return { items, next_cursor: (data?.length ?? 0) > filters.limit && last ? encodeClaimCursor(last) : null };
 }
@@ -77,7 +81,7 @@ export async function getClaim(db: Db, userId: string, id: string) {
   const { data, error } = await db.from("claims").select(CLAIM_FIELDS).eq("id", id).eq("consumer_id", userId).maybeSingle();
   if (error) throwDatabaseError(error);
   if (!data) throw new ClaimError("NOT_FOUND");
-  return data;
+  return withClaimExpiry(data);
 }
 
 /** RLS also checks evidence access; reviewers see only the current review queue. */

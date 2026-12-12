@@ -3,6 +3,13 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      dropoff_tokens: {
+        Row: { id: string; claim_id: string; token_hash: string; expires_at: string; used_at: string | null; revoked_at: string | null; created_at: string };
+        ComputedFields: never;
+        Insert: { id?: string; claim_id: string; token_hash: string; expires_at: string; used_at?: string | null; revoked_at?: string | null; created_at?: string };
+        Update: { id?: string; claim_id?: string; token_hash?: string; expires_at?: string; used_at?: string | null; revoked_at?: string | null; created_at?: string };
+        Relationships: [{ foreignKeyName: "dropoff_tokens_claim_id_fkey"; columns: ["claim_id"]; isOneToOne: false; referencedRelation: "claims"; referencedColumns: ["id"] }];
+      };
       campaign_rates: {
         Row: {
           campaign_id: string;
@@ -651,6 +658,9 @@ export type Database = {
       };
     };
     Functions: {
+      confirm_claim: { Args: { p_claim_id: string; p_candidate_id: string; p_token_hash: string }; Returns: Json };
+      reissue_dropoff_token: { Args: { p_claim_id: string; p_token_hash: string }; Returns: Json };
+      lookup_dropoff: { Args: { p_token_hash: string }; Returns: Json };
       begin_claim_identification: { Args: { p_claim_id: string }; Returns: Json };
       record_vision_result: {
         Args: { p_claim_id: string; p_consumer_id: string; p_lease_id: string; p_expected_version: number; p_result: Json };
