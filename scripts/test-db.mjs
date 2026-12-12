@@ -19,6 +19,7 @@ const recognitionOnly = process.argv.includes("--recognition-only");
 const qrOnly = process.argv.includes("--qr-only");
 const verificationOnly = process.argv.includes("--verification-only");
 const batchOnly = process.argv.includes("--batch-only");
+const brandOnly = process.argv.includes("--brand-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -177,21 +178,22 @@ try {
   }
 
   if (!skipTests) {
-    console.log(batchOnly ? "[test:db] running focused T15 settlement checks" : verificationOnly ? "[test:db] running focused T12 transaction checks" : qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
+    console.log(brandOnly ? "[test:db] running focused T17 brand analytics checks" : batchOnly ? "[test:db] running focused T15 settlement checks" : verificationOnly ? "[test:db] running focused T12 transaction checks" : qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
     execFileSync(
       process.execPath,
       [
         "--test",
         "--test-concurrency=1",
-        ...(recognitionOnly || qrOnly || verificationOnly || batchOnly ? [] : [
+        ...(recognitionOnly || qrOnly || verificationOnly || batchOnly || brandOnly ? [] : [
           "tests/integration/rls.test.mjs",
           "tests/integration/catalog.test.mjs",
           "tests/integration/claims.test.mjs",
         ]),
-        ...(qrOnly || verificationOnly || batchOnly ? [] : ["tests/integration/recognition.test.mjs"]),
-        ...(recognitionOnly || verificationOnly || batchOnly ? [] : ["tests/integration/qr.test.mjs"]),
-        ...(recognitionOnly || qrOnly || batchOnly ? [] : ["tests/integration/verification.test.mjs"]),
-        ...(recognitionOnly || qrOnly || verificationOnly ? [] : ["tests/integration/settlement.test.mjs"]),
+        ...(qrOnly || verificationOnly || batchOnly || brandOnly ? [] : ["tests/integration/recognition.test.mjs"]),
+        ...(recognitionOnly || verificationOnly || batchOnly || brandOnly ? [] : ["tests/integration/qr.test.mjs"]),
+        ...(recognitionOnly || qrOnly || batchOnly || brandOnly ? [] : ["tests/integration/verification.test.mjs"]),
+        ...(recognitionOnly || qrOnly || verificationOnly || brandOnly ? [] : ["tests/integration/settlement.test.mjs"]),
+        ...(recognitionOnly || qrOnly || verificationOnly || batchOnly ? [] : ["tests/integration/z-brand.test.mjs"]),
       ],
       {
         cwd: repoRoot,

@@ -720,6 +720,9 @@ export type Database = {
       receive_batch: { Args: { p_batch_id: string; p_received_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
       record_outcome: { Args: { p_batch_id: string; p_recovered_weight_g: number; p_residual_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
       get_batch: { Args: { p_batch_id: string }; Returns: Json };
+      get_brand_metrics: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null }; Returns: Json };
+      list_brand_batches: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null; p_status?: Database["public"]["Enums"]["batch_status"] | null; p_limit?: number; p_before?: string | null; p_before_id?: string | null }; Returns: Json };
+      get_brand_batch: { Args: { p_id: string }; Returns: Json };
       list_batches: { Args: { p_role: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
