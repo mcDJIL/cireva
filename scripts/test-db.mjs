@@ -181,6 +181,7 @@ try {
         "--test-concurrency=1",
         "tests/integration/rls.test.mjs",
         "tests/integration/catalog.test.mjs",
+        "tests/integration/claims.test.mjs",
       ],
       {
         cwd: repoRoot,

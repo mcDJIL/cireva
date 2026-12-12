@@ -1,0 +1,31 @@
+export const CLAIM_ERRORS = {
+  AUTH_REQUIRED: [401, "Silakan masuk terlebih dahulu."],
+  FORBIDDEN: [403, "Akun tidak memiliki akses untuk tindakan ini."],
+  NOT_FOUND: [404, "Klaim atau titik pengumpulan tidak ditemukan."],
+  VALIDATION_ERROR: [400, "Periksa kembali data yang dikirim."],
+  INVALID_IMAGE: [400, "Gambar tidak dapat dibaca. Ambil ulang foto kemasan."],
+  PAYLOAD_TOO_LARGE: [413, "Ukuran gambar maksimal 5 MB."],
+  UNSUPPORTED_MEDIA: [415, "Gunakan gambar JPEG, PNG, atau WebP."],
+  RATE_LIMITED: [429, "Terlalu banyak permintaan. Coba lagi nanti."],
+  DUPLICATE_REQUEST: [409, "Gambar ini sudah digunakan untuk klaim."],
+  INVALID_STATE: [409, "Status klaim tidak mengizinkan tindakan ini."],
+  SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
+} as const;
+
+export type ClaimErrorCode = keyof typeof CLAIM_ERRORS;
+
+export class ClaimError extends Error {
+  readonly code: ClaimErrorCode;
+  constructor(code: ClaimErrorCode) {
+    super(code);
+    this.name = "ClaimError";
+    this.code = code;
+  }
+}
+
+export function throwDatabaseError(error: { message: string }): never {
+  const code = Object.keys(CLAIM_ERRORS).find((key) => error.message === key);
+  // Never pass through database messages, details, paths, or user data.
+  if (code && code in CLAIM_ERRORS) throw new ClaimError(code as ClaimErrorCode);
+  throw new ClaimError("SERVICE_UNAVAILABLE");
+}

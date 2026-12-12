@@ -241,6 +241,13 @@ export type Database = {
             referencedRelation: "ledger_entries";
             referencedColumns: ["id"];
           },
+                  {
+            foreignKeyName: "ledger_entries_claim_fk";
+            columns: ["claim_id"];
+            isOneToOne: false;
+            referencedRelation: "claims";
+            referencedColumns: ["id"];
+          },
         ];
       };
       memberships: {
@@ -426,6 +433,185 @@ export type Database = {
         };
         Relationships: [];
       };
+          claim_images: {
+        Row: {
+          capture_source: Database["public"]["Enums"]["capture_source"];
+          captured_at: string;
+          claim_id: string;
+          created_at: string;
+          id: string;
+          phash: string | null;
+          private_path: string;
+          "sha256": string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capture_source: Database["public"]["Enums"]["capture_source"];
+          captured_at?: string;
+          claim_id: string;
+          created_at?: string;
+          id?: string;
+          phash?: string | null;
+          private_path: string;
+          "sha256": string;
+        };
+        Update: {
+          capture_source?: Database["public"]["Enums"]["capture_source"];
+          captured_at?: string;
+          claim_id?: string;
+          created_at?: string;
+          id?: string;
+          phash?: string | null;
+          private_path?: string;
+          "sha256"?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "claim_images_claim_id_fkey";
+            columns: ["claim_id"];
+            isOneToOne: true;
+            referencedRelation: "claims";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      claims: {
+        Row: {
+          campaign_rate_id: string | null;
+          consumer_id: string;
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          is_demo: boolean;
+          point_id: string;
+          product_id: string | null;
+          rate_snapshot: Json | null;
+          status: Database["public"]["Enums"]["claim_status"];
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_rate_id?: string | null;
+          consumer_id: string;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          point_id: string;
+          product_id?: string | null;
+          rate_snapshot?: Json | null;
+          status?: Database["public"]["Enums"]["claim_status"];
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          campaign_rate_id?: string | null;
+          consumer_id?: string;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          point_id?: string;
+          product_id?: string | null;
+          rate_snapshot?: Json | null;
+          status?: Database["public"]["Enums"]["claim_status"];
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "claims_campaign_rate_id_fkey";
+            columns: ["campaign_rate_id"];
+            isOneToOne: false;
+            referencedRelation: "campaign_rates";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "claims_consumer_id_fkey";
+            columns: ["consumer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "claims_point_id_fkey";
+            columns: ["point_id"];
+            isOneToOne: false;
+            referencedRelation: "collection_points";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "claims_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "catalog_products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "claims_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      vision_results: {
+        Row: {
+          candidates: NonNullable<Json>;
+          claim_id: string;
+          confidence: number | null;
+          created_at: string;
+          decision: Database["public"]["Enums"]["vision_decision"];
+          id: string;
+          model_version: string | null;
+          reasons: NonNullable<Json>;
+          reviewed_by: string | null;
+          source: Database["public"]["Enums"]["vision_source"];
+        };
+        ComputedFields: never;
+        Insert: {
+          candidates?: NonNullable<Json>;
+          claim_id: string;
+          confidence?: number | null;
+          created_at?: string;
+          decision: Database["public"]["Enums"]["vision_decision"];
+          id?: string;
+          model_version?: string | null;
+          reasons: NonNullable<Json>;
+          reviewed_by?: string | null;
+          source: Database["public"]["Enums"]["vision_source"];
+        };
+        Update: {
+          candidates?: NonNullable<Json>;
+          claim_id?: string;
+          confidence?: number | null;
+          created_at?: string;
+          decision?: Database["public"]["Enums"]["vision_decision"];
+          id?: string;
+          model_version?: string | null;
+          reasons?: NonNullable<Json>;
+          reviewed_by?: string | null;
+          source?: Database["public"]["Enums"]["vision_source"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vision_results_claim_id_fkey";
+            columns: ["claim_id"];
+            isOneToOne: false;
+            referencedRelation: "claims";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vision_results_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
     };
     Views: {
       campaign_funding_reconciliation: {
@@ -480,6 +666,20 @@ export type Database = {
         };
         Returns: boolean;
       };
+          consume_claim_request_slot: {
+        Args: {
+          p_operation: string;
+        };
+        Returns: boolean;
+      };
+      create_claim: {
+        Args: {
+          p_capture_source: Database["public"]["Enums"]["capture_source"];
+          p_point_id: string;
+          p_private_path: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       campaign_status: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
@@ -507,6 +707,10 @@ export type Database = {
       membership_role: "BRAND" | "PARTNER" | "PROCESSOR";
       org_type: "BRAND" | "PARTNER" | "PROCESSOR";
       staff_role: "REVIEWER" | "ADMIN";
+          capture_source: "CAMERA" | "MANUAL_REVIEW";
+      claim_status: "SCANNED" | "AWAITING_CONFIRMATION" | "REVIEW_REQUIRED" | "READY_FOR_DROPOFF" | "COLLECTED" | "IN_TRANSIT" | "RECEIVED_BY_PROCESSOR" | "PROCESSING_COMPLETED" | "RECOVERED" | "NOT_RECOVERED" | "REJECTED" | "EXPIRED";
+      vision_decision: "SUGGEST" | "REVIEW" | "APPROVE" | "REJECT";
+      vision_source: "VISION_MODEL" | "MANUAL_REVIEW";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -640,6 +844,10 @@ export const Constants = {
       membership_role: ["BRAND", "PARTNER", "PROCESSOR"],
       org_type: ["BRAND", "PARTNER", "PROCESSOR"],
       staff_role: ["REVIEWER", "ADMIN"],
+          capture_source: ["CAMERA", "MANUAL_REVIEW"],
+      claim_status: ["SCANNED", "AWAITING_CONFIRMATION", "REVIEW_REQUIRED", "READY_FOR_DROPOFF", "COLLECTED", "IN_TRANSIT", "RECEIVED_BY_PROCESSOR", "PROCESSING_COMPLETED", "RECOVERED", "NOT_RECOVERED", "REJECTED", "EXPIRED"],
+      vision_decision: ["SUGGEST", "REVIEW", "APPROVE", "REJECT"],
+      vision_source: ["VISION_MODEL", "MANUAL_REVIEW"],
     },
   },
 } as const;
