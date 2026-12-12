@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decideFromScores } from "../../apps/web/lib/vision/decision.ts";
+import {
+  chatCompletionsUrl,
+  createRemoteVisionProvider,
+  detectImageMime,
+  isAllowedRemoteUrl,
+} from "../../apps/web/lib/vision/remote-provider.ts";
 import { getVisionProvider, isLoopbackUrl } from "../../apps/web/lib/vision/index.ts";
 import {
   createLocalVisionProvider,
@@ -149,6 +155,41 @@ test("provider selection only allows loopback and otherwise falls back to review
   });
   assert.equal(local.name, "local-clip");
 
+  const missingKey = getVisionProvider({ VISION_PROVIDER: "deepseek" });
+  assert.equal(missingKey.name, "manual-review");
+  assert.deepEqual((await missingKey.identify({ image, catalog })).reasons, [
+    "vision_api_key_missing",
+  ]);
+
+  const deepseek = getVisionProvider({
+    VISION_PROVIDER: "deepseek",
+    DEEPSEEK_API_KEY: "test-key",
+  });
+  assert.equal(deepseek.name, "deepseek-flash");
+
+  const gateway = getVisionProvider({
+    VISION_PROVIDER: "remote",
+    VISION_API_KEY: "test-key",
+  });
+  assert.equal(gateway.name, "manual-review");
+
+  const gatewayReady = getVisionProvider({
+    VISION_PROVIDER: "remote",
+    VISION_API_KEY: "test-key",
+    VISION_SERVICE_URL: "https://ai.sumopod.com",
+    VISION_MODEL: "glm-5.3-flash",
+  });
+  assert.equal(gatewayReady.name, "glm-5.3-flash");
+
+  const gatewayNoModel = getVisionProvider({
+    VISION_PROVIDER: "remote",
+    VISION_API_KEY: "test-key",
+    VISION_SERVICE_URL: "https://ai.sumopod.com",
+  });
+  assert.deepEqual((await gatewayNoModel.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_model_missing",
+  ]);
+
   assert.equal(isLoopbackUrl("http://127.0.0.1:8787"), true);
   assert.equal(isLoopbackUrl("http://localhost:8787"), true);
   assert.equal(isLoopbackUrl("http://[::1]:8787"), true);
@@ -238,5 +279,178 @@ test("local provider rejects oversized or missing input without calling the serv
   const noCatalog = await provider.identify({ image, catalog: [] });
   assert.deepEqual(noCatalog.reasons, ["vision_catalog_empty"]);
 
+  assert.equal(called, false);
+});
+
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+
+function chatResponse(content) {
+  return jsonResponse({ choices: [{ message: { content } }] });
+}
+
+function deepseekProvider(fetchImpl, overrides = {}) {
+  return createRemoteVisionProvider({
+    apiKey: "test-key",
+    baseUrl: "https://api.deepseek.com",
+    model: "deepseek-flash",
+    strictJson: true,
+    fetchImpl,
+    ...overrides,
+  });
+}
+
+test("image MIME detection and remote URL allow-list", () => {
+  assert.equal(detectImageMime(PNG_BYTES), "image/png");
+  assert.equal(detectImageMime(new Uint8Array([0xff, 0xd8, 0xff, 0x00])), "image/jpeg");
+  assert.equal(detectImageMime(new Uint8Array([0x47, 0x49, 0x46, 0x38])), "image/gif");
+  assert.equal(
+    detectImageMime(
+      new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]),
+    ),
+    "image/webp",
+  );
+  assert.equal(detectImageMime(new Uint8Array([1, 2, 3])), null);
+
+  assert.equal(isAllowedRemoteUrl("https://ai.sumopod.com"), true);
+  assert.equal(isAllowedRemoteUrl("https://api.deepseek.com"), true);
+  assert.equal(isAllowedRemoteUrl("http://ai.sumopod.com"), false);
+  assert.equal(isAllowedRemoteUrl("https://localhost:8443"), false);
+  assert.equal(isAllowedRemoteUrl("https://127.0.0.1"), false);
+  assert.equal(isAllowedRemoteUrl("not a url"), false);
+
+  assert.equal(chatCompletionsUrl("https://ai.sumopod.com"), "https://ai.sumopod.com/v1/chat/completions");
+  assert.equal(chatCompletionsUrl("https://ai.sumopod.com/"), "https://ai.sumopod.com/v1/chat/completions");
+  assert.equal(chatCompletionsUrl("https://ai.sumopod.com/v1"), "https://ai.sumopod.com/v1/chat/completions");
+  assert.equal(chatCompletionsUrl("https://api.deepseek.com"), "https://api.deepseek.com/v1/chat/completions");
+});
+
+test("DeepSeek provider sends a base64 image and a strict catalog prompt", async () => {
+  let captured = null;
+  const provider = deepseekProvider(async (url, init) => {
+    captured = { url, init, body: JSON.parse(init.body) };
+    return chatResponse(
+      JSON.stringify({
+        unknown: false,
+        candidates: [{ product_id: PRODUCT_A, confidence: 0.9 }],
+      }),
+    );
+  });
+
+  const result = await provider.identify({ image: PNG_BYTES, catalog });
+
+  assert.equal(captured.url, "https://api.deepseek.com/v1/chat/completions");
+  assert.equal(captured.init.headers.authorization, "Bearer test-key");
+  assert.equal(captured.body.model, "deepseek-flash");
+  assert.deepEqual(captured.body.response_format, { type: "json_object" });
+  assert.deepEqual(captured.body.thinking, { type: "disabled" });
+  assert.equal(captured.body.messages[0].role, "system");
+
+  const parts = captured.body.messages[1].content;
+  assert.equal(parts[0].type, "text");
+  assert.ok(parts[0].text.includes(PRODUCT_A));
+  assert.equal(parts[1].type, "image_url");
+  assert.ok(parts[1].image_url.url.startsWith("data:image/png;base64,"));
+  assert.equal(parts[1].image_url.detail, "low");
+  assert.equal(JSON.stringify(captured.body).includes("test-key"), false);
+
+  assert.equal(result.source, "VISION_MODEL");
+  assert.equal(result.decision, "SUGGEST");
+  assert.equal(result.modelVersion, "deepseek-flash");
+  assert.equal(result.candidates[0].productId, PRODUCT_A);
+  assert.equal(result.candidates[0].confidence, null);
+});
+
+test("DeepSeek provider routes unknown and hallucinated ids to review", async () => {
+  const unknown = deepseekProvider(async () =>
+    chatResponse(JSON.stringify({ unknown: true, reason: "not a skincare package", candidates: [] })),
+  );
+  const unknownResult = await unknown.identify({ image: PNG_BYTES, catalog });
+  assert.equal(unknownResult.decision, "REVIEW");
+  assert.deepEqual(unknownResult.reasons, ["vision_unknown_item"]);
+
+  const hallucinated = deepseekProvider(async () =>
+    chatResponse(
+      JSON.stringify({
+        unknown: false,
+        candidates: [
+          { product_id: "99999999-0000-4000-8000-000000000000", confidence: 0.99 },
+          { product_id: PRODUCT_A, confidence: 0.8 },
+        ],
+      }),
+    ),
+  );
+  const hallucinatedResult = await hallucinated.identify({ image: PNG_BYTES, catalog });
+  assert.deepEqual(
+    hallucinatedResult.candidates.map((candidate) => candidate.productId),
+    [PRODUCT_A],
+  );
+
+  const onlyFake = deepseekProvider(async () =>
+    chatResponse(
+      JSON.stringify({
+        unknown: false,
+        candidates: [{ product_id: "99999999-0000-4000-8000-000000000000", confidence: 0.99 }],
+      }),
+    ),
+  );
+  const fakeResult = await onlyFake.identify({ image: PNG_BYTES, catalog });
+  assert.equal(fakeResult.decision, "REVIEW");
+  assert.deepEqual(fakeResult.reasons, ["no_candidate"]);
+});
+
+test("DeepSeek provider handles malformed output, auth, rate limits and timeouts", async () => {
+  const malformed = deepseekProvider(async () => chatResponse("not json at all"));
+  assert.deepEqual((await malformed.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_invalid_response",
+  ]);
+
+  const fenced = deepseekProvider(async () =>
+    chatResponse('```json\n{"unknown":false,"candidates":[{"product_id":"' + PRODUCT_A + '","confidence":0.9}]}\n```'),
+  );
+  assert.equal((await fenced.identify({ image: PNG_BYTES, catalog })).decision, "SUGGEST");
+
+  const unauthorized = deepseekProvider(async () => jsonResponse({ error: "auth" }, 401));
+  assert.deepEqual((await unauthorized.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_auth_error",
+  ]);
+
+  const limited = deepseekProvider(async () => jsonResponse({ error: "rate" }, 429));
+  assert.deepEqual((await limited.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_rate_limited",
+  ]);
+
+  const aborted = deepseekProvider(async () => {
+    throw Object.assign(new Error("aborted"), { name: "AbortError" });
+  });
+  assert.deepEqual((await aborted.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_timeout",
+  ]);
+
+  const offline = deepseekProvider(async () => {
+    throw new Error("ENOTFOUND");
+  });
+  assert.deepEqual((await offline.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_unavailable",
+  ]);
+});
+
+test("DeepSeek provider rejects unsupported or oversized images without a request", async () => {
+  let called = false;
+  const provider = deepseekProvider(async () => {
+    called = true;
+    return chatResponse(JSON.stringify({ unknown: true, candidates: [] }));
+  });
+
+  const unsupported = await provider.identify({
+    image: new Uint8Array([1, 2, 3, 4]),
+    catalog,
+  });
+  assert.deepEqual(unsupported.reasons, ["vision_unsupported_image"]);
+
+  const oversized = await provider.identify({
+    image: new Uint8Array(5 * 1024 * 1024 + 1),
+    catalog,
+  });
+  assert.deepEqual(oversized.reasons, ["vision_image_too_large"]);
   assert.equal(called, false);
 });

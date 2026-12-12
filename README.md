@@ -2,7 +2,7 @@
 
 **Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-> Status: T06 implemented (auth/RLS, katalog & kampanye, serta adapter vision lokal dengan fallback review). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24, `npm run test:unit` 9/9, dan `npm run verify:remote` 11/11 lulus. Akurasi AI pada kemasan fisik belum diukur. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
+> Status: T06 done (auth/RLS, katalog & kampanye, adapter vision dengan gateway SumoPod `glm-5.3-flash` — teruji nyata, fallback CLIP lokal/review manual). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24, `npm run test:unit` 14/14, dan `npm run verify:remote` 11/11 lulus. Akurasi AI pada kemasan fisik belum diukur. Belum ada alur klaim, scan, QR, atau dashboard.
 
 ## Baseline dokumentasi
 
@@ -104,6 +104,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 | `npm run test:unit` | Test unit adapter vision dan logika keputusan (tanpa model) |
 | `npm run vision:serve` | Jalankan service vision lokal di `127.0.0.1:8787` |
 | `npm run vision:bench` | Benchmark latency model |
+| `npm run smoke:vision` | Satu panggilan nyata ke provider vision aktif (gateway/DeepSeek) |
 | `npm run db:types` | Regenerasi `apps/web/lib/db/types.ts` dari migrations |
 | `npm run smoke:auth` | Buat/hapus satu user sementara untuk memverifikasi Supabase Auth remote |
 | `npm run verify:remote` | Verifikasi trigger profil, login, dan isolasi RLS per peran pada project remote |
@@ -114,7 +115,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — aman untuk client.
 - `SUPABASE_SERVICE_ROLE_KEY` — hanya script server-side; jangan pernah dikirim ke client.
 - `SUPABASE_DB_URL` — connection string Postgres untuk migration/type generation; server-only.
-- `VISION_PROVIDER`, `VISION_SERVICE_URL`, `VISION_TIMEOUT_MS`, `VISION_API_KEY` — adapter vision server-side. `VISION_PROVIDER=local` memakai service offline di loopback; kosong berarti review manual.
+- `VISION_PROVIDER`, `VISION_SERVICE_URL`, `VISION_API_KEY`, `VISION_MODEL`, `VISION_TIMEOUT_MS` — adapter vision server-side. `remote`/`sumopod` memakai gateway OpenAI-compatible (default: SumoPod, `glm-5.3-flash`); `deepseek` memakai API DeepSeek; `local` memakai service offline di loopback; kosong berarti review manual.
 - `APP_URL` — URL kanonik aplikasi (HTTPS untuk kamera).
 
 ## Keamanan dan otorisasi
@@ -126,7 +127,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - Rate bersifat append-only per versi: field moneter dan `effective_at` tidak dapat diubah, versi baru harus non-overlap, dan produk harus milik brand kampanye. Ledger menolak UPDATE/DELETE untuk semua role.
 - Role/org mismatch ditolak trigger database, termasuk saat provisioning service role.
 - Service-role key tidak diimpor ke aplikasi web; hanya dipakai script Node di `scripts/`.
-- Adapter vision hanya menerima URL loopback; URL eksternal, timeout, respons tidak valid, atau service mati menghasilkan review manual. Tidak ada gambar yang dikirim ke pihak ketiga.
+- Adapter vision: mode `local` hanya menerima URL loopback; mode `remote`/`deepseek` mengirim gambar ke gateway yang dipilih tim dan menghasilkan review manual bila kunci hilang, timeout, respons tidak valid, atau ID di luar katalog.
 
 ## Batasan saat ini
 
@@ -135,7 +136,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, atau dashboard.
 - Endpoint `GET /catalog` dan `GET /points` belum dibuat; data katalog saat ini hanya tersedia sebagai tabel/view database.
 - Ledger baru mencatat `DEMO_FUNDING`. Lima entri acceptance, budget check, dan idempotensi transaksi menyusul di T12.
-- Model vision lokal belum diuji pada kemasan fisik: akurasi, false accept rate, dan threshold belum dikalibrasi. Skor CLIP bukan persentase keyakinan dan tidak ditampilkan sebagai confidence. Cold start model ~17 detik, latency warm ~1,6 detik pada mesin pengembangan.
+- Model vision (gateway `glm-5.3-flash` maupun CLIP lokal) belum diuji pada kemasan fisik: akurasi, false accept rate, dan threshold belum dikalibrasi. Confidence model tidak ditampilkan sebagai persentase. Terukur: round trip gateway ~2,6 detik, 361 token gambar per request pada `detail: low`.
 - Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
 - Halaman `/` adalah penanda fondasi, bukan landing page final, dan tidak menampilkan metrik.
 

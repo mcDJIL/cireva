@@ -22,7 +22,8 @@
     "db:types": "node scripts/test-db.mjs --types --skip-tests",
     "smoke:auth": "node --env-file=.env scripts/smoke-auth.mjs",
     "verify:remote": "node --env-file=.env scripts/verify-remote.mjs",
-    "seed:auth": "node --env-file=.env scripts/seed-auth.mjs --demo"
+    "seed:auth": "node --env-file=.env scripts/seed-auth.mjs --demo",
+    "smoke:vision": "node --env-file=.env scripts/vision-smoke.mjs"
   },
   "devDependencies": {
     "pg": "^8.23.1"
