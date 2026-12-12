@@ -14,6 +14,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   validation: "Periksa kembali isian. Kata sandi minimal 8 karakter.",
   config: "Supabase belum dikonfigurasi di environment aplikasi.",
   email_exists: "Email sudah terdaftar. Coba masuk atau gunakan email lain.",
+  invalid_email: "Gunakan alamat email yang valid.",
   weak_password: "Kata sandi terlalu lemah. Gunakan minimal 8 karakter.",
   rate_limited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
   auth_failed: "Pendaftaran gagal. Coba lagi.",

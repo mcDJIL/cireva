@@ -14,6 +14,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   validation: "Periksa kembali email dan kata sandi.",
   config: "Supabase belum dikonfigurasi di environment aplikasi.",
   invalid_credentials: "Email atau kata sandi salah.",
+  invalid_email: "Gunakan alamat email yang valid.",
   check_email: "Konfirmasi email terlebih dahulu, lalu masuk kembali.",
   rate_limited: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
   auth_failed: "Tidak dapat masuk. Coba lagi.",

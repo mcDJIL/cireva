@@ -2,7 +2,7 @@
 
 **Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-> Status: T04 implemented (autentikasi, schema organisasi, RLS default-deny). RLS isolation tests lulus dan auth remote smoke test lulus. Schema/seed pada project remote masih tertunda karena `SUPABASE_DB_URL` belum tersedia. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
+> Status: T04 implemented (autentikasi, schema organisasi, RLS default-deny). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 13/13 dan `npm run verify:remote` 8/8 lulus. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
 
 ## Baseline dokumentasi
 
@@ -99,6 +99,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 | `npm run test:db` | Buat cluster PostgreSQL sementara, terapkan migrations, jalankan RLS tests |
 | `npm run db:types` | Regenerasi `apps/web/lib/db/types.ts` dari migrations |
 | `npm run smoke:auth` | Buat/hapus satu user sementara untuk memverifikasi Supabase Auth remote |
+| `npm run verify:remote` | Verifikasi trigger profil, login, dan isolasi RLS per peran pada project remote |
 | `npm run seed:auth` | Provision akun, membership, dan staff role demo |
 
 ## Environment
@@ -119,17 +120,17 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 
 ## Batasan saat ini
 
-- Migrations dan seed belum diterapkan ke project Supabase remote; menunggu `SUPABASE_DB_URL` atau project yang di-link ke CLI.
+- Migrations dan seed sudah diterapkan ke project Supabase remote; data demo bersifat sintetis dan dapat dihapus.
+- Registrasi publik pada project remote dibatasi SMTP bawaan Supabase (kuota email per jam). `npm run verify:remote` memakai provisioning service role karena itu (ADR-008). Untuk menguji registrasi publik berulang, project demo perlu SMTP kustom atau konfirmasi email dimatikan.
 - Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, ledger, atau dashboard.
 - Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
 - Halaman `/` adalah penanda fondasi, bukan landing page final, dan tidak menampilkan metrik.
 
 ## Langkah berikutnya
 
-1. Terapkan migrations + seed ke remote, lalu verifikasi register/login dan isolasi role terhadap data nyata.
-2. T05 — katalog, collection points, campaign, dan rate seed.
-3. T06 — spike vision dengan sampel fisik.
-4. T07+ — vertical slice konsumen → mitra → brand.
+1. T05 — katalog, collection points, campaign, dan rate seed.
+2. T06 — spike vision dengan sampel fisik.
+3. T07+ — vertical slice konsumen → mitra → brand.
 
 ## Prinsip yang tidak boleh dilanggar
 

@@ -46,6 +46,7 @@ function safeNext(value: string | undefined): string | null {
 
 function mapAuthError(error: { code?: string; status?: number }): string {
   if (error.status === 429) return "rate_limited";
+  if (error.code === "email_address_invalid") return "invalid_email";
   if (error.code === "email_not_confirmed") return "check_email";
   if (error.code === "user_already_exists" || error.code === "email_exists") {
     return "email_exists";
