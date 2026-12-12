@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cireva
 
-## Getting Started
+**Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-First, run the development server:
+> Status: fondasi engineering (T02). Belum ada autentikasi, database, API, alur klaim, atau data demo. Aplikasi belum dideploy.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript strict
+- Tailwind CSS 4
+- Supabase Auth/Postgres/Storage (ditambahkan pada T04)
+- npm workspaces sebagai monorepo
+
+## Struktur repository
+
+```text
+cireva/
+  apps/web/              # aplikasi Next.js
+    app/                 # route, layout, halaman
+    public/              # aset publik
+  supabase/              # migrations + seed (menyusul T04)
+  tests/                 # integration/E2E (menyusul)
+  .env.example           # nama variabel saja, tanpa nilai rahasia
+  package.json           # workspace root dan script delegasi
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Folder `services/vision/` hanya dibuat jika layanan Python terpisah benar-benar dipakai.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan lokal
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prasyarat: Node.js >= 20.9 dan npm 10.
 
-## Learn More
+```bash
+npm install
+cp .env.example apps/web/.env.local   # isi nilai Supabase/vision saat tersedia
+npm run dev                           # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+Next.js memuat `.env.local` dari direktori aplikasi (`apps/web`), sehingga contoh di root harus disalin ke sana. Jangan commit nilai rahasia; `.env*` diabaikan kecuali `.env.example`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Perintah
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` | Menjalankan server pengembangan di `apps/web` |
+| `npm run build` | Build produksi |
+| `npm run start` | Menjalankan hasil build |
+| `npm run lint` | ESLint untuk `apps/web` |
+| `npm run typecheck` | `next typegen` lalu `tsc --noEmit` |
 
-## Deploy on Vercel
+Semua perintah dijalankan dari root repository dan didelegasikan ke workspace `@cireva/web`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Variabel environment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Nama variabel didefinisikan di `.env.example`:
+
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — aman untuk client.
+- `SUPABASE_SERVICE_ROLE_KEY` — hanya server; jangan pernah dikirim ke client.
+- `VISION_PROVIDER`, `VISION_API_KEY` — adapter vision server-side; kosong berarti jalur review manual.
+- `APP_URL` — URL kanonik aplikasi (HTTPS untuk kamera).
+
+## Batasan saat ini
+
+- Belum ada halaman publik final, autentikasi, database, API, atau alur klaim.
+- Belum ada akun demo, migration, seed, atau data sintetis.
+- Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
+- Halaman `/` hanya penanda fondasi, bukan landing page dan tidak menampilkan metrik apa pun.
+
+## Prinsip yang tidak boleh dilanggar
+
+Scan bukan pengembalian, pengembalian bukan daur ulang. Tidak ada poin sebelum penerimaan fisik. Tidak ada hasil AI, metrik, atau transaksi palsu. Semua nilai finansial adalah simulasi.
