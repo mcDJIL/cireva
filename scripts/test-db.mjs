@@ -17,6 +17,7 @@ const generateTypes = process.argv.includes("--types");
 const skipTests = process.argv.includes("--skip-tests");
 const recognitionOnly = process.argv.includes("--recognition-only");
 const qrOnly = process.argv.includes("--qr-only");
+const verificationOnly = process.argv.includes("--verification-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -175,19 +176,20 @@ try {
   }
 
   if (!skipTests) {
-    console.log(qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
+    console.log(verificationOnly ? "[test:db] running focused T12 transaction checks" : qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
     execFileSync(
       process.execPath,
       [
         "--test",
         "--test-concurrency=1",
-        ...(recognitionOnly || qrOnly ? [] : [
+        ...(recognitionOnly || qrOnly || verificationOnly ? [] : [
           "tests/integration/rls.test.mjs",
           "tests/integration/catalog.test.mjs",
           "tests/integration/claims.test.mjs",
         ]),
-        ...(qrOnly ? [] : ["tests/integration/recognition.test.mjs"]),
-        ...(recognitionOnly ? [] : ["tests/integration/qr.test.mjs"]),
+        ...(qrOnly || verificationOnly ? [] : ["tests/integration/recognition.test.mjs"]),
+        ...(recognitionOnly || verificationOnly ? [] : ["tests/integration/qr.test.mjs"]),
+        ...(recognitionOnly || qrOnly ? [] : ["tests/integration/verification.test.mjs"]),
       ],
       {
         cwd: repoRoot,

@@ -34,7 +34,7 @@ const lookupReceiptSchema = z.object({
   product: z.object({ id: z.uuid(), sku: z.string(), name: z.string(), material_category: z.enum(["GLASS", "PET", "HDPE", "PP", "PMMA", "ALUMINIUM", "MIXED", "UNKNOWN"]) }).strict(),
 }).strict();
 
-function unwrapRpc<T>(value: Json | null, schema: z.ZodType<T>): T {
+export function unwrapClaimRpc<T>(value: Json | null, schema: z.ZodType<T>): T {
   const denied = z.object({ error: z.string() }).strict().safeParse(value);
   if (denied.success) throwDatabaseError({ message: denied.data.error });
   const parsed = z.object({ data: schema }).strict().safeParse(value);
@@ -49,19 +49,19 @@ export async function confirmClaim(db: Db, claimId: string, candidateId: string)
   const secret = generateDropoffToken();
   const { data, error } = await db.rpc("confirm_claim", { p_claim_id: claimId, p_candidate_id: candidateId, p_token_hash: secret.hash });
   if (error) throwDatabaseError(error);
-  return { ...unwrapRpc(data, issueReceiptSchema), token: secret.token, qr_payload: secret.token };
+  return { ...unwrapClaimRpc(data, issueReceiptSchema), token: secret.token, qr_payload: secret.token };
 }
 
 export async function reissueDropoffToken(db: Db, claimId: string) {
   const secret = generateDropoffToken();
   const { data, error } = await db.rpc("reissue_dropoff_token", { p_claim_id: claimId, p_token_hash: secret.hash });
   if (error) throwDatabaseError(error);
-  return { ...unwrapRpc(data, issueReceiptSchema), token: secret.token, qr_payload: secret.token };
+  return { ...unwrapClaimRpc(data, issueReceiptSchema), token: secret.token, qr_payload: secret.token };
 }
 
 export async function lookupDropoff(db: Db, token: string) {
   if (!dropoffTokenSchema.safeParse(token).success) throw new ClaimError("VALIDATION_ERROR");
   const { data, error } = await db.rpc("lookup_dropoff", { p_token_hash: hashDropoffToken(token) });
   if (error) throwDatabaseError(error);
-  return unwrapRpc(data, lookupReceiptSchema);
+  return unwrapClaimRpc(data, lookupReceiptSchema);
 }

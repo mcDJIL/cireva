@@ -17,6 +17,9 @@ export const CLAIM_ERRORS = {
   TOKEN_EXPIRED: [409, "QR kedaluwarsa. Minta konsumen membuat QR pengganti."],
   TOKEN_REVOKED: [409, "QR telah diganti. Gunakan QR terbaru."],
   TOKEN_USED: [409, "QR sudah digunakan."],
+  BUDGET_INSUFFICIENT: [409, "Alokasi program tidak mencukupi. Tidak ada penerimaan atau poin yang dicatat."],
+  IDEMPOTENCY_CONFLICT: [409, "Kunci permintaan sudah digunakan untuk data yang berbeda."],
+  MATERIAL_MISMATCH: [409, "Kategori material tidak sesuai katalog. Tolak atau tinjau kemasan."],
   SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
 } as const;
 

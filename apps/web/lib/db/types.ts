@@ -3,6 +3,31 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      verifications: {
+        Row: { id: string; claim_id: string; partner_user_id: string; point_id: string; result: "ACCEPTED" | "REJECTED"; measured_weight_g: number | null; material_confirmed: Database["public"]["Enums"]["material_category"] | null; physical_checked: boolean; reason: string | null; verified_at: string };
+        Insert: { id?: string; claim_id: string; partner_user_id: string; point_id: string; result: "ACCEPTED" | "REJECTED"; measured_weight_g?: number | null; material_confirmed?: Database["public"]["Enums"]["material_category"] | null; physical_checked: boolean; reason?: string | null; verified_at?: string };
+        Update: Partial<Database["public"]["Tables"]["verifications"]["Row"]>;
+        Relationships: [
+          { foreignKeyName: "verifications_claim_id_fkey"; columns: ["claim_id"]; isOneToOne: true; referencedRelation: "claims"; referencedColumns: ["id"] },
+          { foreignKeyName: "verifications_partner_user_id_fkey"; columns: ["partner_user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "verifications_point_id_fkey"; columns: ["point_id"]; isOneToOne: false; referencedRelation: "collection_points"; referencedColumns: ["id"] },
+        ];
+      };
+      audit_events: {
+        Row: { id: string; entity_type: string; entity_id: string; actor_id: string; actor_org_id: string | null; action: string; old_status: string | null; new_status: string | null; metadata: Json; created_at: string };
+        Insert: { id?: string; entity_type: string; entity_id: string; actor_id: string; actor_org_id?: string | null; action: string; old_status?: string | null; new_status?: string | null; metadata?: Json; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["audit_events"]["Row"]>;
+        Relationships: [
+          { foreignKeyName: "audit_events_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "audit_events_actor_org_id_fkey"; columns: ["actor_org_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
+        ];
+      };
+      idempotency_requests: {
+        Row: { actor_id: string; operation: string; key: string; request_hash: string; response: Json; created_at: string };
+        Insert: { actor_id: string; operation: string; key: string; request_hash: string; response: Json; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["idempotency_requests"]["Row"]>;
+        Relationships: [{ foreignKeyName: "idempotency_requests_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }];
+      };
       dropoff_tokens: {
         Row: { id: string; claim_id: string; token_hash: string; expires_at: string; used_at: string | null; revoked_at: string | null; created_at: string };
         ComputedFields: never;
@@ -658,6 +683,8 @@ export type Database = {
       };
     };
     Functions: {
+      accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };
+      reject_claim: { Args: { p_claim_id: string; p_token_hash: string; p_reason: string; p_idempotency_key: string }; Returns: Json };
       confirm_claim: { Args: { p_claim_id: string; p_candidate_id: string; p_token_hash: string }; Returns: Json };
       reissue_dropoff_token: { Args: { p_claim_id: string; p_token_hash: string }; Returns: Json };
       lookup_dropoff: { Args: { p_token_hash: string }; Returns: Json };
@@ -701,6 +728,7 @@ export type Database = {
       };
     };
     Enums: {
+      verification_result: "ACCEPTED" | "REJECTED";
       campaign_status: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
       ledger_direction: "CREDIT" | "DEBIT";
       ledger_event_type:
@@ -845,6 +873,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      verification_result: ["ACCEPTED", "REJECTED"],
       campaign_status: ["DRAFT", "ACTIVE", "PAUSED", "CLOSED"],
       ledger_direction: ["CREDIT", "DEBIT"],
       ledger_event_type: [
