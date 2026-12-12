@@ -2,7 +2,7 @@
 
 **Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-> Status: T05 implemented (autentikasi + schema organisasi/RLS, katalog SKU, drop point, kampanye, rate version, funding ledger). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24 dan `npm run verify:remote` 11/11 lulus. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
+> Status: T06 implemented (auth/RLS, katalog & kampanye, serta adapter vision lokal dengan fallback review). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24, `npm run test:unit` 9/9, dan `npm run verify:remote` 11/11 lulus. Akurasi AI pada kemasan fisik belum diukur. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
 
 ## Baseline dokumentasi
 
@@ -101,6 +101,9 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 | `npm run lint` | ESLint untuk `apps/web` |
 | `npm run typecheck` | `next typegen` lalu `tsc --noEmit` |
 | `npm run test:db` | Buat cluster PostgreSQL sementara, terapkan migrations, jalankan RLS tests |
+| `npm run test:unit` | Test unit adapter vision dan logika keputusan (tanpa model) |
+| `npm run vision:serve` | Jalankan service vision lokal di `127.0.0.1:8787` |
+| `npm run vision:bench` | Benchmark latency model |
 | `npm run db:types` | Regenerasi `apps/web/lib/db/types.ts` dari migrations |
 | `npm run smoke:auth` | Buat/hapus satu user sementara untuk memverifikasi Supabase Auth remote |
 | `npm run verify:remote` | Verifikasi trigger profil, login, dan isolasi RLS per peran pada project remote |
@@ -111,7 +114,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — aman untuk client.
 - `SUPABASE_SERVICE_ROLE_KEY` — hanya script server-side; jangan pernah dikirim ke client.
 - `SUPABASE_DB_URL` — connection string Postgres untuk migration/type generation; server-only.
-- `VISION_PROVIDER`, `VISION_API_KEY` — adapter vision server-side; kosong berarti jalur review manual.
+- `VISION_PROVIDER`, `VISION_SERVICE_URL`, `VISION_TIMEOUT_MS`, `VISION_API_KEY` — adapter vision server-side. `VISION_PROVIDER=local` memakai service offline di loopback; kosong berarti review manual.
 - `APP_URL` — URL kanonik aplikasi (HTTPS untuk kamera).
 
 ## Keamanan dan otorisasi
@@ -123,6 +126,7 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - Rate bersifat append-only per versi: field moneter dan `effective_at` tidak dapat diubah, versi baru harus non-overlap, dan produk harus milik brand kampanye. Ledger menolak UPDATE/DELETE untuk semua role.
 - Role/org mismatch ditolak trigger database, termasuk saat provisioning service role.
 - Service-role key tidak diimpor ke aplikasi web; hanya dipakai script Node di `scripts/`.
+- Adapter vision hanya menerima URL loopback; URL eksternal, timeout, respons tidak valid, atau service mati menghasilkan review manual. Tidak ada gambar yang dikirim ke pihak ketiga.
 
 ## Batasan saat ini
 
@@ -131,14 +135,15 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, atau dashboard.
 - Endpoint `GET /catalog` dan `GET /points` belum dibuat; data katalog saat ini hanya tersedia sebagai tabel/view database.
 - Ledger baru mencatat `DEMO_FUNDING`. Lima entri acceptance, budget check, dan idempotensi transaksi menyusul di T12.
+- Model vision lokal belum diuji pada kemasan fisik: akurasi, false accept rate, dan threshold belum dikalibrasi. Skor CLIP bukan persentase keyakinan dan tidak ditampilkan sebagai confidence. Cold start model ~17 detik, latency warm ~1,6 detik pada mesin pengembangan.
 - Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
 - Halaman `/` adalah penanda fondasi, bukan landing page final, dan tidak menampilkan metrik.
 
 ## Langkah berikutnya
 
-1. T06 — spike vision dengan sampel fisik.
-2. T07 — landing/auth/cara kerja dan endpoint katalog publik.
-3. T08+ — klaim, QR, penerimaan mitra, dan ledger acceptance.
+1. T07 — landing/auth/cara kerja dan endpoint katalog publik.
+2. T08 — klaim, gambar privat, dan RPC review.
+3. T09 — sambungkan adapter vision ke alur claim/review dengan uji unknown dan timeout.
 
 ## Prinsip yang tidak boleh dilanggar
 

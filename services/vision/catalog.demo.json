@@ -1,0 +1,61 @@
+{
+  "note": "Mirror of the seeded demo catalog for the offline benchmark only. The application reads the live products table.",
+  "products": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "sku": "BR-A-SRM30",
+      "name": "Serum Bening 30 ml",
+      "form": "botol tetes",
+      "materialCategory": "GLASS"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000002",
+      "sku": "BR-A-CRM50",
+      "name": "Krim Lembap 50 ml",
+      "form": "jar",
+      "materialCategory": "PET"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000003",
+      "sku": "BR-A-TNR100",
+      "name": "Toner Segar 100 ml",
+      "form": "botol",
+      "materialCategory": "HDPE"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000004",
+      "sku": "BR-A-CLN150",
+      "name": "Pembersih Wajah 150 ml",
+      "form": "tube",
+      "materialCategory": "PP"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000005",
+      "sku": "BR-A-MSK75",
+      "name": "Masker Tidur 75 ml",
+      "form": "jar",
+      "materialCategory": "MIXED"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000006",
+      "sku": "BR-B-SRM30",
+      "name": "Serum Ringan 30 ml",
+      "form": "botol tetes",
+      "materialCategory": "GLASS"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000007",
+      "sku": "BR-B-LTN100",
+      "name": "Losion Tubuh 100 ml",
+      "form": "botol",
+      "materialCategory": "PET"
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000008",
+      "sku": "BR-B-SCR50",
+      "name": "Scrub Wajah 50 ml",
+      "form": "tube",
+      "materialCategory": "HDPE"
+    }
+  ]
+}

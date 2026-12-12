@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "services/*"
   ],
   "engines": {
     "node": ">=20.9.0"
@@ -15,6 +16,9 @@
     "lint": "npm run lint --workspace @cireva/web",
     "typecheck": "npm run typecheck --workspace @cireva/web",
     "test:db": "node scripts/test-db.mjs",
+    "test:unit": "node --test --test-concurrency=1 tests/unit/vision.test.mjs",
+    "vision:serve": "npm run start --workspace @cireva/vision",
+    "vision:bench": "npm run bench --workspace @cireva/vision",
     "db:types": "node scripts/test-db.mjs --types --skip-tests",
     "smoke:auth": "node --env-file=.env scripts/smoke-auth.mjs",
     "verify:remote": "node --env-file=.env scripts/verify-remote.mjs",
