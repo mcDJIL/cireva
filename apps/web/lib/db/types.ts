@@ -3,6 +3,246 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      campaign_rates: {
+        Row: {
+          campaign_id: string;
+          consumer_cost_rp: number;
+          created_at: string;
+          effective_at: string;
+          ends_at: string | null;
+          id: string;
+          partner_fee_rp: number;
+          platform_fee_rp: number;
+          points_award: number;
+          processor_fee_rp: number;
+          product_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          consumer_cost_rp: number;
+          created_at?: string;
+          effective_at: string;
+          ends_at?: string | null;
+          id?: string;
+          partner_fee_rp: number;
+          platform_fee_rp: number;
+          points_award: number;
+          processor_fee_rp: number;
+          product_id: string;
+          version: number;
+        };
+        Update: {
+          campaign_id?: string;
+          consumer_cost_rp?: number;
+          created_at?: string;
+          effective_at?: string;
+          ends_at?: string | null;
+          id?: string;
+          partner_fee_rp?: number;
+          platform_fee_rp?: number;
+          points_award?: number;
+          processor_fee_rp?: number;
+          product_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaign_rates_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaign_funding_reconciliation";
+            referencedColumns: ["campaign_id"];
+          },
+          {
+            foreignKeyName: "campaign_rates_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campaign_rates_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "catalog_products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campaign_rates_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campaigns: {
+        Row: {
+          brand_id: string;
+          committed_rp: number;
+          created_at: string;
+          funded_rp: number;
+          id: string;
+          name: string;
+          status: Database["public"]["Enums"]["campaign_status"];
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_id: string;
+          committed_rp?: number;
+          created_at?: string;
+          funded_rp?: number;
+          id?: string;
+          name: string;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          brand_id?: string;
+          committed_rp?: number;
+          created_at?: string;
+          funded_rp?: number;
+          id?: string;
+          name?: string;
+          status?: Database["public"]["Enums"]["campaign_status"];
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collection_points: {
+        Row: {
+          active: boolean;
+          address: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          name: string;
+          partner_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          address: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          name: string;
+          partner_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          address?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          name?: string;
+          partner_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collection_points_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ledger_entries: {
+        Row: {
+          amount_points: number;
+          amount_rp: number;
+          beneficiary_org_id: string | null;
+          beneficiary_user_id: string | null;
+          campaign_id: string | null;
+          claim_id: string | null;
+          created_at: string;
+          direction: Database["public"]["Enums"]["ledger_direction"];
+          event_key: string;
+          event_type: Database["public"]["Enums"]["ledger_event_type"];
+          id: string;
+          idempotency_key: string | null;
+          reversal_of: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_points?: number;
+          amount_rp?: number;
+          beneficiary_org_id?: string | null;
+          beneficiary_user_id?: string | null;
+          campaign_id?: string | null;
+          claim_id?: string | null;
+          created_at?: string;
+          direction: Database["public"]["Enums"]["ledger_direction"];
+          event_key: string;
+          event_type: Database["public"]["Enums"]["ledger_event_type"];
+          id?: string;
+          idempotency_key?: string | null;
+          reversal_of?: string | null;
+        };
+        Update: {
+          amount_points?: number;
+          amount_rp?: number;
+          beneficiary_org_id?: string | null;
+          beneficiary_user_id?: string | null;
+          campaign_id?: string | null;
+          claim_id?: string | null;
+          created_at?: string;
+          direction?: Database["public"]["Enums"]["ledger_direction"];
+          event_key?: string;
+          event_type?: Database["public"]["Enums"]["ledger_event_type"];
+          id?: string;
+          idempotency_key?: string | null;
+          reversal_of?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_beneficiary_org_id_fkey";
+            columns: ["beneficiary_org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaign_funding_reconciliation";
+            referencedColumns: ["campaign_id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_campaign_id_fkey";
+            columns: ["campaign_id"];
+            isOneToOne: false;
+            referencedRelation: "campaigns";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ledger_entries_reversal_of_fkey";
+            columns: ["reversal_of"];
+            isOneToOne: false;
+            referencedRelation: "ledger_entries";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       memberships: {
         Row: {
           created_at: string;
@@ -64,6 +304,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      point_assignments: {
+        Row: {
+          created_at: string;
+          point_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          point_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          point_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "point_assignments_point_id_fkey";
+            columns: ["point_id"];
+            isOneToOne: false;
+            referencedRelation: "collection_points";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      products: {
+        Row: {
+          brand_id: string;
+          created_at: string;
+          eligible: boolean;
+          form: string;
+          id: string;
+          material_catalog: NonNullable<Json>;
+          material_category: Database["public"]["Enums"]["material_category"];
+          name: string;
+          reference_weight_g: number | null;
+          sku: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand_id: string;
+          created_at?: string;
+          eligible?: boolean;
+          form: string;
+          id?: string;
+          material_catalog?: NonNullable<Json>;
+          material_category: Database["public"]["Enums"]["material_category"];
+          name: string;
+          reference_weight_g?: number | null;
+          sku: string;
+          updated_at?: string;
+        };
+        Update: {
+          brand_id?: string;
+          created_at?: string;
+          eligible?: boolean;
+          form?: string;
+          id?: string;
+          material_catalog?: NonNullable<Json>;
+          material_category?: Database["public"]["Enums"]["material_category"];
+          name?: string;
+          reference_weight_g?: number | null;
+          sku?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           city: string | null;
@@ -110,11 +428,49 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      campaign_funding_reconciliation: {
+        Row: {
+          available_rp: number | null;
+          brand_id: string;
+          campaign_id: string;
+          committed_rp: number;
+          funded_rp: number;
+          is_reconciled: boolean | null;
+          ledger_funding_rp: number | null;
+          status: Database["public"]["Enums"]["campaign_status"];
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_brand_id_fkey";
+            columns: ["brand_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      catalog_products: {
+        Row: {
+          brand_name: string;
+          form: string;
+          id: string;
+          material_category: Database["public"]["Enums"]["material_category"];
+          name: string;
+          reference_weight_g: number | null;
+          sku: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
     };
     Functions: {
       has_staff_role: {
         Args: { allowed_roles: Database["public"]["Enums"]["staff_role"][] };
+        Returns: boolean;
+      };
+      is_active_org: {
+        Args: { expected_type: Database["public"]["Enums"]["org_type"]; target_org_id: string };
         Returns: boolean;
       };
       is_org_member: {
@@ -126,6 +482,28 @@ export type Database = {
       };
     };
     Enums: {
+      campaign_status: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
+      ledger_direction: "CREDIT" | "DEBIT";
+      ledger_event_type:
+        | "CONSUMER_POINTS_CREDIT"
+        | "CONSUMER_COST_EARNED"
+        | "PARTNER_FEE_EARNED"
+        | "PROCESSOR_FEE_RESERVED"
+        | "PLATFORM_FEE_EARNED"
+        | "PROCESSOR_RESERVE_RELEASE"
+        | "PROCESSOR_FEE_EARNED"
+        | "DEMO_FUNDING"
+        | "REWARD_POINTS_DEBIT"
+        | "CORRECTION";
+      material_category:
+        | "GLASS"
+        | "PET"
+        | "HDPE"
+        | "PP"
+        | "PMMA"
+        | "ALUMINIUM"
+        | "MIXED"
+        | "UNKNOWN";
       membership_role: "BRAND" | "PARTNER" | "PROCESSOR";
       org_type: "BRAND" | "PARTNER" | "PROCESSOR";
       staff_role: "REVIEWER" | "ADMIN";
@@ -244,6 +622,21 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      campaign_status: ["DRAFT", "ACTIVE", "PAUSED", "CLOSED"],
+      ledger_direction: ["CREDIT", "DEBIT"],
+      ledger_event_type: [
+        "CONSUMER_POINTS_CREDIT",
+        "CONSUMER_COST_EARNED",
+        "PARTNER_FEE_EARNED",
+        "PROCESSOR_FEE_RESERVED",
+        "PLATFORM_FEE_EARNED",
+        "PROCESSOR_RESERVE_RELEASE",
+        "PROCESSOR_FEE_EARNED",
+        "DEMO_FUNDING",
+        "REWARD_POINTS_DEBIT",
+        "CORRECTION",
+      ],
+      material_category: ["GLASS", "PET", "HDPE", "PP", "PMMA", "ALUMINIUM", "MIXED", "UNKNOWN"],
       membership_role: ["BRAND", "PARTNER", "PROCESSOR"],
       org_type: ["BRAND", "PARTNER", "PROCESSOR"],
       staff_role: ["REVIEWER", "ADMIN"],

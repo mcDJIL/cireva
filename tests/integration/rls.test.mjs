@@ -168,7 +168,8 @@ test("admin sees all organizations, memberships, and staff roles", async () => {
   const organizations = await withRole("authenticated", ids.admin, (client) =>
     client.query("select id from public.organizations"),
   );
-  assert.equal(organizations.rows.length, 4);
+  // 4 test organizations + 4 seeded demo organizations.
+  assert.equal(organizations.rows.length, 8);
 
   const memberships = await withRole("authenticated", ids.admin, (client) =>
     client.query("select user_id from public.memberships"),

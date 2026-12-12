@@ -136,6 +136,11 @@ try {
 
   const databaseUrl = `postgresql://postgres@127.0.0.1:${port}/${database}`;
 
+  console.log("[test:db] applying supabase/seed.sql");
+  execFileSync(psql, [...psqlArgs, "-f", path.join(repoRoot, "supabase/seed.sql")], {
+    stdio: "inherit",
+  });
+
   if (generateTypes) {
     console.log("[test:db] generating apps/web/lib/db/types.ts");
     const npx = process.platform === "win32" ? "npx.cmd" : "npx";
@@ -168,15 +173,24 @@ try {
   }
 
   if (!skipTests) {
-    console.log("[test:db] running RLS isolation tests");
-    execFileSync(process.execPath, ["--test", "tests/integration/rls.test.mjs"], {
-      cwd: repoRoot,
-      stdio: "inherit",
-      env: {
-        ...process.env,
-        TEST_DATABASE_URL: databaseUrl,
+    console.log("[test:db] running RLS and catalog tests");
+    execFileSync(
+      process.execPath,
+      [
+        "--test",
+        "--test-concurrency=1",
+        "tests/integration/rls.test.mjs",
+        "tests/integration/catalog.test.mjs",
+      ],
+      {
+        cwd: repoRoot,
+        stdio: "inherit",
+        env: {
+          ...process.env,
+          TEST_DATABASE_URL: databaseUrl,
+        },
       },
-    });
+    );
   }
 } finally {
   if (serverStarted) {

@@ -25,6 +25,11 @@ const ORG = {
   processorA: "00000000-0000-4000-8000-0000000000c1",
 };
 
+const CAMPAIGN = {
+  brandA: "50000000-0000-4000-8000-0000000000e1",
+  brandB: "50000000-0000-4000-8000-0000000000e2",
+};
+
 function anonClient() {
   return createClient(url, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -169,6 +174,68 @@ try {
     assert.deepEqual(processorMemberships.data, [
       { org_id: ORG.processorA, role: "PROCESSOR" },
     ]);
+  });
+
+  await check("brand A hanya melihat kampanye, rate, dan funding sendiri", async () => {
+    const { supabase } = await signIn("brand.a@cireva.test");
+
+    const campaigns = await supabase.from("campaigns").select("id");
+    assert.equal(campaigns.error, null, campaigns.error?.message);
+    assert.deepEqual(
+      campaigns.data?.map((row) => row.id),
+      [CAMPAIGN.brandA],
+    );
+
+    const other = await supabase.from("campaigns").select("id").eq("id", CAMPAIGN.brandB);
+    assert.equal(other.data?.length, 0);
+
+    const rates = await supabase.from("campaign_rates").select("campaign_id");
+    assert.equal(rates.error, null, rates.error?.message);
+    assert.equal(rates.data?.length, 3);
+    assert.ok(rates.data?.every((row) => row.campaign_id === CAMPAIGN.brandA));
+
+    const reconciliation = await supabase
+      .from("campaign_funding_reconciliation")
+      .select("funded_rp, ledger_funding_rp, is_reconciled")
+      .eq("campaign_id", CAMPAIGN.brandA)
+      .single();
+    assert.equal(reconciliation.error, null, reconciliation.error?.message);
+    assert.equal(Number(reconciliation.data?.funded_rp), 100000);
+    assert.equal(Number(reconciliation.data?.ledger_funding_rp), 100000);
+    assert.equal(reconciliation.data?.is_reconciled, true);
+  });
+
+  await check("brand B hanya melihat kampanye dan rate sendiri", async () => {
+    const { supabase } = await signIn("brand.b@cireva.test");
+
+    const campaigns = await supabase.from("campaigns").select("id");
+    assert.deepEqual(
+      campaigns.data?.map((row) => row.id),
+      [CAMPAIGN.brandB],
+    );
+
+    const rates = await supabase.from("campaign_rates").select("campaign_id");
+    assert.equal(rates.data?.length, 2);
+  });
+
+  await check("katalog publik terbuka, rate dan budget tidak", async () => {
+    const guest = anonClient();
+    const catalog = await guest.from("catalog_products").select("id, brand_name");
+    assert.equal(catalog.error, null, catalog.error?.message);
+    assert.equal(catalog.data?.length, 8);
+
+    const guestRates = await guest.from("campaign_rates").select("id");
+    assert.ok(guestRates.error, "anon seharusnya tidak dapat membaca campaign_rates");
+
+    const consumer = await signIn("konsumen@cireva.test");
+    const consumerRates = await consumer.supabase.from("campaign_rates").select("id");
+    assert.equal(consumerRates.data?.length, 0);
+
+    const consumerCampaigns = await consumer.supabase.from("campaigns").select("id");
+    assert.equal(consumerCampaigns.data?.length, 0);
+
+    const consumerCatalog = await consumer.supabase.from("catalog_products").select("id");
+    assert.equal(consumerCatalog.data?.length, 8);
   });
 
   await check("reviewer hanya melihat staff role sendiri", async () => {

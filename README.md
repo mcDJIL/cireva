@@ -2,7 +2,7 @@
 
 **Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-> Status: T04 implemented (autentikasi, schema organisasi, RLS default-deny). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 13/13 dan `npm run verify:remote` 8/8 lulus. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
+> Status: T05 implemented (autentikasi + schema organisasi/RLS, katalog SKU, drop point, kampanye, rate version, funding ledger). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24 dan `npm run verify:remote` 11/11 lulus. Belum ada alur klaim, scan, QR, atau dashboard. Aplikasi belum dideploy.
 
 ## Baseline dokumentasi
 
@@ -87,6 +87,10 @@ npm run seed:auth            # arahkan .env ke URL/keys lokal dari `supabase sta
 
 Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 
+### Data katalog demo
+
+`supabase/seed.sql` membuat 8 SKU fiktif (Brand Demo A: 5, Brand Demo B: 3), 2 drop point Partner Demo A, satu kampanye ACTIVE per brand, rate versi 1 dengan tarif contoh 40 poin / Rp400 konsumen + Rp300 mitra + Rp200 pengolah + Rp100 platform, serta `DEMO_FUNDING` Rp100.000 (Brand A) dan Rp50.000 (Brand B). Seed bersifat idempoten: rate dan funding tidak pernah di-update, dan `funded_rp` selalu sama dengan `SUM(DEMO_FUNDING)` lewat view `campaign_funding_reconciliation`. Penugasan staf partner ke drop point dibuat oleh `npm run seed:auth`.
+
 ## Perintah
 
 | Perintah | Fungsi |
@@ -115,6 +119,8 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 - Registrasi publik hanya membuat consumer. Role brand/partner/processor/reviewer/admin diprovisi server-side melalui service role; tidak ada field role pada form registrasi.
 - `memberships`, `staff_roles`, dan `organizations` tidak memiliki grant INSERT/UPDATE/DELETE untuk `authenticated`/`anon`. Self-grant ditolak oleh grant dan RLS.
 - RLS default-deny: profil hanya milik sendiri, organisasi hanya untuk member, admin staff dapat melihat cakupan administrasi. Semua diuji di `tests/integration/rls.test.mjs`.
+- Katalog publik dibatasi pada view `catalog_products` (SKU eligible dari brand aktif) dan `collection_points` aktif. `campaigns`, `campaign_rates`, dan `ledger_entries` tidak dapat dibaca guest/consumer, hanya brand pemilik atau admin.
+- Rate bersifat append-only per versi: field moneter dan `effective_at` tidak dapat diubah, versi baru harus non-overlap, dan produk harus milik brand kampanye. Ledger menolak UPDATE/DELETE untuk semua role.
 - Role/org mismatch ditolak trigger database, termasuk saat provisioning service role.
 - Service-role key tidak diimpor ke aplikasi web; hanya dipakai script Node di `scripts/`.
 
@@ -122,15 +128,17 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 
 - Migrations dan seed sudah diterapkan ke project Supabase remote; data demo bersifat sintetis dan dapat dihapus.
 - Registrasi publik pada project remote dibatasi SMTP bawaan Supabase (kuota email per jam). `npm run verify:remote` memakai provisioning service role karena itu (ADR-008). Untuk menguji registrasi publik berulang, project demo perlu SMTP kustom atau konfirmasi email dimatikan.
-- Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, ledger, atau dashboard.
+- Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, atau dashboard.
+- Endpoint `GET /catalog` dan `GET /points` belum dibuat; data katalog saat ini hanya tersedia sebagai tabel/view database.
+- Ledger baru mencatat `DEMO_FUNDING`. Lima entri acceptance, budget check, dan idempotensi transaksi menyusul di T12.
 - Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
 - Halaman `/` adalah penanda fondasi, bukan landing page final, dan tidak menampilkan metrik.
 
 ## Langkah berikutnya
 
-1. T05 — katalog, collection points, campaign, dan rate seed.
-2. T06 — spike vision dengan sampel fisik.
-3. T07+ — vertical slice konsumen → mitra → brand.
+1. T06 — spike vision dengan sampel fisik.
+2. T07 — landing/auth/cara kerja dan endpoint katalog publik.
+3. T08+ — klaim, QR, penerimaan mitra, dan ledger acceptance.
 
 ## Prinsip yang tidak boleh dilanggar
 

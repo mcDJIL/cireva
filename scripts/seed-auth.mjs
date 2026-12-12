@@ -68,6 +68,11 @@ const organizations = [
   },
 ];
 
+const POINTS = {
+  dago: "30000000-0000-4000-8000-0000000000d1",
+  kemang: "30000000-0000-4000-8000-0000000000d2",
+};
+
 const users = [
   {
     email: "konsumen@cireva.test",
@@ -91,6 +96,7 @@ const users = [
     displayName: "Partner A Demo",
     city: "Bandung",
     membership: { orgId: organizations[2].id, role: "PARTNER" },
+    pointIds: [POINTS.dago, POINTS.kemang],
   },
   {
     email: "processor.a@cireva.test",
@@ -199,6 +205,15 @@ async function main() {
         );
       if (error) {
         throw new Error(`Gagal menyiapkan staff role ${spec.email}: ${error.message}`);
+      }
+    }
+
+    for (const pointId of spec.pointIds ?? []) {
+      const { error } = await admin
+        .from("point_assignments")
+        .upsert({ user_id: user.id, point_id: pointId }, { onConflict: "user_id,point_id" });
+      if (error) {
+        throw new Error(`Gagal menyiapkan penugasan point ${spec.email}: ${error.message}`);
       }
     }
 
