@@ -723,6 +723,10 @@ export type Database = {
       get_brand_metrics: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null }; Returns: Json };
       list_brand_batches: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null; p_status?: Database["public"]["Enums"]["batch_status"] | null; p_limit?: number; p_before?: string | null; p_before_id?: string | null }; Returns: Json };
       get_brand_batch: { Args: { p_id: string }; Returns: Json };
+      append_campaign_rate: { Args: { p_campaign_id: string; p_product_id: string; p_expected_version: number; p_points_award: number; p_consumer_cost_rp: number; p_partner_fee_rp: number; p_processor_fee_rp: number; p_platform_fee_rp: number; p_effective_at: string; p_idempotency_key: string }; Returns: Json };
+      fund_demo_campaign: { Args: { p_campaign_id: string; p_amount_rp: number; p_idempotency_key: string }; Returns: Json };
+      list_brand_finance: { Args: { p_kind: string; p_from?: string | null; p_to?: string | null; p_campaign?: string | null; p_event?: Database["public"]["Enums"]["ledger_event_type"] | null; p_entity?: string | null; p_limit?: number; p_before?: string | null; p_before_id?: string | null }; Returns: Json };
+      get_brand_report: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null }; Returns: Json };
       list_batches: { Args: { p_role: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };

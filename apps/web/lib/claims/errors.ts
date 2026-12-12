@@ -22,6 +22,7 @@ export const CLAIM_ERRORS = {
   MATERIAL_MISMATCH: [409, "Kategori material tidak sesuai katalog. Tolak atau tinjau kemasan."],
   BATCH_CONFLICT: [409, "Item tidak dapat digabungkan atau sudah berada dalam batch."],
   MASS_CONSTRAINT: [400, "Periksa berat batch dan isi alasan untuk selisih massa."],
+  REPORT_TOO_LARGE: [413, "Laporan terlalu besar. Persempit periode atau filter."],
   SERVICE_UNAVAILABLE: [503, "Layanan sementara tidak tersedia. Coba lagi nanti."],
 } as const;
 

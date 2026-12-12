@@ -20,6 +20,7 @@ const qrOnly = process.argv.includes("--qr-only");
 const verificationOnly = process.argv.includes("--verification-only");
 const batchOnly = process.argv.includes("--batch-only");
 const brandOnly = process.argv.includes("--brand-only");
+const financeOnly = process.argv.includes("--finance-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -178,23 +179,16 @@ try {
   }
 
   if (!skipTests) {
-    console.log(brandOnly ? "[test:db] running focused T17 brand analytics checks" : batchOnly ? "[test:db] running focused T15 settlement checks" : verificationOnly ? "[test:db] running focused T12 transaction checks" : qrOnly ? "[test:db] running focused T10 QR checks" : recognitionOnly ? "[test:db] running focused T09 recognition checks" : "[test:db] running integration tests");
+    const focused = recognitionOnly ? "recognition" : qrOnly ? "qr" : verificationOnly ? "verification" : batchOnly ? "settlement" : brandOnly ? "z-brand" : financeOnly ? "z-finance" : null;
+    const testFiles = focused ? [`tests/integration/${focused}.test.mjs`] : [
+      "tests/integration/rls.test.mjs", "tests/integration/catalog.test.mjs", "tests/integration/claims.test.mjs",
+      "tests/integration/recognition.test.mjs", "tests/integration/qr.test.mjs", "tests/integration/verification.test.mjs",
+      "tests/integration/settlement.test.mjs", "tests/integration/z-brand.test.mjs", "tests/integration/z-finance.test.mjs",
+    ];
+    console.log(focused ? `[test:db] running focused ${focused} checks` : "[test:db] running integration tests");
     execFileSync(
       process.execPath,
-      [
-        "--test",
-        "--test-concurrency=1",
-        ...(recognitionOnly || qrOnly || verificationOnly || batchOnly || brandOnly ? [] : [
-          "tests/integration/rls.test.mjs",
-          "tests/integration/catalog.test.mjs",
-          "tests/integration/claims.test.mjs",
-        ]),
-        ...(qrOnly || verificationOnly || batchOnly || brandOnly ? [] : ["tests/integration/recognition.test.mjs"]),
-        ...(recognitionOnly || verificationOnly || batchOnly || brandOnly ? [] : ["tests/integration/qr.test.mjs"]),
-        ...(recognitionOnly || qrOnly || batchOnly || brandOnly ? [] : ["tests/integration/verification.test.mjs"]),
-        ...(recognitionOnly || qrOnly || verificationOnly || brandOnly ? [] : ["tests/integration/settlement.test.mjs"]),
-        ...(recognitionOnly || qrOnly || verificationOnly || batchOnly ? [] : ["tests/integration/z-brand.test.mjs"]),
-      ],
+      ["--test", "--test-concurrency=1", ...testFiles],
       {
         cwd: repoRoot,
         stdio: "inherit",

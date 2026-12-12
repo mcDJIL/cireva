@@ -9,7 +9,7 @@ const material = z.enum(["GLASS", "PET", "HDPE", "PP", "PMMA", "ALUMINIUM", "MIX
 const status = z.enum(["OPEN", "IN_TRANSIT", "RECEIVED", "RECOVERED", "PARTIALLY_RECOVERED", "NOT_RECOVERED"]);
 const date = z.iso.date().transform((value) => `${value}T00:00:00+07:00`);
 const filters = z.object({ from: date, to: date, product_id: z.uuid().optional(), material_category: material.optional(), point_id: z.uuid().optional() });
-const validPeriod = (value: { from: string; to: string }) => {
+export const validPeriod = (value: { from: string; to: string }) => {
   const days = (Date.parse(value.to) - Date.parse(value.from)) / 86_400_000;
   return days > 0 && days <= 366;
 };
@@ -45,7 +45,7 @@ const detail = summary.extend({
     recovered_weight_g: count.nullable(), residual_weight_g: count.nullable(), has_reason: z.boolean() }).strict()).max(2),
 }).strict();
 type Db = SupabaseClient<Database>;
-function periodArgs(input: z.infer<typeof brandMetricsQuery>) {
+export function periodArgs(input: z.infer<typeof brandMetricsQuery>) {
   return { p_from: input.from, p_to: input.to, p_product: input.product_id ?? null, p_material: input.material_category ?? null, p_point: input.point_id ?? null };
 }
 export async function getBrandMetrics(db: Db, input: z.infer<typeof brandMetricsQuery>) {
