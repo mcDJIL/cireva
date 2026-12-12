@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { AccessDenied } from "@/components/auth/access-denied";
 import { RoleHome } from "@/components/auth/role-home";
-import { requireViewer } from "@/lib/auth/session";
+import { requireRole } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Portal Mitra",
 };
 
 export default async function PartnerHomePage() {
-  const viewer = await requireViewer();
+  const viewer = await requireRole(["PARTNER"]);
+  if (!viewer) return <AccessDenied />;
   const partners = viewer.memberships.filter((membership) => membership.role === "PARTNER");
 
   return (

@@ -261,6 +261,50 @@ test("anonymous users have no access to foundation tables", async () => {
     withRole("anon", null, (client) => client.query("select id from public.profiles")),
     (error) => error.code === "42501",
   );
+
+  await assert.rejects(
+    withRole("anon", null, (client) => client.query("select user_id from public.memberships")),
+    (error) => error.code === "42501",
+  );
+
+  await assert.rejects(
+    withRole("anon", null, (client) => client.query("select user_id from public.staff_roles")),
+    (error) => error.code === "42501",
+  );
+});
+
+test("a user cannot read another user's profile or insert one directly", async () => {
+  const otherProfile = await withRole("authenticated", ids.brandA, (client) =>
+    client.query("select id from public.profiles where id = $1", [ids.brandB]),
+  );
+  assert.equal(otherProfile.rows.length, 0);
+
+  await assert.rejects(
+    withRole("authenticated", ids.consumer, (client) =>
+      client.query("insert into public.profiles (id, display_name) values ($1, 'Injected')", [
+        ids.consumer,
+      ]),
+    ),
+    (error) => error.code === "42501",
+  );
+});
+
+test("authenticated users cannot update or delete membership and staff rows", async () => {
+  await assert.rejects(
+    withRole("authenticated", ids.brandA, (client) =>
+      client.query("update public.memberships set role = 'PARTNER' where user_id = $1", [
+        ids.brandA,
+      ]),
+    ),
+    (error) => error.code === "42501",
+  );
+
+  await assert.rejects(
+    withRole("authenticated", ids.admin, (client) =>
+      client.query("delete from public.staff_roles where user_id = $1", [ids.reviewer]),
+    ),
+    (error) => error.code === "42501",
+  );
 });
 
 test("membership helpers enforce organization and staff boundaries", async () => {

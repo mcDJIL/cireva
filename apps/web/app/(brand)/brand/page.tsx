@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { AccessDenied } from "@/components/auth/access-denied";
 import { RoleHome } from "@/components/auth/role-home";
-import { requireViewer } from "@/lib/auth/session";
+import { requireRole } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Dashboard Brand",
 };
 
 export default async function BrandHomePage() {
-  const viewer = await requireViewer();
+  const viewer = await requireRole(["BRAND"]);
+  if (!viewer) return <AccessDenied />;
   const brands = viewer.memberships.filter((membership) => membership.role === "BRAND");
 
   return (

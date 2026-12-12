@@ -63,13 +63,16 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   if (!user) return null;
 
+  // RLS lets admins read every row, so the viewer query must filter by user_id
+  // explicitly; otherwise another user's roles would be attributed to them.
   const [profileResult, membershipResult, staffResult] = await Promise.all([
     supabase.from("profiles").select("display_name, city").eq("id", user.id).maybeSingle(),
     supabase
       .from("memberships")
       .select("org_id, role")
+      .eq("user_id", user.id)
       .order("created_at", { ascending: true }),
-    supabase.from("staff_roles").select("role"),
+    supabase.from("staff_roles").select("role").eq("user_id", user.id),
   ]);
 
   if (profileResult.error || membershipResult.error || staffResult.error) {
@@ -100,8 +103,8 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const roles: AppRole[] = [];
   if (staffRoles.includes("ADMIN")) roles.push("ADMIN");
   if (staffRoles.includes("REVIEWER")) roles.push("REVIEWER");
-  for (const membership of memberships) {
-    roles.push(membership.role);
+  for (const role of new Set(memberships.map((membership) => membership.role))) {
+    roles.push(role);
   }
   if (roles.length === 0) roles.push("CONSUMER");
 

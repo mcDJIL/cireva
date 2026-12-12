@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { AccessDenied } from "@/components/auth/access-denied";
 import { RoleHome } from "@/components/auth/role-home";
-import { requireViewer } from "@/lib/auth/session";
+import { requireRole } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Beranda Konsumen",
 };
 
 export default async function ConsumerHomePage() {
-  const viewer = await requireViewer();
+  const viewer = await requireRole(["CONSUMER"]);
+  if (!viewer) return <AccessDenied />;
 
   return (
     <RoleHome
