@@ -16,8 +16,8 @@ export default async function ConsumerHomePage() {
       viewerName={viewer.displayName}
       viewerEmail={viewer.email}
       eyebrow="Akun konsumen"
-      title="Alur konsumen belum tersedia"
-      description="Fondasi autentikasi dan peran sudah aktif. Pemindaian, klaim, QR, dan riwayat poin akan dibangun pada task berikutnya."
+      title="Antarmuka konsumen dalam persiapan"
+      description="Pemindaian, konfirmasi setoran, dan riwayat poin belum tersedia melalui tampilan ini."
     />
   );
 }

@@ -17,10 +17,10 @@ export default async function PartnerHomePage() {
       viewerName={viewer.displayName}
       viewerEmail={viewer.email}
       eyebrow="Portal mitra"
-      title="Verifikasi mitra belum tersedia"
-      description="Pemindaian QR, pemeriksaan fisik, penimbangan, dan penerimaan klaim akan dibangun setelah alur klaim tersedia."
+      title="Antarmuka mitra dalam persiapan"
+      description="Verifikasi QR, pemeriksaan fisik, dan penerimaan setoran belum tersedia melalui tampilan ini."
     >
-      <p className="text-sm text-zinc-700">
+      <p className="ui-muted">
         Organisasi:{" "}
         <span className="font-medium">
           {partners.map((partner) => partner.orgName).join(", ") || "Belum ditugaskan"}

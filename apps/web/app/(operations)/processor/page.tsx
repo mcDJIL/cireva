@@ -20,9 +20,9 @@ export default async function ProcessorHomePage() {
       viewerEmail={viewer.email}
       eyebrow="Portal pengolah"
       title="Batch pengolahan belum tersedia"
-      description="Penerimaan batch, bukti pemulihan, dan hasil pengolahan akan muncul setelah batch dibuat oleh mitra."
+      description="Penerimaan batch dan pencatatan hasil pemulihan belum tersedia melalui tampilan ini."
     >
-      <p className="text-sm text-zinc-700">
+      <p className="ui-muted">
         Organisasi:{" "}
         <span className="font-medium">
           {processors.map((processor) => processor.orgName).join(", ") || "Belum ditugaskan"}

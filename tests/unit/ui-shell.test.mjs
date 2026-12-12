@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { availableWorkspaces, workspaceNavigation, isRouteActive } from "../../apps/web/lib/ui/navigation.ts";
+import { CLAIM_LABELS, BATCH_LABELS } from "../../apps/web/lib/ui/status.ts";
+
+test("navigation exposes only provisioned workspaces and implemented routes, with segment-aware matching",()=>{
+ assert.deepEqual(availableWorkspaces(["CONSUMER"]),["consumer"]);
+ assert.deepEqual(availableWorkspaces(["BRAND","REVIEWER"]),["brand","admin"]);
+ assert.deepEqual(availableWorkspaces(["REVIEWER","ADMIN"]),["admin"]);
+ for(const workspace of ["consumer","brand","partner","processor","admin"])assert.equal(workspaceNavigation(workspace).length,1);
+ assert.equal(isRouteActive("/brand/circulation/abc","/brand/circulation"),true);
+ assert.equal(isRouteActive("/brandish","/brand"),false);
+ assert.equal(isRouteActive("/app/scan","/app",true),false);
+ assert.equal(isRouteActive("/login","/"),false);
+});
+test("status copy keeps pending points, physical acceptance and partial batch outcomes distinct",()=>{
+ assert.match(CLAIM_LABELS.READY_FOR_DROPOFF.label,/poin tertunda/);
+ assert.match(CLAIM_LABELS.COLLECTED.label,/poin final/);
+ assert.match(CLAIM_LABELS.PROCESSING_COMPLETED.label,/sebagian \/ ada selisih/);
+ assert.equal(CLAIM_LABELS.PROCESSING_COMPLETED.tone,"neutral");
+ assert.equal(BATCH_LABELS.PARTIALLY_RECOVERED.label,"Pulih sebagian");
+});
+test("shared text/control color pairs meet essential contrast targets",()=>{
+ const css=readFileSync(new URL("../../apps/web/app/globals.css",import.meta.url),"utf8");
+ const color=name=>css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`))[1];
+ const light=hex=>{const c=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
+ const ratio=(a,b)=>(Math.max(light(a),light(b))+.05)/(Math.min(light(a),light(b))+.05);
+ for(const [fg,bg] of [["brand","surface"],["muted","bg"],["on-dark","nav-active"],["muted-on-dark","brand-deep"],["warning","warning-bg"],["danger","danger-bg"]])assert.ok(ratio(color(fg),color(bg))>=4.5,`${fg}/${bg}`);
+ assert.ok(ratio(color("field-border"),color("surface"))>=3);
+});

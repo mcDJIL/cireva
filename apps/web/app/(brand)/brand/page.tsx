@@ -17,10 +17,10 @@ export default async function BrandHomePage() {
       viewerName={viewer.displayName}
       viewerEmail={viewer.email}
       eyebrow="Portal brand"
-      title="Dashboard B2B belum tersedia"
-      description="Data collected, berat aktual, alokasi insentif, dan status material akan muncul di sini setelah transaksi nyata tersedia."
+      title="Dashboard brand dalam persiapan"
+      description="Tampilan sirkulasi, berat aktual, dan alokasi insentif belum tersedia di halaman ini."
     >
-      <p className="text-sm text-zinc-700">
+      <p className="ui-muted">
         Organisasi:{" "}
         <span className="font-medium">
           {brands.map((brand) => brand.orgName).join(", ") || "Belum ditugaskan"}

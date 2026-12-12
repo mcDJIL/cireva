@@ -5,7 +5,6 @@ import { brandMetricsQuery } from "@/lib/brand/service";
 import { getReport } from "@/lib/brand/finance";
 import { reportCsv } from "@/lib/brand/csv";
 
-export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
     const { db } = await requireClaimSession("brand");

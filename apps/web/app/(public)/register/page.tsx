@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { Notice } from "@/components/ui/card";
 import Link from "next/link";
 import { registerAction } from "@/app/auth-actions";
 import { AuthInput } from "@/components/auth/auth-input";
@@ -41,12 +43,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
     >
       {!configured ? <ConfigNotice /> : null}
       {error ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
-        >
-          {error}
-        </p>
+        <Notice tone="danger" role="alert">{error}</Notice>
       ) : null}
 
       <form action={registerAction} className="space-y-4">
@@ -80,18 +77,14 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           minLength={8}
           hint="Minimal 8 karakter. Jangan gunakan kata sandi akun lain."
         />
-        <button
-          type="submit"
-          disabled={!configured}
-          className="w-full rounded-lg bg-emerald-800 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 disabled:cursor-not-allowed disabled:bg-zinc-400"
-        >
+        <SubmitButton disabled={!configured} className="ui-full-width">
           Daftar
-        </button>
+        </SubmitButton>
       </form>
 
-      <p className="text-sm text-zinc-600">
+      <p className="ui-muted">
         Sudah punya akun?{" "}
-        <Link href="/login" className="font-medium text-emerald-800 hover:underline">
+        <Link href="/login" className="ui-link">
           Masuk
         </Link>
       </p>

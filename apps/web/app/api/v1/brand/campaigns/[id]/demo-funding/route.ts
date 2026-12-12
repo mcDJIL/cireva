@@ -3,7 +3,6 @@ import { readBrandCommand } from "@/lib/brand/http";
 import { fundCampaign, fundingInput } from "@/lib/brand/finance";
 import { batchId } from "@/lib/batches/http";
 
-export const runtime = "nodejs";
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   return claimResponse(async () => {
     const { db } = await requireClaimSession("brand");

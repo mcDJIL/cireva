@@ -15,6 +15,7 @@
     "start": "npm run start --workspace @cireva/web",
     "lint": "npm run lint --workspace @cireva/web",
     "typecheck": "npm run typecheck --workspace @cireva/web",
+    "check:ui": "node scripts/check-ui-shell.mjs",
     "test:db": "node scripts/test-db.mjs",
     "test:unit": "node --test --test-concurrency=1 tests/unit/*.test.mjs",
     "vision:serve": "npm run start --workspace @cireva/vision",

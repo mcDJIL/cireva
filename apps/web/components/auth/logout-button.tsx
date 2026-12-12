@@ -1,21 +1,21 @@
 import { logoutAction } from "@/app/auth-actions";
+import Image from "next/image";
+import { SubmitButton } from "@/components/ui/submit-button";
+import type { ButtonVariant } from "@/components/ui/button";
 
 type LogoutButtonProps = {
   className?: string;
+  variant?: ButtonVariant;
+  icon?: boolean;
 };
 
-export function LogoutButton({ className }: LogoutButtonProps) {
+export function LogoutButton({ className, variant = "secondary", icon }: LogoutButtonProps) {
   return (
     <form action={logoutAction}>
-      <button
-        type="submit"
-        className={
-          className ??
-          "rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-700/30"
-        }
-      >
+      <SubmitButton variant={variant} className={className} loadingLabel="Keluar…">
+        {icon ? <Image src="/icons/logout.svg" width={18} height={18} alt="" /> : null}
         Keluar
-      </button>
+      </SubmitButton>
     </form>
   );
 }

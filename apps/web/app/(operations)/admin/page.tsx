@@ -16,10 +16,10 @@ export default async function AdminHomePage() {
       viewerName={viewer.displayName}
       viewerEmail={viewer.email}
       eyebrow="Operasional internal"
-      title="Antrean review belum tersedia"
-      description="Review kandidat AI, katalog, dan audit akan dibangun pada task berikutnya. Peran staff hanya dapat diberikan oleh admin melalui provisioning server-side."
+      title="Antarmuka tinjauan dalam persiapan"
+      description="Tinjauan kandidat produk dan catatan operasional belum tersedia melalui tampilan ini."
     >
-      <p className="text-sm text-zinc-700">
+      <p className="ui-muted">
         Peran staff:{" "}
         <span className="font-medium">
           {viewer.staffRoles.length > 0 ? viewer.staffRoles.join(", ") : "Tidak ada"}

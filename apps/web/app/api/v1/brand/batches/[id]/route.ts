@@ -4,7 +4,6 @@ import { getBrandBatch } from "@/lib/brand/service";
 import { batchId } from "@/lib/batches/http";
 import { z } from "zod";
 
-export const runtime = "nodejs";
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   return claimResponse(async () => {
     const { db } = await requireClaimSession("brand");

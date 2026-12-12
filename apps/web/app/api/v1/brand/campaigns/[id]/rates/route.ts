@@ -3,7 +3,6 @@ import { readBrandQuery, readBrandCommand } from "@/lib/brand/http";
 import { appendRate, rateInput, listRates, campaignListQuery } from "@/lib/brand/finance";
 import { batchId } from "@/lib/batches/http";
 
-export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 export async function GET(request: Request, context: Context) {
   return claimResponse(async () => {
