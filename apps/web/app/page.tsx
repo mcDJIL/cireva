@@ -148,7 +148,7 @@ export default function HomePage() {
         <SectionHead eyebrow="Penyaluran pengguna mulus" title="Tiga langkah dari meja rias ke poin insentif." sub="Alur vertikal demo dari pindaian hingga penerimaan fisik oleh mitra." />
         <ol className="grid gap-5 lg:grid-cols-3">
           {STEPS.map((step, index) => <li key={step.tag} className="relative ui-card grid gap-3">
-            <span className="step-dashes" aria-hidden="true" />
+            {index > 0 ? <span className="step-dashes" aria-hidden="true" /> : null}
             <div className="flex items-center justify-between gap-3">
               <span className="leaf-mark" aria-hidden="true"><Icon name={index === 0 ? "scan" : index === 1 ? "qr" : "coins"} size={20} /></span>
               <Badge tone="neutral">{step.tag}</Badge>

@@ -22,7 +22,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
     <header className="public-header on-dark"><div className="public-header-inner">
       <Brand />
       <Navigation items={[...PUBLIC_NAV]} label="Navigasi publik" className="public-nav public-desktop-nav" />
-      <Suspense fallback={<div className="public-header-actions"><Link href="/register" className={buttonClass("accent")}><Icon name="scan" size={16} /> Pindai Sekarang</Link></div>}>
+      <Suspense fallback={<div className="public-header-actions"><Link href="/register" className={`${buttonClass("accent")} public-cta`} aria-label="Pindai Sekarang"><Icon name="scan" size={16} /><span className="public-cta-label">Pindai Sekarang</span></Link></div>}>
         <PublicHeaderActions />
       </Suspense>
     </div></header>
@@ -35,8 +35,8 @@ async function PublicHeaderActions() {
   try { home = (await getViewer())?.home ?? null; } catch { /* Keep public navigation usable during profile outages. */ }
   return <div className="public-header-actions">
     {!home ? <Link href="/login" className={`${buttonClass("ghost")} public-login`}>Masuk</Link> : null}
-    <Link href={home ?? "/register"} className={buttonClass("accent")}>
-      {home ? <><Icon name="user" size={16} /> Ruang kerja saya</> : <><Icon name="scan" size={16} /> Pindai Sekarang</>}
+    <Link href={home ?? "/register"} className={`${buttonClass("accent")} public-cta`} aria-label={home ? "Ruang kerja saya" : "Pindai Sekarang"}>
+      {home ? <><Icon name="user" size={16} /><span className="public-cta-label">Ruang kerja saya</span></> : <><Icon name="scan" size={16} /><span className="public-cta-label">Pindai Sekarang</span></>}
     </Link>
     <MobileNavigation title="Navigasi Cireva">
       <Navigation items={[...PUBLIC_NAV]} label="Navigasi publik seluler" className="public-drawer-links" />
