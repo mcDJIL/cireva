@@ -10,7 +10,8 @@ test("navigation exposes only provisioned workspaces and implemented routes, wit
   assert.deepEqual(availableWorkspaces(["BRAND","ADMIN"]),["brand","admin"]);
   assert.deepEqual(availableWorkspaces(["ADMIN"]),["admin"]);
   assert.deepEqual(availableWorkspaces(["PARTNER"]),["partner"]);
-  for(const workspace of ["partner","admin"])assert.equal(workspaceNavigation(workspace).length,1);
+  assert.equal(workspaceNavigation("admin").length,1);
+  assert.deepEqual(workspaceNavigation("partner").map((item)=>item.href),["/partner","/partner/verify","/partner/batches","/partner/processing","/partner/history","/partner/insentif","/partner/profile"]);
   assert.deepEqual(workspaceNavigation("brand").map((item)=>item.href),["/brand","/brand/circulation","/brand/ledger"]);
   assert.deepEqual(workspaceNavigation("consumer").map((item)=>item.href),["/app","/app/scan","/app/history","/app/profile"]);
   assert.equal(isRouteActive("/brand/circulation/abc","/brand/circulation"),true);

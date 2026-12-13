@@ -741,6 +741,9 @@ export type Database = {
       list_brand_finance: { Args: { p_kind: string; p_from?: string | null; p_to?: string | null; p_campaign?: string | null; p_event?: Database["public"]["Enums"]["ledger_event_type"] | null; p_entity?: string | null; p_limit?: number; p_before?: string | null; p_before_id?: string | null }; Returns: Json };
       get_brand_report: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null }; Returns: Json };
       list_batches: { Args: { p_scope: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      list_partner_receipts: { Args: { p_result: Database["public"]["Enums"]["verification_result"] | null; p_unbatched: boolean | null; p_from: string | null; p_to: string | null; p_limit: number; p_before_verified_at: string | null; p_before_id: string | null }; Returns: Json };
+      partner_processor_options: { Args: Record<string, never>; Returns: Json };
+      get_partner_batch: { Args: { p_batch_id: string }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
       accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };
