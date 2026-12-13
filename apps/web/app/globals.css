@@ -202,6 +202,20 @@ input[type="range"] { accent-color:var(--color-brand); }
 .profile-topbar { display:block; height:.375rem; background:linear-gradient(90deg,var(--color-brand),var(--color-accent)); }
 .profile-card-inner { display:grid; gap:var(--space-5); padding:var(--space-6); }
 @media (max-width:439px) { .profile-card-inner { padding:var(--space-5); } }
+.brand-home { display:grid; gap:var(--space-6); max-width:76rem; }
+.brand-stats { display:grid; gap:var(--space-4); }
+.brand-columns { display:grid; gap:var(--space-4); align-items:start; }
+@media (min-width:640px) { .brand-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1200px) { .brand-stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (min-width:1024px) { .brand-columns { grid-template-columns:1.6fr 1fr; } }
+.metric-card { position:relative; overflow:hidden; }
+.metric-strip { position:absolute; inset-inline:0; bottom:0; height:4px; }
+.metric-strip-brand { background:var(--color-brand); }
+.metric-strip-mix { background:linear-gradient(90deg,var(--color-brand),var(--color-accent-end)); }
+.metric-strip-gold { background:var(--color-accent-end); }
+.brand-modal { margin:auto; width:min(38rem,calc(100vw - 1.5rem)); max-height:calc(100dvh - 1.5rem); border:0; border-radius:var(--radius-card); background:var(--color-surface); color:var(--color-text); box-shadow:var(--shadow-header); overflow:auto; padding:0; }
+.brand-modal::backdrop { background:#02120c99; }
+.brand-modal :focus-visible { outline-color:var(--color-focus); }
 .green-text { color:var(--color-nav-active); }
 .leaf-mark { display:grid; flex:0 0 auto; place-items:center; width:2.5rem; height:2.5rem; border-radius:50%; background:conic-gradient(from 210deg,var(--color-accent),#d9a122); color:#02150d; }
 @media (min-width:768px) {
