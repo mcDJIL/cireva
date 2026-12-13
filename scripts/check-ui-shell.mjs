@@ -85,7 +85,7 @@ try {
  await evaluate("document.querySelector('.mobile-nav-trigger').click()");await until("!!document.querySelector('dialog[open]')");await viewport(1280);await until("!document.querySelector('dialog[open]') && document.body.style.overflow!== 'hidden'");
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.ui-spinner')).animationName"),"none");
- for(const route of ["/app","/brand","/partner","/processor","/admin"]) {const r=await fetch(base+route,{redirect:"manual"});assert.equal(r.status,307);assert.ok(r.headers.get("location").startsWith("/login"));}
+  for(const route of ["/app","/app/scan","/app/history","/brand","/partner","/processor","/admin"]) {const r=await fetch(base+route,{redirect:"manual"});assert.equal(r.status,307);assert.ok(r.headers.get("location").startsWith("/login"));}
  const api=await fetch(base+"/api/v1/brand/metrics?from=2026-12-01&to=2026-12-13");assert.equal(api.status,401);assert.match(api.headers.get("cache-control"),/no-store/);
  console.log("[check:ui] drawer keyboard/focus/Escape/resize, reduced motion, icon geometry and anonymous guards pass");
 } finally {

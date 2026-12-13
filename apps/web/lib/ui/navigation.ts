@@ -1,7 +1,7 @@
 import type { AppRole } from "../auth/session.ts";
 
 export type Workspace = "consumer" | "brand" | "partner" | "processor" | "admin";
-export type NavItem = { href: string; label: string; icon?: "consumer-home" | "dashboard-home"; exact?: boolean };
+export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "dashboard-home"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
  consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
  brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
@@ -11,7 +11,14 @@ export const WORKSPACES: Record<Workspace, { label: string; href: string; roles:
 };
 // Enable future destinations only when their UI routes have been implemented.
 export function workspaceNavigation(workspace: Workspace): NavItem[] {
- return [{ href: WORKSPACES[workspace].href, label: "Beranda", icon: workspace === "consumer" ? "consumer-home" : "dashboard-home", exact: true }];
+  if (workspace === "consumer") {
+    return [
+      { href: "/app", label: "Beranda", icon: "consumer-home", exact: true },
+      { href: "/app/scan", label: "Pindai", icon: "consumer-scan" },
+      { href: "/app/history", label: "Riwayat", icon: "consumer-history" },
+    ];
+  }
+  return [{ href: WORKSPACES[workspace].href, label: "Beranda", icon: "dashboard-home", exact: true }];
 }
 export function availableWorkspaces(roles: AppRole[]): Workspace[] {
  return (Object.keys(WORKSPACES) as Workspace[]).filter((key) => WORKSPACES[key].roles.some((role) => roles.includes(role)));

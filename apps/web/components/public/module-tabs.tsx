@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/card";
 import { Icon } from "@/components/public/icon";
 import { BarArt, ScanArt } from "@/components/public/art";
 
-const MODULES = [
+const MODULES: Array<{ key: string; label: string; badge: string; title: string; body: string; rows: string[][]; foot: string; art?: "scan" | "bars" }> = [
   { key: "ai", label: "Sensor & AI", badge: "Modul 01 · Pengenalan visual", title: "Kandidat produk dari katalog aktif", body: "AI visual menyarankan SKU berdasarkan bentuk dan warna kemasan. Sistem tidak mengklaim spektroskopi atau akurasi persentase; kandidat diverifikasi manusia.", rows: [["Keluaran", "Kandidat SKU"], ["Tidak pasti", "Review manual"], ["Material", "Katalog + ceklis mitra"]], foot: "Foto kemasan tersimpan privat", art: "scan" },
   { key: "finance", label: "Finansial Sirkular", badge: "Modul 02 · Alokasi insentif", title: "Tarif terkunci & alokasi demo", body: "Konfirmasi mengunci tarif versi aktif. Penerimaan fisik mencatat tepat lima entri: poin konsumen, fee mitra, cadangan pengolah, platform, dan total.", rows: [["Tarif demo", "40 poin / 42 g"], ["Alokasi", "Rp1.000 (simulasi)"], ["Anggaran", "Terkunci atomik"]], foot: "Tanpa pencairan tunai" },
   { key: "logistics", label: "Logistik & Titik Mitra", badge: "Modul 03 · Titik & batch", title: "Direktori mitra & batch penerimaan", body: "Titik pengumpulan ditampilkan dari data demo. Mitra menutup batch penerimaan; pengolah mencatat hasil pemulihan gram tanpa klaim per-botol.", rows: [["Direktori", "Data demo"], ["Batch", "1 brand + material"], ["Pemulihan", "Per batch (gram)"]], foot: "Selisih batch diungkap, bukan disembunyikan", art: "bars" },

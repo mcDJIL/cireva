@@ -27,6 +27,10 @@
     "smoke:vision": "node --env-file=.env scripts/vision-smoke.mjs"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "pg": "^8.23.1"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }
