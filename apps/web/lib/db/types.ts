@@ -744,6 +744,11 @@ export type Database = {
       list_partner_receipts: { Args: { p_result: Database["public"]["Enums"]["verification_result"] | null; p_unbatched: boolean | null; p_from: string | null; p_to: string | null; p_limit: number; p_before_verified_at: string | null; p_before_id: string | null }; Returns: Json };
       partner_processor_options: { Args: Record<string, never>; Returns: Json };
       get_partner_batch: { Args: { p_batch_id: string }; Returns: Json };
+      list_admin_claims: { Args: { p_status: Database["public"]["Enums"]["claim_status"] | null; p_from: string | null; p_to: string | null; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      list_admin_users: { Args: { p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      list_admin_organizations: { Args: { p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      list_admin_audit: { Args: { p_from: string | null; p_to: string | null; p_entity: string | null; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      set_org_active: { Args: { p_org_id: string; p_active: boolean; p_idempotency_key: string }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
       accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };

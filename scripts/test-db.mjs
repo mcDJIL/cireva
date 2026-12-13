@@ -23,6 +23,7 @@ const brandOnly = process.argv.includes("--brand-only");
 const financeOnly = process.argv.includes("--finance-only");
 const rewardsOnly = process.argv.includes("--rewards-only");
 const partnerOnly = process.argv.includes("--partner-only");
+const adminOnly = process.argv.includes("--admin-only");
 
 function findBinary(name) {
   const executable = process.platform === "win32" ? `${name}.exe` : name;
@@ -181,11 +182,11 @@ try {
   }
 
   if (!skipTests) {
-    const focused = recognitionOnly ? "recognition" : qrOnly ? "qr" : verificationOnly ? "verification" : batchOnly ? "settlement" : brandOnly ? "z-brand" : financeOnly ? "z-finance" : rewardsOnly ? "rewards" : partnerOnly ? "partner" : null;
+    const focused = recognitionOnly ? "recognition" : qrOnly ? "qr" : verificationOnly ? "verification" : batchOnly ? "settlement" : brandOnly ? "z-brand" : financeOnly ? "z-finance" : rewardsOnly ? "rewards" : partnerOnly ? "partner" : adminOnly ? "admin" : null;
     const testFiles = focused ? [`tests/integration/${focused}.test.mjs`] : [
       "tests/integration/rls.test.mjs", "tests/integration/catalog.test.mjs", "tests/integration/claims.test.mjs",
       "tests/integration/recognition.test.mjs", "tests/integration/qr.test.mjs", "tests/integration/verification.test.mjs",
-      "tests/integration/settlement.test.mjs", "tests/integration/partner.test.mjs", "tests/integration/rewards.test.mjs",
+      "tests/integration/settlement.test.mjs", "tests/integration/partner.test.mjs", "tests/integration/admin.test.mjs", "tests/integration/rewards.test.mjs",
       "tests/integration/z-brand.test.mjs", "tests/integration/z-finance.test.mjs",
     ];
     console.log(focused ? `[test:db] running focused ${focused} checks` : "[test:db] running integration tests");

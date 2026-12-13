@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { z } from "zod";
+import { z } from "zod";
 import type { Database, Json } from "../db/types.ts";
 import { getVisionProvider } from "../vision/index.ts";
 import { createManualVisionProvider } from "../vision/manual-provider.ts";
@@ -99,4 +99,49 @@ export async function listReviews(db: Db, filters: z.infer<typeof reviewListSche
   }
   const last = rows.at(-1);
   return { items, next_cursor: (data?.length ?? 0) > filters.limit && last ? encodeClaimCursor(last) : null };
+}
+
+export const reviewDetailSchema = z.object({
+  claim_id: z.uuid(), status: z.enum(["REVIEW_REQUIRED", "AWAITING_CONFIRMATION", "REJECTED"]),
+  point_id: z.uuid(), point_name: z.string().nullable(), created_at: z.iso.datetime({ offset: true }),
+  latest: z.object({
+    source: z.enum(["VISION_MODEL", "MANUAL_REVIEW"]), model_version: z.string().nullable(),
+    decision: z.enum(["SUGGEST", "REVIEW", "APPROVE", "REJECT"]), reasons: z.array(z.string()),
+    candidates: z.array(z.object({ product_id: z.uuid(), sku: z.string(), name: z.string(), material_category: z.string() })),
+  }).nullable(),
+  evidence: z.object({ image_id: z.uuid(), capture_source: z.enum(["CAMERA", "MANUAL_REVIEW"]), captured_at: z.iso.datetime({ offset: true }), url: z.string(), expires_in: z.number().int().positive() }),
+}).strict();
+export type ReviewDetail = z.infer<typeof reviewDetailSchema>;
+
+/**
+ * Full reviewer view of one current review-queue claim: latest vision result,
+ * eligible candidate catalog rows and a short-lived scoped evidence URL. The
+ * claim RLS policy only exposes REVIEW_REQUIRED rows to ADMIN staff.
+ */
+export async function getReviewDetail(db: Db, claimId: string): Promise<ReviewDetail> {
+  const { data: claim, error } = await db.from("claims").select("id,status,point_id,created_at,collection_points(name)")
+    .eq("id", claimId).maybeSingle();
+  if (error) throwDatabaseError(error);
+  if (!claim) throw new ClaimError("NOT_FOUND");
+  const point = Array.isArray(claim.collection_points) ? claim.collection_points[0] : claim.collection_points;
+  const { data: vision } = await db.from("vision_results").select("source,model_version,decision,reasons,candidates")
+    .eq("claim_id", claimId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const candidateIds = Array.isArray(vision?.candidates)
+    ? vision.candidates.map((entry) => (entry && typeof entry === "object" && "product_id" in entry ? String((entry as { product_id: unknown }).product_id) : "")).filter(Boolean)
+    : [];
+  let candidates: Array<{ product_id: string; sku: string; name: string; material_category: string }> = [];
+  if (candidateIds.length > 0) {
+    const { data: products } = await db.from("products").select("id,sku,name,material_category").in("id", candidateIds);
+    const byId = new Map((products ?? []).map((product) => [product.id, product]));
+    candidates = candidateIds.flatMap((id) => { const product = byId.get(id); return product ? [{ product_id: product.id, sku: product.sku, name: product.name, material_category: product.material_category }] : []; });
+  }
+  const reasons = Array.isArray(vision?.reasons) ? vision.reasons.flatMap((reason) => (typeof reason === "string" ? [reason] : [])) : [];
+  const evidence = await getClaimEvidence(db, claimId);
+  return reviewDetailSchema.parse({
+    claim_id: claim.id, status: claim.status, point_id: claim.point_id,
+    point_name: point && typeof point === "object" && "name" in point ? point.name : null,
+    created_at: claim.created_at,
+    latest: vision ? { source: vision.source, model_version: vision.model_version, decision: vision.decision, reasons, candidates } : null,
+    evidence,
+  });
 }

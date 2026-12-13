@@ -1,7 +1,7 @@
 import type { AppRole } from "../auth/session.ts";
 
 export type Workspace = "consumer" | "brand" | "partner" | "admin";
-export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger" | "partner-verify" | "partner-batch" | "partner-processing" | "partner-history" | "partner-insentif" | "partner-profile"; exact?: boolean };
+export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger" | "partner-verify" | "partner-batch" | "partner-processing" | "partner-history" | "partner-insentif" | "partner-profile" | "admin-review" | "admin-claims" | "admin-users" | "admin-orgs" | "admin-audit" | "admin-profile"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
   consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
   brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
@@ -36,7 +36,18 @@ export function workspaceNavigation(workspace: Workspace): NavItem[] {
       { href: "/partner/profile", label: "Profil", icon: "partner-profile" },
     ];
   }
-  return [{ href: WORKSPACES[workspace].href, label: "Beranda", icon: "dashboard-home", exact: true }];
+  return adminNavigation();
+}
+export function adminNavigation(): NavItem[] {
+  return [
+    { href: "/admin", label: "Beranda", icon: "dashboard-home", exact: true },
+    { href: "/admin/reviews", label: "Manual Review AI", icon: "admin-review" },
+    { href: "/admin/claims", label: "Monitoring Klaim", icon: "admin-claims" },
+    { href: "/admin/users", label: "Pengguna", icon: "admin-users" },
+    { href: "/admin/organizations", label: "Organisasi", icon: "admin-orgs" },
+    { href: "/admin/audit", label: "Audit Log", icon: "admin-audit" },
+    { href: "/admin/profile", label: "Profil", icon: "admin-profile" },
+  ];
 }
 export function availableWorkspaces(roles: AppRole[]): Workspace[] {
  return (Object.keys(WORKSPACES) as Workspace[]).filter((key) => WORKSPACES[key].roles.some((role) => roles.includes(role)));

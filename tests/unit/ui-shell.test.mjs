@@ -4,13 +4,15 @@ import { test } from "node:test";
 import { availableWorkspaces, workspaceNavigation, isRouteActive, PUBLIC_NAV } from "../../apps/web/lib/ui/navigation.ts";
 import { CLAIM_LABELS, BATCH_LABELS } from "../../apps/web/lib/ui/status.ts";
 import { DEMO_RATE, estimateImpact } from "../../apps/web/lib/public/estimate.ts";
+import { summarizeClaims } from "../../apps/web/lib/admin/service.ts";
 
 test("navigation exposes only provisioned workspaces and implemented routes, with segment-aware matching",()=>{
   assert.deepEqual(availableWorkspaces(["CONSUMER"]),["consumer"]);
   assert.deepEqual(availableWorkspaces(["BRAND","ADMIN"]),["brand","admin"]);
   assert.deepEqual(availableWorkspaces(["ADMIN"]),["admin"]);
   assert.deepEqual(availableWorkspaces(["PARTNER"]),["partner"]);
-  assert.equal(workspaceNavigation("admin").length,1);
+  assert.equal(workspaceNavigation("admin").length,7);
+  assert.deepEqual(workspaceNavigation("admin").map((item)=>item.href),["/admin","/admin/reviews","/admin/claims","/admin/users","/admin/organizations","/admin/audit","/admin/profile"]);
   assert.deepEqual(workspaceNavigation("partner").map((item)=>item.href),["/partner","/partner/verify","/partner/batches","/partner/processing","/partner/history","/partner/insentif","/partner/profile"]);
   assert.deepEqual(workspaceNavigation("brand").map((item)=>item.href),["/brand","/brand/circulation","/brand/ledger"]);
   assert.deepEqual(workspaceNavigation("consumer").map((item)=>item.href),["/app","/app/scan","/app/history","/app/profile"]);
@@ -28,6 +30,10 @@ test("impact estimator applies material, condition and floor-per-bottle point ru
   assert.equal(estimateImpact({bottles:1,material:"glass",condition:"clean"}).points,Math.floor(110/DEMO_RATE.gramsPerBottle)*DEMO_RATE.pointsPerBottle);
   assert.equal(estimateImpact({bottles:100,material:"pet",condition:"damaged"}).points,3400);
   assert.equal(DEMO_RATE.pointsPerBottle*DEMO_RATE.rupiahPerPoint,1000);
+});
+test("admin claim summary counts review, ready and collected states from real rows",()=>{
+  const row=(patch)=>({claim_id:"00000000-0000-4000-8000-000000000000",status:"SCANNED",created_at:"2026-12-14T00:00:00+00:00",updated_at:"2026-12-14T00:00:00+00:00",expires_at:null,has_product:false,sku:null,product_name:null,brand_name:null,point_name:null,vision_count:0,latest_decision:null,verified:false,verification_result:"",in_batch:false,...patch});
+  assert.deepEqual(summarizeClaims([row({status:"REVIEW_REQUIRED"}),row({status:"READY_FOR_DROPOFF"}),row({status:"COLLECTED"}),row({status:"RECOVERED"}),row({status:"SCANNED"})]),{total:5,awaitingReview:1,ready:1,collected:2});
 });
 test("status copy keeps pending points, physical acceptance and partial batch outcomes distinct",()=>{
  assert.match(CLAIM_LABELS.READY_FOR_DROPOFF.label,/poin tertunda/);
