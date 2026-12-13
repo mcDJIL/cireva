@@ -1,7 +1,7 @@
 import type { AppRole } from "../auth/session.ts";
 
 export type Workspace = "consumer" | "brand" | "partner" | "processor" | "admin";
-export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home"; exact?: boolean };
+export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
  consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
  brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
@@ -17,6 +17,13 @@ export function workspaceNavigation(workspace: Workspace): NavItem[] {
       { href: "/app/scan", label: "Pindai", icon: "consumer-scan" },
       { href: "/app/history", label: "Riwayat", icon: "consumer-history" },
       { href: "/app/profile", label: "Profil", icon: "consumer-profile" },
+    ];
+  }
+  if (workspace === "brand") {
+    return [
+      { href: "/brand", label: "Beranda", icon: "dashboard-home", exact: true },
+      { href: "/brand/circulation", label: "Sirkulasi Kemasan", icon: "brand-circulation" },
+      { href: "/brand/ledger", label: "Alokasi & Dividen", icon: "brand-ledger" },
     ];
   }
   return [{ href: WORKSPACES[workspace].href, label: "Beranda", icon: "dashboard-home", exact: true }];

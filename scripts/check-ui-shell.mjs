@@ -57,17 +57,17 @@ try {
   // Dev-mode hydration completes asynchronously; retry the trigger until the dialog opens.
   await until("(function(){document.querySelector('.mobile-nav-trigger').click();return !!document.querySelector('dialog[open]');})()",60_000);
  const initialFocus=await evaluate("document.activeElement.outerHTML");
- for(let i=0;i<8;i++){await keyboard("Tab","Tab");assert.equal(await evaluate("document.querySelector('dialog[open]').contains(document.activeElement)"),true);if(i===0)assert.notEqual(await evaluate("document.activeElement.outerHTML"),initialFocus);}
+ for(let i=0;i<8;i++){await keyboard("Tab","Tab");assert.equal(await evaluate("document.querySelector('dialog[open]')?.contains(document.activeElement)"),true);if(i===0)assert.notEqual(await evaluate("document.activeElement.outerHTML"),initialFocus);}
  await keyboard("Tab","Tab",1);assert.equal(await evaluate("document.querySelector('dialog[open]').contains(document.activeElement)"),true);
- const images=await evaluate("[...document.querySelectorAll('dialog[open] img')].map(i=>({width:i.width,height:i.height,loaded:i.complete&&i.naturalWidth>0}))");
- assert.deepEqual(images,[{width:15,height:15,loaded:true},{width:18,height:18,loaded:true}]);
+  const images=await evaluate("[...document.querySelectorAll('dialog[open] img')].map(i=>({width:i.width,height:i.height,loaded:i.complete&&i.naturalWidth>0}))");
+  assert.deepEqual(images,[{width:15,height:15,loaded:true},{width:16,height:16,loaded:true},{width:16,height:16,loaded:true},{width:18,height:18,loaded:true}]);
  await screenshot("drawer-360");await keyboard("Escape","Escape");await until("!document.querySelector('dialog[open]')");
  assert.equal(await evaluate("document.activeElement.classList.contains('mobile-nav-trigger')"),true);
   await evaluate("document.querySelector('.mobile-nav-trigger').click()");await until("!!document.querySelector('dialog[open]')");await viewport(1280);await until("!document.querySelector('dialog[open]') && document.body.style.overflow!== 'hidden'");
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.ui-spinner')).animationName"),"none");
-  for(const route of ["/app","/app/scan","/app/history","/brand","/partner","/processor","/admin"]) {const r=await fetch(base+route,{redirect:"manual"});assert.equal(r.status,307);assert.ok(r.headers.get("location").startsWith("/login"));}
- const api=await fetch(base+"/api/v1/brand/metrics?from=2026-12-01&to=2026-12-13");assert.equal(api.status,401);assert.match(api.headers.get("cache-control"),/no-store/);
+  for(const route of ["/app","/app/scan","/app/history","/app/rewards","/app/profile","/brand","/brand/circulation","/brand/ledger","/partner","/processor","/admin"]) {const r=await fetch(base+route,{redirect:"manual"});assert.equal(r.status,307);assert.ok(r.headers.get("location").startsWith("/login"));}
+  const api=await fetch(base+"/api/v1/brand/metrics?from=2026-12-01&to=2026-12-13");assert.equal(api.status,401);assert.match(api.headers.get("cache-control"),/no-store/);
  console.log("[check:ui] drawer keyboard/focus/Escape/resize, reduced motion, icon geometry and anonymous guards pass");
 } finally {
  socket?.close();
