@@ -676,6 +676,19 @@ export type Database = {
           }
         ];
       };
+      rewards: {
+        Row: { id: string; title: string; description: string; category: Database["public"]["Enums"]["reward_category"]; badge: string | null; points_cost: number; sort_order: number; active: boolean; is_demo: boolean; created_at: string; updated_at: string };
+        Insert: { id?: string; title: string; description: string; category: Database["public"]["Enums"]["reward_category"]; badge?: string | null; points_cost: number; sort_order?: number; active?: boolean; is_demo?: boolean; created_at?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["rewards"]["Row"]>; Relationships: [];
+      };
+      reward_redemptions: {
+        Row: { id: string; reward_id: string; consumer_id: string; points_debit: number; voucher_code: string | null; status: string; is_demo: boolean; created_at: string };
+        Insert: { id?: string; reward_id: string; consumer_id: string; points_debit: number; voucher_code?: string | null; status?: string; is_demo?: boolean; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["reward_redemptions"]["Row"]>; Relationships: [
+          { foreignKeyName: "reward_redemptions_reward_id_fkey"; columns: ["reward_id"]; isOneToOne: false; referencedRelation: "rewards"; referencedColumns: ["id"] },
+          { foreignKeyName: "reward_redemptions_consumer_id_fkey"; columns: ["consumer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ];
+      };
     };
     Views: {
       campaign_funding_reconciliation: {
@@ -734,6 +747,8 @@ export type Database = {
       reject_claim: { Args: { p_claim_id: string; p_token_hash: string; p_reason: string; p_idempotency_key: string }; Returns: Json };
       confirm_claim: { Args: { p_claim_id: string; p_candidate_id: string; p_token_hash: string }; Returns: Json };
       reissue_dropoff_token: { Args: { p_claim_id: string; p_token_hash: string }; Returns: Json };
+      consumer_wallet: { Args: Record<string, never>; Returns: Json };
+      redeem_reward: { Args: { p_reward_id: string; p_key: string }; Returns: Json };
       lookup_dropoff: { Args: { p_token_hash: string }; Returns: Json };
       begin_claim_identification: { Args: { p_claim_id: string }; Returns: Json };
       record_vision_result: {
@@ -776,6 +791,7 @@ export type Database = {
     };
     Enums: {
       batch_status: "OPEN" | "IN_TRANSIT" | "RECEIVED" | "RECOVERED" | "PARTIALLY_RECOVERED" | "NOT_RECOVERED";
+      reward_category: "BEAUTY_SKINCARE" | "LIFESTYLE" | "CASH_OUT" | "GREEN_IMPACT";
       recovery_event_type: "RECEIPT" | "OUTCOME";
       verification_result: "ACCEPTED" | "REJECTED";
       campaign_status: "DRAFT" | "ACTIVE" | "PAUSED" | "CLOSED";
