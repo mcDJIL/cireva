@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshSupabaseSession } from "@/lib/supabase/proxy";
 
-const PROTECTED_PREFIXES = ["/app", "/brand", "/partner", "/processor", "/admin", "/auth/continue"];
+const PROTECTED_PREFIXES = ["/app", "/brand", "/partner", "/admin", "/auth/continue"];
 const AUTH_PREFIXES = ["/login", "/register"];
 
 function matchesPrefix(pathname: string, prefixes: string[]) {

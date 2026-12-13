@@ -41,11 +41,11 @@ before(async () => {
   for (const [label, id] of Object.entries(ids)) {
     await admin.query("insert into auth.users(id,email) values ($1,$2)", [id, `t08.${label}@cireva.test`]);
   }
-  await admin.query("insert into public.staff_roles(user_id,role) values ($1,'REVIEWER')", [ids.reviewer]);
+  await admin.query("insert into public.staff_roles(user_id,role) values ($1,'ADMIN')", [ids.reviewer]);
   for (const [label, org, role] of [
     ["brand", "00000000-0000-4000-8000-0000000000a1", "BRAND"],
     ["partner", "00000000-0000-4000-8000-0000000000b1", "PARTNER"],
-    ["processor", "00000000-0000-4000-8000-0000000000c1", "PROCESSOR"],
+    ["processor", "00000000-0000-4000-8000-0000000000c1", "PARTNER"],
   ]) await admin.query("insert into public.memberships(user_id,org_id,role) values ($1,$2,$3)", [ids[label], org, role]);
   ownerPath = await stored();
   created = await create(ids.owner, ownerPath);

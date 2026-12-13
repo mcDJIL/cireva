@@ -27,7 +27,7 @@ before(async () => {
   await root.connect();
   // Profiles are created automatically by the on_auth_user_created trigger.
   for (const id of [consumer, other, staff]) await root.query("insert into auth.users(id,email) values($1,$2)", [id, `${id}@cireva.test`]);
-  await root.query("insert into public.staff_roles(user_id,role) values($1,'REVIEWER')", [staff]);
+  await root.query("insert into public.staff_roles(user_id,role) values($1,'ADMIN')", [staff]);
   // Consumer earned 300 points (3 accepted claims) via the same ledger path as T12.
   for (const index of [1, 2, 3]) {
     await root.query(

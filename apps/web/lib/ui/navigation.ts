@@ -1,13 +1,12 @@
 import type { AppRole } from "../auth/session.ts";
 
-export type Workspace = "consumer" | "brand" | "partner" | "processor" | "admin";
+export type Workspace = "consumer" | "brand" | "partner" | "admin";
 export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
  consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
  brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
  partner: { label: "Portal mitra", href: "/partner", roles: ["PARTNER"] },
- processor: { label: "Portal pengolah", href: "/processor", roles: ["PROCESSOR"] },
- admin: { label: "Operasional internal", href: "/admin", roles: ["REVIEWER", "ADMIN"] },
+ admin: { label: "Operasional internal", href: "/admin", roles: ["ADMIN"] },
 };
 // Enable future destinations only when their UI routes have been implemented.
 export function workspaceNavigation(workspace: Workspace): NavItem[] {

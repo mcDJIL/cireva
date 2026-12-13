@@ -59,8 +59,9 @@ export async function recordOutcome(db: Db, id: string, key: string, input: z.in
   if (error) throwDatabaseError(error);
   return unwrapClaimRpc(data, commandReceipt);
 }
-export async function listBatches(db: Db, role: "PARTNER" | "PROCESSOR", filters: z.infer<typeof batchListSchema>) {
-  const { data, error } = await db.rpc("list_batches", { p_role: role, p_limit: filters.limit, p_before_created_at: filters.cursor?.created_at ?? null, p_before_id: filters.cursor?.id ?? null });
+export type BatchScope = "collection" | "processing";
+export async function listBatches(db: Db, scope: BatchScope, filters: z.infer<typeof batchListSchema>) {
+  const { data, error } = await db.rpc("list_batches", { p_scope: scope === "collection" ? "COLLECTION" : "PROCESSING", p_limit: filters.limit, p_before_created_at: filters.cursor?.created_at ?? null, p_before_id: filters.cursor?.id ?? null });
   if (error) throwDatabaseError(error);
   const rows = unwrapClaimRpc(data, z.array(summary));
   const items = rows.slice(0, filters.limit), last = items.at(-1);

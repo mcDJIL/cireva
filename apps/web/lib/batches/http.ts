@@ -6,14 +6,14 @@ import { ClaimError } from "@/lib/claims/errors";
 import { assertMutationOrigin, readClaimJson } from "@/lib/claims/request";
 import { claimIdSchema } from "@/lib/claims/validation";
 import { idempotencyKeySchema } from "@/lib/claims/verification";
-import { batchListSchema, listBatches } from "./service";
+import { batchListSchema, listBatches, type BatchScope } from "./service";
 
 export async function batchId(context: { params: Promise<{ id: string }> }) {
   const parsed = claimIdSchema.safeParse((await context.params).id);
   if (!parsed.success) throw new ClaimError("VALIDATION_ERROR");
   return parsed.data;
 }
-export function batchMutation<T>(request: Request, role: "partner" | "processor", schema: z.ZodType<T>, action: (db: SupabaseClient<Database>, key: string, input: T) => Promise<unknown>) {
+export function batchMutation<T>(request: Request, role: BatchScope, schema: z.ZodType<T>, action: (db: SupabaseClient<Database>, key: string, input: T) => Promise<unknown>) {
   return claimResponse(async () => {
     const { db } = await requireClaimSession(role);
     assertMutationOrigin(request);
@@ -23,12 +23,12 @@ export function batchMutation<T>(request: Request, role: "partner" | "processor"
     return action(db, key.data, input.data);
   });
 }
-export function batchListResponse(request: Request, role: "partner" | "processor") {
+export function batchListResponse(request: Request, role: BatchScope) {
   return claimResponse(async () => {
     const { db } = await requireClaimSession(role);
     const params = new URL(request.url).searchParams;
     const parsed = batchListSchema.safeParse(Object.fromEntries(params));
     if (!parsed.success || [...params.keys()].length !== new Set(params.keys()).size) throw new ClaimError("VALIDATION_ERROR");
-    return listBatches(db, role === "partner" ? "PARTNER" : "PROCESSOR", parsed.data);
+    return listBatches(db, role, parsed.data);
   });
 }

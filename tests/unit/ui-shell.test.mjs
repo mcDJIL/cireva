@@ -7,9 +7,10 @@ import { DEMO_RATE, estimateImpact } from "../../apps/web/lib/public/estimate.ts
 
 test("navigation exposes only provisioned workspaces and implemented routes, with segment-aware matching",()=>{
   assert.deepEqual(availableWorkspaces(["CONSUMER"]),["consumer"]);
-  assert.deepEqual(availableWorkspaces(["BRAND","REVIEWER"]),["brand","admin"]);
-  assert.deepEqual(availableWorkspaces(["REVIEWER","ADMIN"]),["admin"]);
-  for(const workspace of ["partner","processor","admin"])assert.equal(workspaceNavigation(workspace).length,1);
+  assert.deepEqual(availableWorkspaces(["BRAND","ADMIN"]),["brand","admin"]);
+  assert.deepEqual(availableWorkspaces(["ADMIN"]),["admin"]);
+  assert.deepEqual(availableWorkspaces(["PARTNER"]),["partner"]);
+  for(const workspace of ["partner","admin"])assert.equal(workspaceNavigation(workspace).length,1);
   assert.deepEqual(workspaceNavigation("brand").map((item)=>item.href),["/brand","/brand/circulation","/brand/ledger"]);
   assert.deepEqual(workspaceNavigation("consumer").map((item)=>item.href),["/app","/app/scan","/app/history","/app/profile"]);
   assert.equal(isRouteActive("/brand/circulation/abc","/brand/circulation"),true);

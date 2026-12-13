@@ -7,7 +7,7 @@ import { reviewClaim } from "@/lib/claims/recognition";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   return claimResponse(async () => {
-    const { db } = await requireClaimSession("reviewer");
+    const { db } = await requireClaimSession("admin");
     assertMutationOrigin(request);
     const id = claimIdSchema.safeParse((await context.params).id);
     const input = reviewDecisionSchema.safeParse(await readClaimJson(request));

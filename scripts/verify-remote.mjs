@@ -160,19 +160,19 @@ try {
     assert.equal(other.data?.length, 0);
   });
 
-  await check("partner dan processor hanya melihat membership sendiri", async () => {
+  await check("partner hanya melihat membership sendiri", async () => {
     const partner = await signIn("partner.a@cireva.test");
     const partnerMemberships = await partner.supabase.from("memberships").select("org_id, role");
     assert.deepEqual(partnerMemberships.data, [
       { org_id: ORG.partnerA, role: "PARTNER" },
     ]);
 
-    const processor = await signIn("processor.a@cireva.test");
-    const processorMemberships = await processor.supabase
+    const processing = await signIn("processor.a@cireva.test");
+    const processingMemberships = await processing.supabase
       .from("memberships")
       .select("org_id, role");
-    assert.deepEqual(processorMemberships.data, [
-      { org_id: ORG.processorA, role: "PROCESSOR" },
+    assert.deepEqual(processingMemberships.data, [
+      { org_id: ORG.processorA, role: "PARTNER" },
     ]);
   });
 
@@ -236,12 +236,6 @@ try {
 
     const consumerCatalog = await consumer.supabase.from("catalog_products").select("id");
     assert.equal(consumerCatalog.data?.length, 8);
-  });
-
-  await check("reviewer hanya melihat staff role sendiri", async () => {
-    const reviewer = await signIn("reviewer@cireva.test");
-    const staffRoles = await reviewer.supabase.from("staff_roles").select("role");
-    assert.deepEqual(staffRoles.data, [{ role: "REVIEWER" }]);
   });
 
   await check("admin melihat semua organisasi dan staff role", async () => {

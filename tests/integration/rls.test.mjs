@@ -16,7 +16,7 @@ const ids = {
   partnerA: "10000000-0000-4000-8000-000000000004",
   processorA: "10000000-0000-4000-8000-000000000005",
   admin: "10000000-0000-4000-8000-000000000006",
-  reviewer: "10000000-0000-4000-8000-000000000007",
+  processingB: "10000000-0000-4000-8000-000000000007",
   orgA: "20000000-0000-4000-8000-000000000001",
   orgB: "20000000-0000-4000-8000-000000000002",
   orgPartner: "20000000-0000-4000-8000-000000000003",
@@ -37,7 +37,7 @@ before(async () => {
        ($4, 'partner.a@cireva.test', '{"display_name":"Partner A User","city":"Bandung"}'),
        ($5, 'processor.a@cireva.test', '{"display_name":"Processor A User","city":"Bekasi"}'),
        ($6, 'admin@cireva.test', '{"display_name":"Admin Demo"}'),
-       ($7, 'reviewer@cireva.test', '{"display_name":"Reviewer Demo"}')`,
+       ($7, 'processing.b@cireva.test', '{"display_name":"Processing Partner B User"}')`,
     [
       ids.consumer,
       ids.brandA,
@@ -45,7 +45,7 @@ before(async () => {
       ids.partnerA,
       ids.processorA,
       ids.admin,
-      ids.reviewer,
+      ids.processingB,
     ],
   );
 
@@ -54,7 +54,7 @@ before(async () => {
        ($1, 'BRAND', 'Brand Demo A', true),
        ($2, 'BRAND', 'Brand Demo B', true),
        ($3, 'PARTNER', 'Partner Demo A', true),
-       ($4, 'PROCESSOR', 'Processor Demo A', true)`,
+       ($4, 'PARTNER', 'Mitra Pengolahan Demo A', true)`,
     [ids.orgA, ids.orgB, ids.orgPartner, ids.orgProcessor],
   );
 
@@ -63,7 +63,7 @@ before(async () => {
        ($1, $2, 'BRAND'),
        ($3, $4, 'BRAND'),
        ($5, $6, 'PARTNER'),
-       ($7, $8, 'PROCESSOR')`,
+       ($7, $8, 'PARTNER')`,
     [
       ids.brandA,
       ids.orgA,
@@ -77,10 +77,8 @@ before(async () => {
   );
 
   await admin.query(
-    `insert into public.staff_roles (user_id, role) values
-       ($1, 'ADMIN'),
-       ($2, 'REVIEWER')`,
-    [ids.admin, ids.reviewer],
+    `insert into public.staff_roles (user_id, role) values ($1, 'ADMIN')`,
+    [ids.admin],
   );
 });
 
@@ -179,14 +177,14 @@ test("admin sees all organizations, memberships, and staff roles", async () => {
   const staffRoles = await withRole("authenticated", ids.admin, (client) =>
     client.query("select user_id from public.staff_roles"),
   );
-  assert.equal(staffRoles.rows.length, 2);
+  assert.equal(staffRoles.rows.length, 1);
 });
 
-test("reviewer sees only their own staff role", async () => {
-  const staffRoles = await withRole("authenticated", ids.reviewer, (client) =>
-    client.query("select user_id, role from public.staff_roles"),
+test("processing partner sees only their own membership", async () => {
+  const memberships = await withRole("authenticated", ids.processorA, (client) =>
+    client.query("select org_id, role from public.memberships"),
   );
-  assert.deepEqual(staffRoles.rows, [{ user_id: ids.reviewer, role: "REVIEWER" }]);
+  assert.deepEqual(memberships.rows, [{ org_id: ids.orgProcessor, role: "PARTNER" }]);
 });
 
 test("authenticated users cannot self-grant membership or staff role", async () => {
@@ -302,7 +300,7 @@ test("authenticated users cannot update or delete membership and staff rows", as
 
   await assert.rejects(
     withRole("authenticated", ids.admin, (client) =>
-      client.query("delete from public.staff_roles where user_id = $1", [ids.reviewer]),
+      client.query("delete from public.staff_roles where user_id = $1", [ids.admin]),
     ),
     (error) => error.code === "42501",
   );
@@ -319,12 +317,14 @@ test("membership helpers enforce organization and staff boundaries", async () =>
   assert.equal(member.rows[0].other, false);
 
   const staff = await withRole("authenticated", ids.admin, (client) =>
-    client.query(
-      "select public.has_staff_role(array['ADMIN']::public.staff_role[]) as admin, public.has_staff_role(array['REVIEWER']::public.staff_role[]) as reviewer",
-    ),
+    client.query("select public.has_staff_role(array['ADMIN']::public.staff_role[]) as admin"),
   );
   assert.equal(staff.rows[0].admin, true);
-  assert.equal(staff.rows[0].reviewer, false);
+
+  const partnerStaff = await withRole("authenticated", ids.partnerA, (client) =>
+    client.query("select public.has_staff_role(array['ADMIN']::public.staff_role[]) as admin"),
+  );
+  assert.equal(partnerStaff.rows[0].admin, false);
 });
 
 test("membership role must match organization type even for service role", async () => {
@@ -349,7 +349,7 @@ test("service role can provision a membership for a new organization", async () 
     );
     await client.query(
       "insert into public.memberships (user_id, org_id, role) values ($1, $2, 'BRAND')",
-      [ids.reviewer, newOrg],
+      [ids.processingB, newOrg],
     );
   });
 

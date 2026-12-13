@@ -6,7 +6,7 @@ import { listReviews } from "@/lib/claims/recognition";
 
 export async function GET(request: Request) {
   return claimResponse(async () => {
-    const { db } = await requireClaimSession("reviewer");
+    const { db } = await requireClaimSession("admin");
     await consumeRequestSlot(db, "review_read");
     const params = new URL(request.url).searchParams;
     const filters = reviewListSchema.safeParse(Object.fromEntries(params));

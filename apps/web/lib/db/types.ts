@@ -740,7 +740,7 @@ export type Database = {
       fund_demo_campaign: { Args: { p_campaign_id: string; p_amount_rp: number; p_idempotency_key: string }; Returns: Json };
       list_brand_finance: { Args: { p_kind: string; p_from?: string | null; p_to?: string | null; p_campaign?: string | null; p_event?: Database["public"]["Enums"]["ledger_event_type"] | null; p_entity?: string | null; p_limit?: number; p_before?: string | null; p_before_id?: string | null }; Returns: Json };
       get_brand_report: { Args: { p_from: string; p_to: string; p_product?: string | null; p_material?: Database["public"]["Enums"]["material_category"] | null; p_point?: string | null }; Returns: Json };
-      list_batches: { Args: { p_role: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      list_batches: { Args: { p_scope: string; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
       accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };
@@ -816,9 +816,9 @@ export type Database = {
         | "ALUMINIUM"
         | "MIXED"
         | "UNKNOWN";
-      membership_role: "BRAND" | "PARTNER" | "PROCESSOR";
-      org_type: "BRAND" | "PARTNER" | "PROCESSOR";
-      staff_role: "REVIEWER" | "ADMIN";
+      membership_role: "BRAND" | "PARTNER";
+      org_type: "BRAND" | "PARTNER";
+      staff_role: "ADMIN";
           capture_source: "CAMERA" | "MANUAL_REVIEW";
       claim_status: "SCANNED" | "AWAITING_CONFIRMATION" | "REVIEW_REQUIRED" | "READY_FOR_DROPOFF" | "COLLECTED" | "IN_TRANSIT" | "RECEIVED_BY_PROCESSOR" | "PROCESSING_COMPLETED" | "RECOVERED" | "NOT_RECOVERED" | "REJECTED" | "EXPIRED";
       vision_decision: "SUGGEST" | "REVIEW" | "APPROVE" | "REJECT";
@@ -956,9 +956,9 @@ export const Constants = {
         "CORRECTION",
       ],
       material_category: ["GLASS", "PET", "HDPE", "PP", "PMMA", "ALUMINIUM", "MIXED", "UNKNOWN"],
-      membership_role: ["BRAND", "PARTNER", "PROCESSOR"],
-      org_type: ["BRAND", "PARTNER", "PROCESSOR"],
-      staff_role: ["REVIEWER", "ADMIN"],
+      membership_role: ["BRAND", "PARTNER"],
+      org_type: ["BRAND", "PARTNER"],
+      staff_role: ["ADMIN"],
           capture_source: ["CAMERA", "MANUAL_REVIEW"],
       claim_status: ["SCANNED", "AWAITING_CONFIRMATION", "REVIEW_REQUIRED", "READY_FOR_DROPOFF", "COLLECTED", "IN_TRANSIT", "RECEIVED_BY_PROCESSOR", "PROCESSING_COMPLETED", "RECOVERED", "NOT_RECOVERED", "REJECTED", "EXPIRED"],
       vision_decision: ["SUGGEST", "REVIEW", "APPROVE", "REJECT"],

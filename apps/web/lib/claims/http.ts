@@ -4,10 +4,10 @@ import { getViewer } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CLAIM_ERRORS, ClaimError } from "./errors";
 
-export async function requireClaimSession(allowed: "consumer" | "evidence" | "reviewer" | "partner" | "processor" | "brand") {
+export async function requireClaimSession(allowed: "consumer" | "evidence" | "admin" | "partner" | "collection" | "processing" | "brand") {
   const viewer = await getViewer();
   if (!viewer) throw new ClaimError("AUTH_REQUIRED");
-  const roleSets = { consumer: ["CONSUMER"], reviewer: ["REVIEWER", "ADMIN"], partner: ["PARTNER"], processor: ["PROCESSOR"], brand: ["BRAND"], evidence: ["CONSUMER", "REVIEWER", "ADMIN"] };
+  const roleSets = { consumer: ["CONSUMER"], admin: ["ADMIN"], partner: ["PARTNER"], collection: ["PARTNER"], processing: ["PARTNER"], brand: ["BRAND"], evidence: ["CONSUMER", "ADMIN"] };
   const permits = roleSets[allowed];
   if (!viewer.roles.some((role) => permits.includes(role))) throw new ClaimError("FORBIDDEN");
   return { viewer, db: await createSupabaseServerClient() };

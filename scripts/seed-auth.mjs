@@ -61,8 +61,8 @@ const organizations = [
   },
   {
     id: "00000000-0000-4000-8000-0000000000c1",
-    type: "PROCESSOR",
-    name: "Processor Demo A",
+    type: "PARTNER",
+    name: "Mitra Pengolahan Demo A",
     active: true,
     is_demo: true,
   },
@@ -100,14 +100,9 @@ const users = [
   },
   {
     email: "processor.a@cireva.test",
-    displayName: "Processor A Demo",
+    displayName: "Mitra Pengolahan A Demo",
     city: "Bekasi",
-    membership: { orgId: organizations[3].id, role: "PROCESSOR" },
-  },
-  {
-    email: "reviewer@cireva.test",
-    displayName: "Reviewer Demo",
-    staffRole: "REVIEWER",
+    membership: { orgId: organizations[3].id, role: "PARTNER" },
   },
   {
     email: "admin@cireva.test",

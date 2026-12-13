@@ -35,7 +35,7 @@ const review = (id, decision, sku = product, reason = "Verified catalog packagin
 before(async () => {
   await root.connect();
   for (const id of [owner,other,reviewer]) await root.query("insert into auth.users(id,email) values ($1,'recognition@cireva.test')", [id]);
-  await root.query("insert into public.staff_roles(user_id,role) values ($1,'REVIEWER')", [reviewer]);
+  await root.query("insert into public.staff_roles(user_id,role) values ($1,'ADMIN')", [reviewer]);
 });
 after(async () => { await root.query("delete from public.staff_roles where user_id=$1", [reviewer]); await root.end(); });
 

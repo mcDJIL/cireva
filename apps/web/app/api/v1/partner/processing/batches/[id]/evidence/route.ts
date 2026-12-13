@@ -6,7 +6,7 @@ import { assertMutationOrigin, readCaptureForm } from "@/lib/claims/request";
 import { createRecoveryStorageClient } from "@/lib/supabase/storage-admin";
 export function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   return claimResponse(async () => {
-    const { db } = await requireClaimSession("processor");
+    const { db } = await requireClaimSession("processing");
     assertMutationOrigin(request);
     if (new URL(request.url).search) throw new ClaimError("VALIDATION_ERROR");
     await consumeBatchSlot(db, "recovery_upload");

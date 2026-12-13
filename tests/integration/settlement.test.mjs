@@ -46,8 +46,8 @@ const commitment=async ctx=>Number((await root.query("select committed_rp from p
 before(async()=>{
   await root.connect();
   for(const id of [owner,partner,processor,outsider])await root.query("insert into auth.users(id,email) values($1,$2)",[id,`${id}@cireva.test`]);
-  await root.query("insert into public.organizations(id,type,name) values($1,'PROCESSOR','Unassigned test processor')",[foreignOrg]);
-  await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER'),($3,$4,'PROCESSOR'),($5,$6,'PROCESSOR')",[partner,partnerOrg,processor,processorOrg,outsider,foreignOrg]);
+  await root.query("insert into public.organizations(id,type,name) values($1,'PARTNER','Unassigned test processing partner')",[foreignOrg]);
+  await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER'),($3,$4,'PARTNER'),($5,$6,'PARTNER')",[partner,partnerOrg,processor,processorOrg,outsider,foreignOrg]);
   await root.query("insert into public.point_assignments(user_id,point_id) values($1,$2)",[partner,point]);
 });
 afterEach(async()=>{await root.query("delete from private.claim_request_limits where actor_id=any($1::uuid[]) and operation in ('batch_command','batch_read','recovery_upload')",[[partner,processor,outsider]]);});
@@ -71,7 +71,7 @@ test("42g received / 30g recovered atomically earns Rp142, releases Rp58 and pre
   assert.equal(detail.collected_weight_g,42);assert.equal(detail.events.filter(row=>row.event_type==="OUTCOME")[0].recovered_weight_g,30);
   assert.equal(JSON.stringify(detail).includes(owner),false);
   assert.equal((await run(outsider,"select public.get_batch($1) result",[b])).error,"NOT_FOUND");
-  assert.equal((await run(outsider,"select public.list_batches('PROCESSOR',20,null,null) result",[])).data.length,0);
+  assert.equal((await run(outsider,"select public.list_batches('PROCESSING',20,null,null) result",[])).data.length,0);
   for(const table of ["batches","batch_items","recovery_events"])await fails(user(processor,db=>db.query(`select * from public.${table}`)),/permission denied/);
   await fails(root.query("delete from public.recovery_events where batch_id=$1",[b]),/TRANSACTION_HISTORY_APPEND_ONLY/);
 });
@@ -119,7 +119,7 @@ test("same-key and competing outcomes settle once and receipt replay rechecks pr
   assert.equal((await outcome(b,e,31,11,null,key)).error,"IDEMPOTENCY_CONFLICT");assert.equal((await outcome(b,e)).error,"INVALID_STATE");
   assert.equal(Number((await root.query("select count(*) n from public.ledger_entries where claim_id=$1",[claim])).rows[0].n),7);
   await root.query("delete from public.memberships where user_id=$1",[processor]);
-  try{await fails(outcome(b,e,30,12,null,key),/FORBIDDEN/);}finally{await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PROCESSOR')",[processor,processorOrg]);}
+  try{await fails(outcome(b,e,30,12,null,key),/FORBIDDEN/);}finally{await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER')",[processor,processorOrg]);}
   assert.deepEqual(await outcome(b,e,30,12,null,key),results[0]);
   const other=await collect(ctx),prepared=await received([other]);
   const competing=await Promise.all([outcome(prepared.b,prepared.e),outcome(prepared.b,prepared.e)]);

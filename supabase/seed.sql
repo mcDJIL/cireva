@@ -12,7 +12,7 @@ values
   ('00000000-0000-4000-8000-0000000000a1', 'BRAND', 'Brand Demo A', true, true),
   ('00000000-0000-4000-8000-0000000000a2', 'BRAND', 'Brand Demo B', true, true),
   ('00000000-0000-4000-8000-0000000000b1', 'PARTNER', 'Partner Demo A', true, true),
-  ('00000000-0000-4000-8000-0000000000c1', 'PROCESSOR', 'Processor Demo A', true, true)
+  ('00000000-0000-4000-8000-0000000000c1', 'PARTNER', 'Mitra Pengolahan Demo A', true, true)
 on conflict (id) do update
 set
   type = excluded.type,

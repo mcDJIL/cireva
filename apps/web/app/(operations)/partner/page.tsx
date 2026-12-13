@@ -18,7 +18,7 @@ export default async function PartnerHomePage() {
       viewerEmail={viewer.email}
       eyebrow="Portal mitra"
       title="Antarmuka mitra dalam persiapan"
-      description="Verifikasi QR, pemeriksaan fisik, dan penerimaan setoran belum tersedia melalui tampilan ini."
+      description="Verifikasi QR, pemeriksaan fisik, penerimaan setoran, dan pengolahan batch belum tersedia melalui tampilan ini."
     >
       <p className="ui-muted">
         Organisasi:{" "}

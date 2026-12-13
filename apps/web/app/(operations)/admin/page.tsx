@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminHomePage() {
-  const viewer = await requireRole(["REVIEWER", "ADMIN"]);
+  const viewer = await requireRole(["ADMIN"]);
   if (!viewer) return <AccessDenied />;
 
   return (

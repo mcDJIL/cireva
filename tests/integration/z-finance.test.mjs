@@ -52,8 +52,8 @@ async function received(ids,grams=42){const b=await inTransit(ids),e=await evide
 before(async()=>{
   await root.connect();
   for(const id of [owner,partner,processor,outsider,brandUser,brandOther])await root.query("insert into auth.users(id,email) values($1,$2)",[id,`${id}@cireva.test`]);
-  await root.query("insert into public.organizations(id,type,name) values($1,'PROCESSOR','Unassigned test processor')",[foreignOrg]);
-  await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER'),($3,$4,'PROCESSOR'),($5,$6,'PROCESSOR')",[partner,partnerOrg,processor,processorOrg,outsider,foreignOrg]);
+  await root.query("insert into public.organizations(id,type,name) values($1,'PARTNER','Unassigned test processing partner')",[foreignOrg]);
+  await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER'),($3,$4,'PARTNER'),($5,$6,'PARTNER')",[partner,partnerOrg,processor,processorOrg,outsider,foreignOrg]);
   await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'BRAND'),($3,$4,'BRAND')",[brandUser,brand,brandOther,brandB]);
   // Isolated historical fixtures: preserve production append-only history and real accept RPC.
   await root.query(`create function public.test_finance_accept_time() returns trigger language plpgsql as $$begin

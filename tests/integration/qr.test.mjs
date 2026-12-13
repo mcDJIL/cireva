@@ -41,7 +41,7 @@ before(async()=>{
   for(const id of [owner,other,partner,wrongPoint,reviewer]) await root.query("insert into auth.users(id,email) values($1,$2)",[id,`${id}@cireva.test`]);
   for(const id of [partner,wrongPoint]) await root.query("insert into public.memberships(user_id,org_id,role) values($1,$2,'PARTNER')",[id,partnerOrg]);
   await root.query("insert into public.point_assignments(user_id,point_id) values($1,$2),($3,$4)",[partner,point,wrongPoint,secondPoint]);
-  await root.query("insert into public.staff_roles(user_id,role) values($1,'REVIEWER')",[reviewer]);
+  await root.query("insert into public.staff_roles(user_id,role) values($1,'ADMIN')",[reviewer]);
   product=(await root.query("insert into public.products(brand_id,sku,name,form,material_category,eligible) values($1,$2,'QR synthetic jar','jar','PP',true) returning id",[brand,`QR-${randomUUID()}`])).rows[0].id;
   campaign=(await root.query("insert into public.campaigns(brand_id,name,status) values($1,'QR synthetic campaign','ACTIVE') returning id",[brand])).rows[0].id;
   rate=(await root.query("insert into public.campaign_rates(campaign_id,product_id,version,points_award,consumer_cost_rp,partner_fee_rp,processor_fee_rp,platform_fee_rp,effective_at) values($1,$2,1,40,400,300,200,100,now()-interval '1 day') returning *",[campaign,product])).rows[0];
