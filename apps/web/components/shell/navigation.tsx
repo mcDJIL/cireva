@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { isRouteActive, type NavItem } from "@/lib/ui/navigation";
 
-const ICONS = { "consumer-home": ["/icons/home-consumer.svg", 16, 18], "consumer-scan": ["/icons/scan.svg", 16, 16], "consumer-history": ["/icons/history.svg", 16, 16], "dashboard-home": ["/icons/home-dashboard.svg", 15, 15] } as const;
+const ICONS = { "consumer-home": ["/icons/home-consumer.svg", 16, 18], "consumer-scan": ["/icons/scan.svg", 16, 16], "consumer-history": ["/icons/history.svg", 16, 16], "consumer-profile": ["/icons/profile.svg", 16, 16], "dashboard-home": ["/icons/home-dashboard.svg", 15, 15] } as const;
 
 export function Navigation({ items, label, className = "", exact = false }: { items: NavItem[]; label: string; className?: string; exact?: boolean }) {
   const pathname = usePathname();

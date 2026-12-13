@@ -1,7 +1,7 @@
 import type { AppRole } from "../auth/session.ts";
 
 export type Workspace = "consumer" | "brand" | "partner" | "processor" | "admin";
-export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "dashboard-home"; exact?: boolean };
+export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
  consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
  brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
@@ -16,6 +16,7 @@ export function workspaceNavigation(workspace: Workspace): NavItem[] {
       { href: "/app", label: "Beranda", icon: "consumer-home", exact: true },
       { href: "/app/scan", label: "Pindai", icon: "consumer-scan" },
       { href: "/app/history", label: "Riwayat", icon: "consumer-history" },
+      { href: "/app/profile", label: "Profil", icon: "consumer-profile" },
     ];
   }
   return [{ href: WORKSPACES[workspace].href, label: "Beranda", icon: "dashboard-home", exact: true }];
