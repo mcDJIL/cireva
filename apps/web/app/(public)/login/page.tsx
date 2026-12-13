@@ -4,9 +4,12 @@ import { Notice } from "@/components/ui/card";
 import Link from "next/link";
 import { loginAction } from "@/app/auth-actions";
 import { AuthInput } from "@/components/auth/auth-input";
-import { AuthShell } from "@/components/auth/auth-shell";
 import { ConfigNotice } from "@/components/auth/config-notice";
 import { tryGetSupabasePublicEnv } from "@/lib/supabase/env";
+import { AuthPanel } from "@/components/public/auth-panel";
+import { RoleTabs } from "@/components/public/role-tabs";
+import { Icon } from "@/components/public/icon";
+import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Masuk",
@@ -45,7 +48,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const notice = noticeCode ? (NOTICE_MESSAGES[noticeCode] ?? null) : null;
 
   return (
-    <AuthShell title="Masuk ke Cireva" subtitle="Gunakan akun yang sudah terdaftar.">
+    <PublicShell><AuthPanel
+      eyebrow="Demo · Cireva alur verifikasi"
+      title={<>Kembali mengelola setoran & poin Anda<span className="gold-text">.</span></>}
+      sub="Masuk untuk mengikuti klaim kemasan, menampilkan QR setoran, dan melihat riwayat poin yang final setelah penerimaan fisik mitra."
+      stats={[
+        { hint: "Tarif demo", value: "40 poin", caption: "per botol 42 g · v1", badge: "Demo" },
+        { hint: "Masa berlaku klaim", value: "24 jam", caption: "QR setoran 30 menit", badge: "Sistem" },
+      ]}
+    >
       {!configured ? <ConfigNotice /> : null}
       {error ? (
         <Notice tone="danger" role="alert">{error}</Notice>
@@ -54,7 +65,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <Notice tone="success">{notice}</Notice>
       ) : null}
 
-      <form action={loginAction} className="space-y-4">
+      <header className="grid gap-2 text-center">
+        <h2 className="text-2xl">Selamat Datang Kembali</h2>
+        <p className="ui-muted">Masuk ke akun Cireva Anda untuk melanjutkan alur demo.</p>
+      </header>
+
+      <RoleTabs mode="login" />
+
+      <form action={loginAction} className="ui-stack !gap-4">
         <input type="hidden" name="next" value={next} />
         <AuthInput
           label="Email"
@@ -62,7 +80,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           type="email"
           autoComplete="email"
           required
-          placeholder="nama@contoh.com"
+          placeholder="nama@domain.com"
         />
         <AuthInput
           label="Kata sandi"
@@ -70,19 +88,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           type="password"
           autoComplete="current-password"
           required
+          hint="Reset kata sandi belum tersedia di demo."
         />
         <SubmitButton disabled={!configured} className="ui-full-width">
-          Masuk
+          Masuk ke Akun <Icon name="arrow" size={16} />
         </SubmitButton>
       </form>
 
+      <p className="text-center ui-field-hint">Dilindungi sesi terenkripsi; token QR tidak pernah disimpan atau dicatat.</p>
+
       <p className="ui-muted">
-        Belum punya akun?{" "}
+        Belum punya akun Cireva?{" "}
         <Link href="/register" className="ui-link">
-          Daftar sebagai konsumen
+          Daftar Sekarang
         </Link>
       </p>
-    </AuthShell>
+    </AuthPanel></PublicShell>
   );
 }
 

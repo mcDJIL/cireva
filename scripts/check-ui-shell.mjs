@@ -60,7 +60,7 @@ try {
  const keyboard=async(key,code,modifiers=0)=>{const windowsVirtualKeyCode=key==="Tab"?9:key==="Escape"?27:0;await send("Input.dispatchKeyEvent",{type:"keyDown",key,code,modifiers,windowsVirtualKeyCode});await send("Input.dispatchKeyEvent",{type:"keyUp",key,code,modifiers,windowsVirtualKeyCode});};
  for(const width of [360,440,768,1280]) {
   await viewport(width);
-  for(const route of ["/","/login","/t03-shell-check"]) {
+  for(const route of ["/","/login","/register","/cara-kerja","/fitur","/bisnis","/kalkulator","/t03-shell-check"]) {
    await navigate(route);
    const state=await evaluate(`({overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,main:document.querySelectorAll('main').length,h1:document.querySelectorAll('h1').length,broken:[...document.images].filter(i=>i.getClientRects().length&&(!i.complete||i.naturalWidth===0)).length})`);
    assert.deepEqual(state,{overflow:false,main:1,h1:1,broken:0},`${route} at ${width}`);

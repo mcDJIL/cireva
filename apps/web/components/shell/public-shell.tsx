@@ -1,37 +1,62 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { getViewer } from "@/lib/auth/session";
+import { PUBLIC_NAV } from "@/lib/ui/navigation";
 import { Brand } from "./brand";
 import { Navigation } from "./navigation";
 import { MobileNavigation } from "./mobile-navigation";
 import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/public/icon";
+
+const FOOTER_COLUMNS: Array<{ title: string; links: Array<{ href: string; label: string }> }> = [
+  { title: "Platform", links: [{ href: "/", label: "Beranda" }, { href: "/fitur", label: "Fitur Bento" }, { href: "/cara-kerja", label: "Cara Kerja" }] },
+  { title: "Solusi", links: [{ href: "/bisnis", label: "Bisnis & Brand" }, { href: "/kalkulator", label: "Kalkulator Dampak" }, { href: "/login", label: "Masuk" }] },
+];
 
 export function PublicShell({ children }: { children: ReactNode }) {
- return <Suspense fallback={<PublicFrame home={null}>{children}</PublicFrame>}><ResolvedPublicShell>{children}</ResolvedPublicShell></Suspense>;
+  return <Suspense fallback={<PublicFrame home={null}>{children}</PublicFrame>}><ResolvedPublicShell>{children}</ResolvedPublicShell></Suspense>;
 }
 async function ResolvedPublicShell({ children }: { children: ReactNode }) {
- let home: string | null = null;
- try { home = (await getViewer())?.home ?? null; } catch { /* Keep public navigation usable during profile outages. */ }
- return <PublicFrame home={home}>{children}</PublicFrame>;
+  let home: string | null = null;
+  try { home = (await getViewer())?.home ?? null; } catch { /* Keep public navigation usable during profile outages. */ }
+  return <PublicFrame home={home}>{children}</PublicFrame>;
 }
 function PublicFrame({ home, children }: { home: string | null; children: ReactNode }) {
- const items = [{ href: "/", label: "Beranda" }, { href: home ?? "/login", label: home ? "Ruang kerja saya" : "Masuk" }, ...(!home ? [{ href: "/register", label: "Daftar konsumen" }] : [])];
- return <div className="public-shell">
-  <a href="#main-content" className="skip-link">Lewati ke konten</a>
-  <header className="public-header on-dark"><div className="public-header-inner">
-   <Brand />
-   <Navigation items={[items[0]]} label="Navigasi publik" className="public-nav public-desktop-nav" exact />
-   <div className="public-header-actions">
-    {!home ? <Link href="/login" className={`${buttonClass("ghost")} public-login`}>Masuk</Link> : null}
-    <Link href={home ?? "/register"} className={buttonClass("accent")}>{home ? "Ruang kerja saya" : "Daftar"}</Link>
-    <MobileNavigation title="Navigasi Cireva"><Navigation items={items} label="Navigasi publik seluler" className="public-drawer-links" exact /></MobileNavigation>
-   </div>
-  </div></header>
-  <main id="main-content" tabIndex={-1} className="public-main">{children}</main>
-  <footer className="public-footer on-dark"><div className="public-footer-inner">
-   <div><Brand /><p className="public-footer-copy">Kenali kemasan, serahkan ke mitra, dan lacak insentif serta pemulihan material secara transparan.</p></div>
-   <Navigation items={items} label="Navigasi footer" className="public-footer-nav" exact />
-   <div className="public-footer-bottom"><span>Cireva · Circular Economy, Reimagined.</span><span>Demo · insentif berupa simulasi</span></div>
-  </div></footer>
- </div>;
+  return <div className="public-shell">
+    <a href="#main-content" className="skip-link">Lewati ke konten</a>
+    <header className="public-header on-dark"><div className="public-header-inner">
+      <Brand />
+      <Navigation items={[...PUBLIC_NAV]} label="Navigasi publik" className="public-nav public-desktop-nav" />
+      <div className="public-header-actions">
+        {!home ? <Link href="/login" className={`${buttonClass("ghost")} public-login`}>Masuk</Link> : null}
+        <Link href={home ?? "/register"} className={buttonClass("accent")}>
+          {home ? <><Icon name="user" size={16} /> Ruang kerja saya</> : <><Icon name="scan" size={16} /> Pindai Sekarang</>}
+        </Link>
+        <MobileNavigation title="Navigasi Cireva">
+          <Navigation items={[...PUBLIC_NAV]} label="Navigasi publik seluler" className="public-drawer-links" />
+          <div className="public-drawer-links border-t border-[var(--color-line-dark)]">
+            <Link href={home ?? "/login"} className="ui-button ui-button-ghost">{home ? "Ruang kerja saya" : "Masuk"}</Link>
+            {!home ? <Link href="/register" className="ui-button ui-button-accent">Pindai Sekarang</Link> : null}
+          </div>
+        </MobileNavigation>
+      </div>
+    </div></header>
+    <main id="main-content" tabIndex={-1} className="public-main">{children}</main>
+    <footer className="public-footer on-dark"><div className="public-footer-inner">
+      <div className="grid content-start gap-4"><Brand /><p className="public-footer-copy">Kenali kemasan, serahkan ke titik mitra, dan lacak poin serta pemulihan material secara transparan.</p></div>
+      {FOOTER_COLUMNS.map((column) => <nav key={column.title} aria-label={`Tautan ${column.title}`} className="grid content-start gap-3">
+        <p className="text-[.6875rem] font-bold tracking-[.14em] text-[var(--color-muted-on-dark)] uppercase">{column.title}</p>
+        {column.links.map((link) => <Link key={link.href} href={link.href} className="text-sm text-[var(--color-on-dark)] hover:underline">{link.label}</Link>)}
+      </nav>)}
+      <div className="grid content-start gap-3">
+        <p className="text-[.6875rem] font-bold tracking-[.14em] text-[var(--color-muted-on-dark)] uppercase">Mulai</p>
+        <p className="text-sm text-[var(--color-muted-on-dark)]">Daftar sebagai konsumen untuk mencoba alur verifikasi demo.</p>
+        <Link href={home ?? "/register"} className={`${buttonClass("secondary")} w-fit`}>{home ? "Ruang kerja saya" : "Daftar konsumen"}</Link>
+      </div>
+      <div className="public-footer-bottom">
+        <span>© 2026 Cireva · Demo kompetisi · insentif berupa simulasi.</span>
+        <span>Data pendukung laporan EPR · bukan sertifikasi resmi.</span>
+      </div>
+    </div></footer>
+  </div>;
 }

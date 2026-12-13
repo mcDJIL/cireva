@@ -1,18 +1,29 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { availableWorkspaces, workspaceNavigation, isRouteActive } from "../../apps/web/lib/ui/navigation.ts";
+import { availableWorkspaces, workspaceNavigation, isRouteActive, PUBLIC_NAV } from "../../apps/web/lib/ui/navigation.ts";
 import { CLAIM_LABELS, BATCH_LABELS } from "../../apps/web/lib/ui/status.ts";
+import { DEMO_RATE, estimateImpact } from "../../apps/web/lib/public/estimate.ts";
 
 test("navigation exposes only provisioned workspaces and implemented routes, with segment-aware matching",()=>{
- assert.deepEqual(availableWorkspaces(["CONSUMER"]),["consumer"]);
- assert.deepEqual(availableWorkspaces(["BRAND","REVIEWER"]),["brand","admin"]);
- assert.deepEqual(availableWorkspaces(["REVIEWER","ADMIN"]),["admin"]);
- for(const workspace of ["consumer","brand","partner","processor","admin"])assert.equal(workspaceNavigation(workspace).length,1);
- assert.equal(isRouteActive("/brand/circulation/abc","/brand/circulation"),true);
- assert.equal(isRouteActive("/brandish","/brand"),false);
- assert.equal(isRouteActive("/app/scan","/app",true),false);
- assert.equal(isRouteActive("/login","/"),false);
+  assert.deepEqual(availableWorkspaces(["CONSUMER"]),["consumer"]);
+  assert.deepEqual(availableWorkspaces(["BRAND","REVIEWER"]),["brand","admin"]);
+  assert.deepEqual(availableWorkspaces(["REVIEWER","ADMIN"]),["admin"]);
+  for(const workspace of ["consumer","brand","partner","processor","admin"])assert.equal(workspaceNavigation(workspace).length,1);
+  assert.equal(isRouteActive("/brand/circulation/abc","/brand/circulation"),true);
+  assert.equal(isRouteActive("/brandish","/brand"),false);
+  assert.equal(isRouteActive("/app/scan","/app",true),false);
+  assert.equal(isRouteActive("/login","/"),false);
+});
+test("public navigation covers every implemented public route",()=>{
+  assert.deepEqual(PUBLIC_NAV.map((item)=>item.href),["/","/fitur","/cara-kerja","/bisnis","/kalkulator"]);
+});
+test("impact estimator applies material, condition and floor-per-bottle point rules",()=>{
+  assert.deepEqual(estimateImpact({bottles:15,material:"pet",condition:"clean"}),{unitGrams:42,totalGrams:630,points:600,rupiah:15000});
+  assert.equal(estimateImpact({bottles:1,material:"glass",condition:"clean"}).unitGrams,110);
+  assert.equal(estimateImpact({bottles:1,material:"glass",condition:"clean"}).points,Math.floor(110/DEMO_RATE.gramsPerBottle)*DEMO_RATE.pointsPerBottle);
+  assert.equal(estimateImpact({bottles:100,material:"pet",condition:"damaged"}).points,3400);
+  assert.equal(DEMO_RATE.pointsPerBottle*DEMO_RATE.rupiahPerPoint,1000);
 });
 test("status copy keeps pending points, physical acceptance and partial batch outcomes distinct",()=>{
  assert.match(CLAIM_LABELS.READY_FOR_DROPOFF.label,/poin tertunda/);

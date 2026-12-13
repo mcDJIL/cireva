@@ -17,5 +17,12 @@ export function availableWorkspaces(roles: AppRole[]): Workspace[] {
  return (Object.keys(WORKSPACES) as Workspace[]).filter((key) => WORKSPACES[key].roles.some((role) => roles.includes(role)));
 }
 export function isRouteActive(pathname: string, href: string, exact = false): boolean {
- return pathname === href || (!exact && href !== "/" && pathname.startsWith(`${href}/`));
+  return pathname === href || (!exact && href !== "/" && pathname.startsWith(`${href}/`));
 }
+export const PUBLIC_NAV = [
+  { href: "/", label: "Beranda" },
+  { href: "/fitur", label: "Fitur Bento" },
+  { href: "/cara-kerja", label: "Cara Kerja" },
+  { href: "/bisnis", label: "Bisnis B2B" },
+  { href: "/kalkulator", label: "Kalkulator Dampak" },
+] as const;
