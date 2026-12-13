@@ -11,8 +11,8 @@ test("navigation exposes only provisioned workspaces and implemented routes, wit
   assert.deepEqual(availableWorkspaces(["BRAND","ADMIN"]),["brand","admin"]);
   assert.deepEqual(availableWorkspaces(["ADMIN"]),["admin"]);
   assert.deepEqual(availableWorkspaces(["PARTNER"]),["partner"]);
-  assert.equal(workspaceNavigation("admin").length,7);
-  assert.deepEqual(workspaceNavigation("admin").map((item)=>item.href),["/admin","/admin/reviews","/admin/claims","/admin/users","/admin/organizations","/admin/audit","/admin/profile"]);
+  assert.equal(workspaceNavigation("admin").length,8);
+  assert.deepEqual(workspaceNavigation("admin").map((item)=>item.href),["/admin","/admin/reviews","/admin/applications","/admin/claims","/admin/users","/admin/organizations","/admin/audit","/admin/profile"]);
   assert.deepEqual(workspaceNavigation("partner").map((item)=>item.href),["/partner","/partner/verify","/partner/batches","/partner/processing","/partner/history","/partner/insentif","/partner/profile"]);
   assert.deepEqual(workspaceNavigation("brand").map((item)=>item.href),["/brand","/brand/circulation","/brand/ledger"]);
   assert.deepEqual(workspaceNavigation("consumer").map((item)=>item.href),["/app","/app/scan","/app/history","/app/profile"]);
@@ -22,7 +22,7 @@ test("navigation exposes only provisioned workspaces and implemented routes, wit
   assert.equal(isRouteActive("/login","/"),false);
 });
 test("public navigation covers every implemented public route",()=>{
-  assert.deepEqual(PUBLIC_NAV.map((item)=>item.href),["/","/fitur","/cara-kerja","/bisnis","/kalkulator"]);
+  assert.deepEqual(PUBLIC_NAV.map((item)=>item.href),["/","/fitur","/cara-kerja","/bisnis","/kalkulator","/kemitraan"]);
 });
 test("impact estimator applies material, condition and floor-per-bottle point rules",()=>{
   assert.deepEqual(estimateImpact({bottles:15,material:"pet",condition:"clean"}),{unitGrams:42,totalGrams:630,points:600,rupiah:15000});

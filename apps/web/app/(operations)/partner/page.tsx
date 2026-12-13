@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { listPartnerReceipts, listPartnerBatches, listProcessorOptions, partnerReceiptQuery, partnerBatchQuery } from "@/lib/partner/service";
+import { listPartnerReceipts, listPartnerBatches, partnerReceiptQuery, partnerBatchQuery } from "@/lib/partner/service";
 import { brandPeriods } from "@/lib/brand/period";
 import { Badge } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -28,12 +28,11 @@ export default async function PartnerHomePage() {
   const partnerOrgs = viewer.memberships.filter((membership) => membership.role === "PARTNER");
   const periods = brandPeriods();
 
-  const [todayReceipts, available, collection, processing, processors] = await Promise.all([
+  const [todayReceipts, available, collection, processing] = await Promise.all([
     listPartnerReceipts(db, partnerReceiptQuery.parse({ limit: 100 })).catch(() => null),
     listPartnerReceipts(db, partnerReceiptQuery.parse({ limit: 100, unbatched: "1" })).catch(() => null),
     listPartnerBatches(db, "collection", partnerBatchQuery.parse({ limit: 100 })).catch(() => null),
     listPartnerBatches(db, "processing", partnerBatchQuery.parse({ limit: 100 })).catch(() => null),
-    listProcessorOptions(db).catch(() => []),
   ]);
 
   const accepted = (todayReceipts?.items ?? []).filter((row) => row.result === "ACCEPTED");
@@ -57,7 +56,7 @@ export default async function PartnerHomePage() {
       </div>
       <div className="ui-card flex flex-wrap items-center gap-2 !py-3">
         <span className="size-2.5 rounded-full bg-[var(--color-brand)]" aria-hidden="true" />
-        <p className="font-heading text-sm font-bold">{processors.length} organisasi mitra pengolah aktif</p>
+        <p className="font-heading text-sm font-bold">{partnerOrgs.length} organisasi mitra · pengepul & pengolah</p>
       </div>
     </header>
 

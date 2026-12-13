@@ -11,7 +11,7 @@ import type { EvidenceStorage } from "../claims/service.ts";
 const grams = z.number().int().min(0).max(2_147_483_647);
 const total = z.number().int().nonnegative();
 const reason = z.string().trim().min(1).max(240).optional();
-export const createBatchSchema = z.object({ claim_ids: z.array(z.uuid()).min(1).max(100).refine((ids) => new Set(ids).size === ids.length), processor_id: z.uuid() }).strict();
+export const createBatchSchema = z.object({ claim_ids: z.array(z.uuid()).min(1).max(100).refine((ids) => new Set(ids).size === ids.length) }).strict();
 export const dispatchBatchSchema = z.object({}).strict();
 export const receiveBatchSchema = z.object({ received_weight_g: grams.positive(), evidence_id: z.uuid(), reason }).strict();
 export const outcomeSchema = z.object({ recovered_weight_g: grams, residual_weight_g: grams, evidence_id: z.uuid(), reason }).strict();
@@ -39,7 +39,7 @@ export async function consumeBatchSlot(db: Db, operation: "batch_read" | "recove
   if (!data) throw new ClaimError("RATE_LIMITED");
 }
 export async function createBatch(db: Db, key: string, input: z.infer<typeof createBatchSchema>) {
-  const { data, error } = await db.rpc("create_batch", { p_claim_ids: input.claim_ids, p_processor_id: input.processor_id, p_idempotency_key: key });
+  const { data, error } = await db.rpc("create_batch", { p_claim_ids: input.claim_ids, p_processor_id: null, p_idempotency_key: key });
   if (error) throwDatabaseError(error);
   return unwrapClaimRpc(data, commandReceipt);
 }

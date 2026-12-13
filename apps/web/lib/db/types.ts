@@ -375,6 +375,14 @@ export type Database = {
         };
         Relationships: [];
       };
+      organization_applications: {
+        Row: { id: string; applicant_user_id: string; type: Database["public"]["Enums"]["application_type"]; org_name: string; city: string | null; contact_name: string; contact_phone: string | null; note: string | null; evidence_path: string | null; evidence_sha256: string | null; status: Database["public"]["Enums"]["application_status"]; reviewer_id: string | null; review_reason: string | null; created_org_id: string | null; reviewed_at: string | null; created_at: string; updated_at: string };
+        Insert: { id?: string; applicant_user_id: string; type: Database["public"]["Enums"]["application_type"]; org_name: string; city?: string | null; contact_name: string; contact_phone?: string | null; note?: string | null; evidence_path?: string | null; evidence_sha256?: string | null; status?: Database["public"]["Enums"]["application_status"]; reviewer_id?: string | null; review_reason?: string | null; created_org_id?: string | null; reviewed_at?: string | null; created_at?: string; updated_at?: string };
+        Update: Partial<Database["public"]["Tables"]["organization_applications"]["Row"]>; Relationships: [
+          { foreignKeyName: "organization_applications_applicant_user_id_fkey"; columns: ["applicant_user_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "organization_applications_created_org_id_fkey"; columns: ["created_org_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
+        ];
+      };
       point_assignments: {
         Row: {
           created_at: string;
@@ -728,7 +736,7 @@ export type Database = {
       };
     };
     Functions: {
-      create_batch: { Args: { p_claim_ids: string[]; p_processor_id: string; p_idempotency_key: string }; Returns: Json };
+      create_batch: { Args: { p_claim_ids: string[]; p_processor_id: string | null; p_idempotency_key: string }; Returns: Json };
       dispatch_batch: { Args: { p_batch_id: string; p_idempotency_key: string }; Returns: Json };
       receive_batch: { Args: { p_batch_id: string; p_received_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
       record_outcome: { Args: { p_batch_id: string; p_recovered_weight_g: number; p_residual_weight_g: number; p_evidence_id: string; p_reason: string | null; p_idempotency_key: string }; Returns: Json };
@@ -749,6 +757,9 @@ export type Database = {
       list_admin_organizations: { Args: { p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
       list_admin_audit: { Args: { p_from: string | null; p_to: string | null; p_entity: string | null; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
       set_org_active: { Args: { p_org_id: string; p_active: boolean; p_idempotency_key: string }; Returns: Json };
+      submit_organization_application: { Args: { p_type: Database["public"]["Enums"]["application_type"]; p_org_name: string; p_city: string | null; p_contact_name: string; p_contact_phone: string | null; p_note: string | null; p_evidence_path: string | null; p_evidence_sha256: string | null }; Returns: Json };
+      list_admin_applications: { Args: { p_status: Database["public"]["Enums"]["application_status"] | null; p_limit: number; p_before_created_at: string | null; p_before_id: string | null }; Returns: Json };
+      review_organization_application: { Args: { p_application_id: string; p_decision: string; p_reason: string; p_idempotency_key: string }; Returns: Json };
       consume_batch_request_slot: { Args: { p_operation: string }; Returns: boolean };
       register_recovery_evidence: { Args: { p_batch_id: string; p_private_path: string }; Returns: Json };
       accept_claim: { Args: { p_claim_id: string; p_token_hash: string; p_measured_weight_g: number; p_material_confirmed: Database["public"]["Enums"]["material_category"]; p_physical_checked: boolean; p_idempotency_key: string }; Returns: Json };
@@ -825,8 +836,10 @@ export type Database = {
         | "MIXED"
         | "UNKNOWN";
       membership_role: "BRAND" | "PARTNER";
-      org_type: "BRAND" | "PARTNER";
-      staff_role: "ADMIN";
+org_type: "BRAND" | "PARTNER";
+        application_type: "BRAND" | "PARTNER";
+        application_status: "PENDING" | "APPROVED" | "REJECTED";
+        staff_role: "ADMIN";
           capture_source: "CAMERA" | "MANUAL_REVIEW";
       claim_status: "SCANNED" | "AWAITING_CONFIRMATION" | "REVIEW_REQUIRED" | "READY_FOR_DROPOFF" | "COLLECTED" | "IN_TRANSIT" | "RECEIVED_BY_PROCESSOR" | "PROCESSING_COMPLETED" | "RECOVERED" | "NOT_RECOVERED" | "REJECTED" | "EXPIRED";
       vision_decision: "SUGGEST" | "REVIEW" | "APPROVE" | "REJECT";
@@ -966,7 +979,9 @@ export const Constants = {
       material_category: ["GLASS", "PET", "HDPE", "PP", "PMMA", "ALUMINIUM", "MIXED", "UNKNOWN"],
       membership_role: ["BRAND", "PARTNER"],
       org_type: ["BRAND", "PARTNER"],
-      staff_role: ["ADMIN"],
+        application_type: ["BRAND", "PARTNER"],
+        application_status: ["PENDING", "APPROVED", "REJECTED"],
+        staff_role: ["ADMIN"],
           capture_source: ["CAMERA", "MANUAL_REVIEW"],
       claim_status: ["SCANNED", "AWAITING_CONFIRMATION", "REVIEW_REQUIRED", "READY_FOR_DROPOFF", "COLLECTED", "IN_TRANSIT", "RECEIVED_BY_PROCESSOR", "PROCESSING_COMPLETED", "RECOVERED", "NOT_RECOVERED", "REJECTED", "EXPIRED"],
       vision_decision: ["SUGGEST", "REVIEW", "APPROVE", "REJECT"],

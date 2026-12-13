@@ -1,7 +1,7 @@
 import type { AppRole } from "../auth/session.ts";
 
 export type Workspace = "consumer" | "brand" | "partner" | "admin";
-export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger" | "partner-verify" | "partner-batch" | "partner-processing" | "partner-history" | "partner-insentif" | "partner-profile" | "admin-review" | "admin-claims" | "admin-users" | "admin-orgs" | "admin-audit" | "admin-profile"; exact?: boolean };
+export type NavItem = { href: string; label: string; icon?: "consumer-home" | "consumer-scan" | "consumer-history" | "consumer-profile" | "dashboard-home" | "brand-circulation" | "brand-ledger" | "partner-verify" | "partner-batch" | "partner-processing" | "partner-history" | "partner-insentif" | "partner-profile" | "admin-review" | "admin-applications" | "admin-claims" | "admin-users" | "admin-orgs" | "admin-audit" | "admin-profile"; exact?: boolean };
 export const WORKSPACES: Record<Workspace, { label: string; href: string; roles: AppRole[] }> = {
   consumer: { label: "Ruang konsumen", href: "/app", roles: ["CONSUMER"] },
   brand: { label: "Portal brand", href: "/brand", roles: ["BRAND"] },
@@ -42,6 +42,7 @@ export function adminNavigation(): NavItem[] {
   return [
     { href: "/admin", label: "Beranda", icon: "dashboard-home", exact: true },
     { href: "/admin/reviews", label: "Manual Review AI", icon: "admin-review" },
+    { href: "/admin/applications", label: "Pengajuan Kemitraan", icon: "admin-applications" },
     { href: "/admin/claims", label: "Monitoring Klaim", icon: "admin-claims" },
     { href: "/admin/users", label: "Pengguna", icon: "admin-users" },
     { href: "/admin/organizations", label: "Organisasi", icon: "admin-orgs" },
@@ -61,4 +62,5 @@ export const PUBLIC_NAV = [
   { href: "/cara-kerja", label: "Cara Kerja" },
   { href: "/bisnis", label: "Bisnis B2B" },
   { href: "/kalkulator", label: "Kalkulator Dampak" },
+  { href: "/kemitraan", label: "Kemitraan" },
 ] as const;

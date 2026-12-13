@@ -18,6 +18,9 @@
     "check:ui": "node scripts/check-ui-shell.mjs",
     "test:db": "node scripts/test-db.mjs",
     "test:unit": "node --test --test-concurrency=1 tests/unit/*.test.mjs",
+    "e2e": "node scripts/run-e2e.mjs",
+    "e2e:public": "node scripts/run-e2e.mjs public",
+    "e2e:report": "playwright show-report .cache/e2e-report",
     "vision:serve": "npm run start --workspace @cireva/vision",
     "vision:bench": "npm run bench --workspace @cireva/vision",
     "db:types": "node scripts/test-db.mjs --types --skip-tests",
@@ -28,6 +31,7 @@
     "smoke:vision": "node --env-file=.env scripts/vision-smoke.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/qrcode": "^1.5.6",
     "pg": "^8.23.1"
   },

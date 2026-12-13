@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { listPartnerBatches, listPartnerReceipts, listProcessorOptions, partnerBatchQuery, partnerReceiptQuery } from "@/lib/partner/service";
+import { listPartnerBatches, listPartnerReceipts, partnerBatchQuery, partnerReceiptQuery } from "@/lib/partner/service";
 import { Badge } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Icon } from "@/components/public/icon";
@@ -16,10 +16,9 @@ export default async function BatchesPage() {
   const viewer = await requireRole(["PARTNER"]);
   if (!viewer) return <AccessDenied />;
   const db = await createSupabaseServerClient();
-  const [batches, available, processors] = await Promise.all([
+  const [batches, available] = await Promise.all([
     listPartnerBatches(db, "collection", partnerBatchQuery.parse({ limit: 50 })).catch(() => null),
     listPartnerReceipts(db, partnerReceiptQuery.parse({ limit: 100, unbatched: "1" })).catch(() => null),
-    listProcessorOptions(db).catch(() => []),
   ]);
 
   const list = batches?.items ?? [];
@@ -40,11 +39,10 @@ export default async function BatchesPage() {
       <section className="ui-card grid content-start gap-4" aria-label="Buat batch dari setoran tersedia">
         <div className="grid gap-1">
           <h2 className="text-lg">Buat Batch Baru</h2>
-          <p className="ui-field-hint">Pilih setoran dari satu brand dan satu kategori material, lalu tentukan mitra pengolah.</p>
+          <p className="ui-field-hint">Pilih setoran dari satu brand dan satu kategori material. Batch diproses oleh organisasi Anda sendiri.</p>
         </div>
         {available === null ? <div className="ui-state" role="alert"><p className="ui-state-title">Data belum dapat dimuat</p><p className="ui-muted">Coba muat ulang halaman.</p></div>
-        : processors.length === 0 ? <div className="ui-state"><p className="ui-state-title">Belum ada mitra pengolah</p><p className="ui-muted">Minta admin mengaktifkan organisasi mitra pengolah sebelum membuat batch.</p></div>
-        : <BatchBuilder available={available.items.filter((row) => row.available_for_batch)} processors={processors} />}
+        : <BatchBuilder available={available.items.filter((row) => row.available_for_batch)} />}
       </section>
 
       <section className="ui-card grid content-start gap-4" aria-label="Daftar batch pengumpulan">

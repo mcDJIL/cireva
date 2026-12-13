@@ -31,9 +31,6 @@ const receipt = z.object({
 }).strict();
 export type PartnerReceipt = z.infer<typeof receipt>;
 
-const processor = z.object({ id: z.uuid(), name: z.string() }).strict();
-export type ProcessorOption = z.infer<typeof processor>;
-
 const batchDetail = z.object({
   batch_id: z.uuid(), status: batchStatus, brand_id: z.uuid(), partner_id: z.uuid(), processor_id: z.uuid(),
   material_category: material, created_at: timestamp, is_demo: z.literal(true),
@@ -77,12 +74,6 @@ export async function listPartnerReceipts(db: Db, filters: z.infer<typeof partne
   const rows = unwrapClaimRpc(data, z.array(receipt).max(101));
   const items = rows.slice(0, filters.limit), last = items.at(-1);
   return { items, next_cursor: rows.length > filters.limit && last ? encodeClaimCursor({ id: last.claim_id, created_at: last.verified_at }) : null };
-}
-
-export async function listProcessorOptions(db: Db) {
-  const { data, error } = await db.rpc("partner_processor_options");
-  if (error) throwDatabaseError(error);
-  return unwrapClaimRpc(data, z.array(processor).max(50));
 }
 
 export async function getPartnerBatch(db: Db, id: string) {

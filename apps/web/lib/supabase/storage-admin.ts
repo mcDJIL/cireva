@@ -12,6 +12,11 @@ export function createRecoveryStorageClient() {
   return createRecognitionAdminClient().storage.from("recovery-evidence");
 }
 
+/** Private brand-ownership evidence for organization applications. */
+export function createApplicationStorageClient() {
+  return createRecognitionAdminClient().storage.from("org-evidence");
+}
+
 /** Only the trusted record_vision_result RPC uses this for recognition writes. */
 export function createRecognitionAdminClient() {
   if (typeof window !== "undefined") throw new Error("SERVER_ONLY");

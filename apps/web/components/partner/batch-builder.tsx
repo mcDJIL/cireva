@@ -3,18 +3,16 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/card";
 import { Icon } from "@/components/public/icon";
-import { FormField, Select } from "@/components/ui/form-field";
 import { EmptyState } from "@/components/ui/states";
 import { ApiError, claimApi } from "@/lib/claims/client";
 import { MATERIAL_LABEL, grams, wib } from "./labels";
-import type { PartnerReceipt, ProcessorOption } from "@/lib/partner/service";
+import type { PartnerReceipt } from "@/lib/partner/service";
 
 type BatchReceipt = { batch_id: string; status: "OPEN"; item_count: number; collected_weight_g: number; is_demo: true };
 
-export function BatchBuilder({ available, processors }: { available: PartnerReceipt[]; processors: ProcessorOption[] }) {
+export function BatchBuilder({ available }: { available: PartnerReceipt[] }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  const [processorId, setProcessorId] = useState(processors[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<BatchReceipt | null>(null);
@@ -46,14 +44,13 @@ export function BatchBuilder({ available, processors }: { available: PartnerRece
   });
 
   const submit = async () => {
-    if (!valid) { setError("Pilih item dari satu brand dan satu kategori material, lalu pilih mitra pengolah."); return; }
-    if (!processorId) { setError("Pilih organisasi mitra pengolah tujuan."); return; }
+    if (!valid) { setError("Pilih item dari satu brand dan satu kategori material."); return; }
     setBusy(true); setError(null);
     try {
       const data = await claimApi<BatchReceipt>("/api/v1/partner/batches", {
         method: "POST",
         headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-        body: JSON.stringify({ claim_ids: [...selected], processor_id: processorId }),
+        body: JSON.stringify({ claim_ids: [...selected] }),
       });
       setReceipt(data);
       setSelected(new Set());
@@ -112,11 +109,7 @@ export function BatchBuilder({ available, processors }: { available: PartnerRece
         <Badge tone={valid ? "success" : "warning"}>{selectedRows.length} item · {grams(totalGrams)}</Badge>
       </div>
       {selectedRows.length > 0 && !valid ? <p className="ui-field-hint text-[var(--color-warning)]">Satu batch hanya boleh berisi satu brand dan satu kategori material. Persempit pilihan.</p> : null}
-      <FormField id="batch-processor" label="Mitra pengolah tujuan" hint="Organisasi PARTNER aktif yang menerima dan mencatat hasil pemulihan." required>
-        <Select id="batch-processor" value={processorId} onChange={(event) => setProcessorId(event.target.value)}>
-          {processors.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
-        </Select>
-      </FormField>
+      <p className="ui-field-hint flex items-start gap-2"><Icon name="recycle" size={15} className="mt-0.5 flex-none text-[var(--color-brand)]" /> Batch diproses oleh organisasi Anda sendiri pada halaman Pengolahan & Recovery; tidak perlu memilih pengolah lain.</p>
       <button type="button" className="ui-button ui-button-primary w-fit" onClick={submit} disabled={busy || !valid}>
         {busy ? <><span className="ui-spinner" aria-hidden="true" /> Membuat…</> : <><Icon name="box" size={16} /> Buat batch dari {selectedRows.length} item</>}
       </button>
