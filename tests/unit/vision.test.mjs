@@ -181,6 +181,24 @@ test("provider selection only allows loopback and otherwise falls back to review
   });
   assert.equal(gatewayReady.name, "glm-5.3-flash");
 
+  const inferhubReady = getVisionProvider({
+    VISION_PROVIDER: "remote",
+    VISION_API_KEY: "test-key",
+    VISION_SERVICE_URL: "https://api.inferhub.dev",
+    VISION_MODEL: "glm-5.3-flash",
+  });
+  assert.equal(inferhubReady.name, "glm-5.3-flash");
+
+  const unapprovedGateway = getVisionProvider({
+    VISION_PROVIDER: "remote",
+    VISION_API_KEY: "test-key",
+    VISION_SERVICE_URL: "https://api.ruvicode.com",
+    VISION_MODEL: "glm-5.3-flash",
+  });
+  assert.deepEqual((await unapprovedGateway.identify({ image: PNG_BYTES, catalog })).reasons, [
+    "vision_base_url_not_allowed",
+  ]);
+
   const gatewayNoModel = getVisionProvider({
     VISION_PROVIDER: "remote",
     VISION_API_KEY: "test-key",
@@ -312,6 +330,7 @@ test("image MIME detection and remote URL allow-list", () => {
   assert.equal(detectImageMime(new Uint8Array([1, 2, 3])), null);
 
   assert.equal(isAllowedRemoteUrl("https://ai.sumopod.com"), true);
+  assert.equal(isAllowedRemoteUrl("https://api.inferhub.dev"), true);
   assert.equal(isAllowedRemoteUrl("https://api.deepseek.com"), true);
   assert.equal(isAllowedRemoteUrl("http://ai.sumopod.com"), false);
   assert.equal(isAllowedRemoteUrl("https://localhost:8443"), false);

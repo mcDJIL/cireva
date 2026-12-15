@@ -16,7 +16,7 @@ const hash = createHash("sha256").update(image).digest("hex");
 const receipt = { claim_id: claim, status: "AWAITING_CONFIRMATION", candidates: [], source: "VISION_MODEL", model_version: "test", reasons: [] };
 
 test("only exact approved provider hosts and canonical HTTPS base paths are accepted", async () => {
-  for (const url of ["https://ai.sumopod.com", "https://ai.sumopod.com/v1/", "https://api.deepseek.com/v1"]) assert.equal(isAllowedRemoteUrl(url), true);
+  for (const url of ["https://ai.sumopod.com", "https://ai.sumopod.com/v1/", "https://api.inferhub.dev", "https://api.inferhub.dev/v1/", "https://api.deepseek.com/v1"]) assert.equal(isAllowedRemoteUrl(url), true);
   for (const url of ["https://evil.test", "https://ai.sumopod.com.evil.test", "https://user:pass@ai.sumopod.com", "https://127.0.0.1", "http://ai.sumopod.com", "https://ai.sumopod.com:8443", "https://ai.sumopod.com?secret=x", "https://ai.sumopod.com/#x", "https://ai.sumopod.com/other"]) {
     assert.equal(isAllowedRemoteUrl(url), false, url);
     const provider = createRemoteVisionProvider({ apiKey: "test", baseUrl: url, model: "test", fetchImpl: async () => assert.fail("no credential/image egress") });
@@ -80,16 +80,26 @@ test("recognition records only safe catalog IDs after hashing/decoding scoped ev
   assert.equal(called, 1);
 });
 
-test("manual capture, corrupted hash and processed retries never call the model", async () => {
-  const provider = { identify: async () => assert.fail("no inference expected") };
-  for (const options of [{ source: "MANUAL_REVIEW" }, { sha: "0".repeat(64) }]) {
-    await identifyClaim(dbStub(options), { rpc: async (_name, args) => {
-      assert.equal(args.p_result.decision, "REVIEW");
-      assert.deepEqual(args.p_result.candidates, []);
-      return { data: { ...receipt, status: "REVIEW_REQUIRED" }, error: null };
-    } }, owner, claim, provider);
-  }
-  assert.deepEqual(await identifyClaim(dbStub({ replay: true }), { rpc: async () => assert.fail("no record on replay") }, owner, claim, provider), receipt);
+test("uploaded captures are identified, corrupted hash and processed retries never call the model", async () => {
+  let called = 0;
+  const provider = { identify: async () => {
+    called++;
+    return { source: "VISION_MODEL", decision: "SUGGEST", modelVersion: "test", candidates: [{ productId: product, score: 0.9, confidence: null }], reasons: [], latencyMs: 2 };
+  } };
+  await identifyClaim(dbStub({ source: "MANUAL_REVIEW" }), { rpc: async (_name, args) => {
+    assert.equal(args.p_result.source, "VISION_MODEL");
+    assert.equal(args.p_result.decision, "SUGGEST");
+    return { data: receipt, error: null };
+  } }, owner, claim, provider);
+  assert.equal(called, 1);
+
+  const noCall = { identify: async () => assert.fail("no inference expected") };
+  await identifyClaim(dbStub({ sha: "0".repeat(64) }), { rpc: async (_name, args) => {
+    assert.equal(args.p_result.decision, "REVIEW");
+    assert.deepEqual(args.p_result.candidates, []);
+    return { data: { ...receipt, status: "REVIEW_REQUIRED" }, error: null };
+  } }, owner, claim, noCall);
+  assert.deepEqual(await identifyClaim(dbStub({ replay: true }), { rpc: async () => assert.fail("no record on replay") }, owner, claim, noCall), receipt);
 });
 
 test("manual decisions reject forged actor/status/reward fields and require eligible candidate shape", async () => {

@@ -40,7 +40,7 @@ export function getVisionProvider(env: NodeJS.ProcessEnv = process.env): VisionP
     if (!apiKey) return createManualVisionProvider("vision_api_key_missing");
 
     const baseUrl = env.VISION_SERVICE_URL ?? "";
-    if (!isAllowedRemoteUrl(baseUrl, "ai.sumopod.com")) {
+    if (!isAllowedRemoteUrl(baseUrl, ["ai.sumopod.com", "api.inferhub.dev"])) {
       return createManualVisionProvider("vision_base_url_not_allowed");
     }
 

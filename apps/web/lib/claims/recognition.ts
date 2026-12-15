@@ -16,9 +16,8 @@ type Recorder = Pick<Db, "rpc">;
 const fallback = (reason: string) => createManualVisionProvider(reason).identify({ image: new Uint8Array(), catalog: [] });
 
 async function recognizeStoredImage(db: Db, claimId: string, provider: VisionProvider): Promise<VisionResult> {
-  const { data: image, error } = await db.from("claim_images").select("private_path,sha256,capture_source").eq("claim_id", claimId).maybeSingle();
+  const { data: image, error } = await db.from("claim_images").select("private_path,sha256").eq("claim_id", claimId).maybeSingle();
   if (error || !image) return fallback("vision_evidence_unavailable");
-  if (image.capture_source === "MANUAL_REVIEW") return fallback("manual_capture_requires_review");
 
   const { data: rows, error: catalogError } = await db.from("catalog_products").select("id,sku,name,form,material_category").limit(101);
   if (catalogError) return fallback("vision_catalog_unavailable");

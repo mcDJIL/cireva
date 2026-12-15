@@ -333,7 +333,7 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
             <div className="grid justify-items-center gap-2.5 rounded-[1.25rem] border border-dashed border-[#cfe0d7] bg-[#f8fbf9] px-4 py-7 text-center">
               <span className="grid size-12 place-items-center rounded-2xl bg-[#ecfdf5] text-[#006948]" aria-hidden="true"><Icon name="box" size={22} /></span>
               <p className="font-heading text-sm font-bold text-[#131b2e]">Belum ada kemasan terdeteksi</p>
-              <p className="max-w-xs text-xs leading-relaxed text-[#5c6b64]">Aktifkan kamera atau unggah foto wadah untuk memulai analisis. Foto manual selalu ditinjau petugas.</p>
+              <p className="max-w-xs text-xs leading-relaxed text-[#5c6b64]">Aktifkan kamera atau unggah foto wadah untuk memulai analisis. Saran AI tetap perlu konfirmasi dan verifikasi fisik mitra.</p>
             </div>
           ) : null}
 
