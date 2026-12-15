@@ -8,7 +8,7 @@ export function ClaimTokenPanel({ claimId, status }: { claimId: string; status: 
   const [qr, setQr] = useState<ConfirmData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +21,7 @@ export function ClaimTokenPanel({ claimId, status }: { claimId: string; status: 
   }, [qr]);
 
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -43,8 +44,8 @@ export function ClaimTokenPanel({ claimId, status }: { claimId: string; status: 
     }
   };
 
-  const total = qr ? Math.max(0, Math.floor((Date.parse(qr.token_expires_at) - now) / 1000)) : 0;
-  const expired = !!qr && total <= 0;
+  const total = qr && now !== null ? Math.max(0, Math.floor((Date.parse(qr.token_expires_at) - now) / 1000)) : 0;
+  const expired = !!qr && now !== null && total <= 0;
 
   return <div className="grid gap-3">
     {qr && src ? <div className="animate-fade-up grid gap-3 justify-items-center rounded-[1.25rem] border border-[#b7e4d0] bg-[#f6fdf9] p-4 sm:p-5">

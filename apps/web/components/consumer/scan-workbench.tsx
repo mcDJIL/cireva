@@ -31,12 +31,13 @@ const MATERIAL_LABEL: Record<string, string> = {
 const MATERIALS = ["Kaca", "PET/HDPE", "Akrilik", "Aluminium", "PP"] as const;
 
 function useCountdown(target: string | null) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  if (!target) return null;
+  if (!target || now === null) return null;
   const total = Math.max(0, Math.floor((Date.parse(target) - now) / 1000));
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }

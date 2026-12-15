@@ -22,12 +22,13 @@ const ID_RE = /^[A-Za-z0-9_-]{43}$/;
 const rupiah = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 
 function useCountdown(target: string | null) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  if (!target) return null;
+  if (!target || now === null) return null;
   const total = Math.max(0, Math.floor((Date.parse(target) - now) / 1000));
   return { total, label: `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}` };
 }
