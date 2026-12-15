@@ -14,6 +14,7 @@ export function workspaceNavigation(workspace: Workspace): NavItem[] {
     return [
       { href: "/app", label: "Beranda", icon: "consumer-home", exact: true },
       { href: "/app/scan", label: "Pindai", icon: "consumer-scan" },
+      { href: "/app/rewards", label: "Hadiah", icon: "consumer-history" },
       { href: "/app/history", label: "Riwayat", icon: "consumer-history" },
       { href: "/app/profile", label: "Profil", icon: "consumer-profile" },
     ];

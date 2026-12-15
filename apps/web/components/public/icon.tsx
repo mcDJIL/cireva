@@ -5,6 +5,7 @@ const PATHS: Record<string, string> = {
   arrow: "M5 12h14m-6-6 6 6-6 6",
   check: "m4 12 5 5L20 6",
   chevron: "m6 9 6 6 6-6",
+  close: "M6 6l12 12M18 6 6 18",
   shield: "M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z",
   bolt: "M13 2 4 14h6l-1 8 9-12h-6l1-8Z",
   qr: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h3m3 0v3m0 3h-6v-3",
