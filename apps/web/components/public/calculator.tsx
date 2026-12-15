@@ -47,7 +47,7 @@ export function ImpactCalculator() {
               <h2 id="calc-input" className="font-heading text-xl font-extrabold tracking-tight text-inkdark">Parameter unit wadah</h2>
             </div>
           </div>
-          <span className="rounded-full border border-emerald-950/10 bg-[#f7faf9] px-3 py-1 text-[10px] font-bold text-slate-500">Kalibrasi demo</span>
+          <span className="rounded-full border border-emerald-950/10 bg-[#f7faf9] px-3 py-1 text-[10px] font-bold text-slate-500">Kalibrasi tarif</span>
         </div>
 
         <div className="grid gap-3">
@@ -165,7 +165,7 @@ export function ImpactCalculator() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold tracking-[0.08em] text-[#a7f3d0] uppercase backdrop-blur-md">
             <span className="size-1.5 rounded-full bg-[#85f8c4] animate-pulse-soft" aria-hidden="true" /> Hasil estimasi real-time
           </span>
-          <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2.5 py-0.5 text-[9px] font-bold text-[#fbbf24]">SIMULASI</span>
+          <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2.5 py-0.5 text-[9px] font-bold text-[#fbbf24]">AKTIF</span>
         </div>
 
         <div className="relative">
@@ -191,7 +191,7 @@ export function ImpactCalculator() {
             </div>
           </div>
           <div className="grid gap-1">
-            <p className="font-heading text-sm font-bold text-white">Estimasi poin &amp; alokasi demo</p>
+            <p className="font-heading text-sm font-bold text-white">Estimasi poin &amp; alokasi program</p>
             <p className="text-[11px] leading-relaxed text-emerald-50/75">
               Poin dihitung per 42 g penuh; sisa gram menunggu botol berikutnya. Alokasi contoh: 40 poin = Rp1.000 (400 konsumen + 300 mitra + 200 pengolah + 100 platform).
             </p>
@@ -217,13 +217,13 @@ export function ImpactCalculator() {
             <dd className="text-[10px] text-emerald-100/65">final setelah terima fisik</dd>
           </div>
           <div className="rounded-2xl border border-white/15 bg-black/15 p-3">
-            <dt className="text-[9px] font-bold tracking-wide text-[#a7f3d0] uppercase">Alokasi demo</dt>
+            <dt className="text-[9px] font-bold tracking-wide text-[#a7f3d0] uppercase">Alokasi program</dt>
             <dd className="mt-0.5 font-heading text-xl font-extrabold text-[#fbbf24] tabular-nums">{idr(rupiah)}</dd>
-            <dd className="text-[10px] text-emerald-100/65">simulasi · bukan pembayaran</dd>
+            <dd className="text-[10px] text-emerald-100/65">insentif program</dd>
           </div>
           <div className="rounded-2xl border border-white/15 bg-black/15 p-3">
             <dt className="text-[9px] font-bold tracking-wide text-[#a7f3d0] uppercase">Status</dt>
-            <dd className="mt-0.5 font-heading text-xl font-extrabold text-white">Demo</dd>
+            <dd className="mt-0.5 font-heading text-xl font-extrabold text-white">Aktif</dd>
             <dd className="text-[10px] text-emerald-100/65">data nyata muncul di riwayat</dd>
           </div>
         </dl>

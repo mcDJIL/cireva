@@ -13,8 +13,8 @@ const ECOSYSTEM = [
   {
     icon: "coins" as const,
     title: "Poin tercatat, bukan saldo",
-    body: "Hasil estimasi memakai tarif demo yang sama dengan sistem. Poin final hanya muncul setelah mitra memverifikasi fisik dan ledger mencatat alokasi.",
-    foot: "Insentif simulasi · bukan pembayaran",
+    body: "Hasil estimasi memakai tarif aktif yang sama dengan sistem. Poin final hanya muncul setelah mitra memverifikasi fisik dan ledger mencatat alokasi.",
+    foot: "Insentif program",
   },
   {
     icon: "doc" as const,
@@ -26,7 +26,7 @@ const ECOSYSTEM = [
     icon: "recycle" as const,
     title: "Daur ulang putaran tertutup",
     body: "Pemulihan dicatat per batch oleh pengolah dengan gram aktual dan selisih yang diungkap; tidak ada klaim pemulihan per botol.",
-    foot: "Traceability dari ledger demo",
+    foot: "Traceability dari ledger",
   },
 ] as const;
 
@@ -44,11 +44,11 @@ export default function KalkulatorPage() {
             Hitung Kontribusi Nyata dan <span className="text-gradient-green">Alokasi Sirkular</span> Anda
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">
-            Setiap kemasan yang disetorkan ke titik mitra tercatat sebagai gram terkumpul dan poin estimasi memakai tarif demo. Perhitungan berjalan lokal di peramban Anda.
+            Setiap kemasan yang disetorkan ke titik mitra tercatat sebagai gram terkumpul dan poin estimasi memakai tarif aktif. Perhitungan berjalan lokal di peramban Anda.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {[
-              { icon: "gear" as const, label: "Tarif demo v1" },
+              { icon: "gear" as const, label: "Tarif aktif v1" },
               { icon: "scale" as const, label: "Bobot aktual oleh mitra" },
               { icon: "shield" as const, label: "Tanpa klaim karbon" },
             ].map((chip) => (
@@ -82,7 +82,7 @@ export default function KalkulatorPage() {
               </h2>
             </div>
             <p className="text-sm leading-relaxed text-slate-500">
-              Semua metrik di sistem demo mengalir ke riwayat akun dan laporan brand yang tersedaksi; tidak ada integrasi dompet digital pada tahap ini.
+              Semua metrik di sistem mengalir ke riwayat akun dan laporan brand yang tersedaksi; tidak ada integrasi dompet digital pada tahap ini.
             </p>
           </Reveal>
 
@@ -105,7 +105,7 @@ export default function KalkulatorPage() {
 
           <Reveal className="flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] border border-emerald-950/8 bg-white p-5 shadow-[0_18px_50px_-30px_rgba(2,18,12,0.25)] sm:p-6">
             <div className="grid gap-1">
-              <p className="font-heading text-base font-extrabold text-inkdark">Sudah punya estimasi? Mulai alur demo.</p>
+              <p className="font-heading text-base font-extrabold text-inkdark">Sudah punya estimasi? Mulai alur klaim.</p>
               <p className="text-xs text-slate-500">Pindai kemasan, konfirmasi kandidat, lalu setor ke titik mitra. Poin final setelah verifikasi fisik.</p>
             </div>
             <div className="flex flex-wrap gap-3">

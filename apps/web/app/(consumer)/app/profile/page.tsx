@@ -69,7 +69,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             Kelola identitas akun dan pantau ringkasan aktivitas setoran Anda. Hanya nama dan kota yang dapat diubah; tanpa data bank atau KTP.
           </p>
         </div>
-        <Badge tone="demo">Profil akun demo</Badge>
+        <Badge tone="demo">Profil akun Anda</Badge>
       </header>
 
       {params.saved ? <Notice tone="success">Perubahan profil tersimpan.</Notice> : null}
@@ -94,8 +94,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
             <div className="rounded-[1.25rem] border border-[#fbbf2466] bg-[linear-gradient(160deg,#fffbeb,#fef3c7)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 font-heading text-sm font-bold text-[#131b2e]"><Icon name="coins" size={16} className="text-[#b15f00]" /> Saldo poin demo</p>
-                <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[0.625rem] font-bold text-[#b15f00]">Simulasi</span>
+                <p className="flex items-center gap-2 font-heading text-sm font-bold text-[#131b2e]"><Icon name="coins" size={16} className="text-[#b15f00]" /> Saldo poin</p>
+                <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[0.625rem] font-bold text-[#b15f00]">Aktif</span>
               </div>
               {wallet ? <>
                 <p className="mt-2 font-heading text-3xl font-extrabold text-[#131b2e] tabular-nums">{points(wallet.final_points)} <span className="text-sm font-bold text-[#006948]">poin final</span></p>
@@ -124,7 +124,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
             <p className="flex items-start gap-2 border-t border-[#e2ece6] pt-4 text-[0.6875rem] leading-relaxed text-[#5c6b64]">
               <Icon name="check" size={15} className="mt-0.5 flex-none text-[#006948]" />
-              Progres ini dihitung dari ledger dan klaim akun Anda sendiri. Lencana, tier, dan reputasi tersimulasi tidak ditampilkan karena belum ada backendnya.
+              Progres ini dihitung dari ledger dan klaim akun Anda sendiri. Lencana, tier, dan reputasi tambahan tidak ditampilkan karena belum ada backendnya.
             </p>
           </div>
         </Panel>
@@ -168,7 +168,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <div className="[&_button]:!min-h-11 [&_button]:!rounded-full [&_button]:!px-5"><LogoutButton variant="danger" icon /></div>
-              <span className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Demo ini tidak menyimpan rekening bank, e-wallet, atau metode pencairan apa pun. Alokasi insentif bersifat simulasi di ledger, bukan pembayaran.</span>
+              <span className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Cireva tidak menyimpan rekening bank, e-wallet, atau metode pencairan. Alokasi insentif tercatat di ledger.</span>
             </div>
           </Panel>
         </div>

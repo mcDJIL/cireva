@@ -21,7 +21,7 @@ export default async function ReviewsPage() {
 
   return <div className="brand-home">
     <header className="grid gap-2">
-      <div className="flex flex-wrap gap-2"><Badge tone="demo">Tinjauan AI · data demo</Badge><Badge tone="neutral">{items.length} dalam antrean</Badge></div>
+      <div className="flex flex-wrap gap-2"><Badge tone="demo">Tinjauan AI</Badge><Badge tone="neutral">{items.length} dalam antrean</Badge></div>
       <h1>Tinjauan Manual <span className="green-text">AI</span></h1>
       <p className="ui-muted max-w-2xl">Kandidat dengan keyakinan rendah, objek tidak dikenal, atau foto manual dialihkan ke tinjauan. Setujui ke produk katalog aktif untuk mengantar ke konfirmasi konsumen, atau tolak. Persetujuan tidak memberi poin atau QR.</p>
     </header>

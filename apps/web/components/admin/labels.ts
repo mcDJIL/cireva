@@ -11,7 +11,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   CLAIM_ACCEPTED: "Klaim diterima mitra", CLAIM_REJECTED: "Klaim ditolak mitra",
   accept_claim: "Penerimaan fisik", reject_claim: "Penolakan fisik",
   create_batch: "Batch dibuat", dispatch_batch: "Batch dikirim", receive_batch: "Batch diterima pengolah", record_outcome: "Hasil pemulihan",
-  append_rate: "Tarif baru", fund_demo_campaign: "Pendanaan demo", SET_ORG_ACTIVE: "Status organisasi diubah",
+  append_rate: "Tarif baru", fund_demo_campaign: "Pendanaan kampanye", SET_ORG_ACTIVE: "Status organisasi diubah",
 };
 
 export function decisionLabel(decision: string | null): string {

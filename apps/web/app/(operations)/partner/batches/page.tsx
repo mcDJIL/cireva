@@ -28,7 +28,7 @@ export default async function BatchesPage() {
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengumpulan · demo</Badge><Badge tone="neutral">Satu brand · satu material</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengumpulan</Badge><Badge tone="neutral">Satu brand · satu material</Badge></div>
         <h1>Batch <span className="green-text">Kemasan</span></h1>
         <p className="ui-muted">Kelompokkan setoran yang sudah diterima menjadi batch, lalu kirim ke mitra pengolah. Satu item hanya dapat berada dalam satu batch.</p>
       </div>

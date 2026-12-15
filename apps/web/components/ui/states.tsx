@@ -13,7 +13,7 @@ type MetricProps = { label: string; scope: string; isDemo?: boolean } & (
 );
 export function MetricCard(props: MetricProps) {
  return <Card aria-busy={props.state === "loading" || undefined}>
-  <div className="ui-actions"><h2>{props.label}</h2>{props.isDemo ? <Badge tone="demo">Simulasi</Badge> : null}</div>
+  <div className="ui-actions"><h2>{props.label}</h2>{props.isDemo ? <Badge tone="demo">Aktif</Badge> : null}</div>
   {props.state === "ready" ? <p className="ui-metric-value">{props.value}</p> : props.state === "loading" ? <><span className="ui-skeleton" aria-hidden="true" /><p role="status" className="sr-only">Memuat {props.label}</p></> : props.state === "error" ? <ErrorState message={props.message} onRetry={props.onRetry} /> : <EmptyState title="Belum ada data" description={props.message} />}
   <p className="ui-field-hint">{props.scope}</p>
  </Card>;

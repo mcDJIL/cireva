@@ -45,7 +45,7 @@ export default async function AdminHomePage() {
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Operasional internal · data demo</Badge><Badge tone="neutral">{viewer.staffRoles.join(", ") || "ADMIN"}</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Operasional internal</Badge><Badge tone="neutral">{viewer.staffRoles.join(", ") || "ADMIN"}</Badge></div>
         <h1>Operasional Internal & <span className="green-text">Tinjauan</span></h1>
         <p className="ui-muted">Pantau antrean tinjauan manual AI, klaim, pengguna, organisasi, dan jejak audit. Persetujuan manual hanya mengantar ke konfirmasi konsumen — tidak memberi poin atau QR.</p>
       </div>

@@ -107,7 +107,7 @@ export default async function BrandHomePage() {
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <Badge tone="demo">Portal produsen · data demo</Badge>
+        <Badge tone="demo">Portal produsen</Badge>
         <h1>Dashboard Produsen & <span className="green-text">Sirkulasi Kemasan</span></h1>
         <p className="ui-muted">Pantau pengumpulan kemasan, tingkat pemulihan, dan alokasi biaya program berdasarkan verifikasi fisik mitra — bukan estimasi emisi.</p>
       </div>
@@ -127,8 +127,8 @@ export default async function BrandHomePage() {
       <StatCard label="Tingkat Pemulihan" chip="PEMULIHAN" value={recovery !== null ? pct(recovery) : undefined}
         valueState={recovery !== null ? undefined : (metrics ? "empty" : "error")}
         sub={recovery !== null ? `${kg(metrics!.recovered_weight_g)} pulih dari kohort batch lengkap` : recoveryReason ?? "N/A tanpa kohort batch lengkap"} strip="brand" />
-      <StatCard label="Biaya Program" chip="SIMULASI" chipTone="demo" value={metrics ? rupiah(metrics.program_cost_rp) : undefined}
-        valueState={metrics ? undefined : "error"} sub={metrics ? `Termasuk komisi mitra ${rupiah(metrics.partner_compensation_rp)} (simulasi, bukan pembayaran)` : "Nilai demo dari ledger"} strip="gold" />
+      <StatCard label="Biaya Program" chip="AKTIF" chipTone="demo" value={metrics ? rupiah(metrics.program_cost_rp) : undefined}
+        valueState={metrics ? undefined : "error"} sub={metrics ? `Termasuk komisi mitra ${rupiah(metrics.partner_compensation_rp)} (insentif program)` : "Nilai dari ledger"} strip="gold" />
     </section>
 
     <div className="brand-columns">
@@ -176,7 +176,7 @@ export default async function BrandHomePage() {
           id: campaign.campaign_id, name: campaign.name, status: campaign.status,
           funded_rp: campaign.funded_rp, committed_rp: campaign.committed_rp, available_rp: campaign.available_rp, version: campaign.version,
         })) : null} products={products.map((product: { id: string; name: string; sku: string; material_category: string }) => ({ id: product.id, name: product.name, sku: product.sku, material_category: String(product.material_category) }))} />
-        <p className="ui-field-hint">Angka rupiah adalah alokasi demo di ledger, bukan pencairan nyata; laporan CSV memakai cakupan dan periode yang sama dengan kartu di atas.</p>
+        <p className="ui-field-hint">Angka rupiah adalah alokasi program di ledger, bukan pencairan nyata; laporan CSV memakai cakupan dan periode yang sama dengan kartu di atas.</p>
       </section>
     </div>
   </div>;

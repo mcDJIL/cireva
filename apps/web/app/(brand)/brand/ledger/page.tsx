@@ -115,11 +115,11 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="demo">Insentif sirkular · simulasi</Badge>
-          <span className="ui-chip">{viewer.memberships.find((membership) => membership.role === "BRAND")?.orgName ?? "Brand Demo"}</span>
+          <Badge tone="demo">Insentif sirkular</Badge>
+          <span className="ui-chip">{viewer.memberships.find((membership) => membership.role === "BRAND")?.orgName ?? "Brand"}</span>
         </div>
         <h1>Alokasi & <span className="green-text">Insentif Kemasan</span></h1>
-        <p className="ui-muted">Kelola anggaran insentif sirkular dan pantau penyaluran biaya program dari ledger demo — bukan dividen tunai.</p>
+        <p className="ui-muted">Kelola anggaran insentif sirkular dan pantau penyaluran biaya program dari ledger — bukan dividen tunai.</p>
       </div>
       <div className="ui-card grid gap-1 !py-4">
         <p className="text-xs font-semibold tracking-[.12em] text-[var(--color-muted)] uppercase">Sisa Dana Aktif</p>
@@ -162,7 +162,7 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-lg">Riwayat Alokasi & Penyaluran</h2>
-            <p className="ui-field-hint">Log mutasi dana insentif dari ledger demo kampanye Anda ({rangeLabel(periods.current.from, periods.current.to)}).</p>
+            <p className="ui-field-hint">Log mutasi dana insentif dari ledger kampanye Anda ({rangeLabel(periods.current.from, periods.current.to)}).</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -178,7 +178,7 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
           <p className="ui-muted">Coba muat ulang halaman atau periksa kembali akses brand Anda.</p>
         </div> : ledger.items.length === 0 ? <div className="ui-state">
           <p className="ui-state-title">Belum ada mutasi{active ? ` berkategori ${active.label.toLowerCase()}` : ""}</p>
-          <p className="ui-muted">Mutasi muncul otomatis dari pendanaan demo dan penerimaan fisik mitra.</p>
+          <p className="ui-muted">Mutasi muncul otomatis dari pendanaan kampanye dan penerimaan fisik mitra.</p>
         </div> : <ul className="grid gap-2">
           {ledger.items.map((entry) => {
             const meta = EVENT_META[entry.event_type];
@@ -186,7 +186,7 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
               <span className={`grid size-10 flex-none place-items-center rounded-[var(--radius-control)] ${rowTone(meta.tone)}`} aria-hidden="true"><Icon name={meta.icon} size={17} /></span>
               <div className="grid min-w-0 flex-1 gap-0.5">
                 <p className="font-heading text-sm font-bold">{meta.label}</p>
-                <p className="ui-field-hint">{dateTimeLabel(entry.created_at)} WIB{entry.claim_id ? ` · klaim #${entry.claim_id.slice(0, 8)}` : ""}{entry.campaign_id ? " · kampanye demo" : ""}</p>
+                <p className="ui-field-hint">{dateTimeLabel(entry.created_at)} WIB{entry.claim_id ? ` · klaim #${entry.claim_id.slice(0, 8)}` : ""}{entry.campaign_id ? " · kampanye" : ""}</p>
               </div>
               <div className="flex flex-none flex-col items-end gap-1">
                 <p className={`font-heading text-sm font-extrabold tabular-nums ${entry.event_type === "DEMO_FUNDING" || entry.event_type === "PROCESSOR_RESERVE_RELEASE" ? "text-[var(--color-brand)]" : ""}`}>{signedAmount(entry.event_type, entry.direction, entry.amount_rp)}</p>
@@ -196,7 +196,7 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
           })}
         </ul>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
-          <p className="ui-field-hint">{ledger ? `${ledger.items.length} mutasi pada halaman ini · append-only ledger demo` : "Ledger tidak tersedia"}</p>
+          <p className="ui-field-hint">{ledger ? `${ledger.items.length} mutasi pada halaman ini · append-only ledger` : "Ledger tidak tersedia"}</p>
           <div className="ui-actions">
             {ledger?.next_cursor ? <Link className="ui-button ui-button-secondary" href={`/brand/ledger?${new URLSearchParams({ ...(active?.event ? { event: active.event } : {}), cursor: ledger.next_cursor }).toString()}`}>Berikutnya</Link> : null}
             {cursor ? <Link className="ui-button ui-button-ghost" href={active?.event ? `/brand/ledger?event=${active.event}` : "/brand/ledger"}>Kembali ke awal</Link> : null}
@@ -249,7 +249,7 @@ export default async function BrandLedgerPage({ searchParams }: { searchParams: 
           funded_rp: campaign.funded_rp, committed_rp: campaign.committed_rp, available_rp: campaign.available_rp,
         }))} />
         <a href={`/api/v1/brand/reports.csv?from=${periods.current.from}&to=${periods.current.to}`} download className="ui-button ui-button-secondary ui-full-width"><Icon name="doc" size={16} /> Ekspor Laporan (.CSV)</a>
-        <p className="ui-field-hint">Nilai rupiah adalah alokasi demo di ledger append-only — bukan pencairan tunai; laporan CSV memakai periode yang sama dengan kartu di atas.</p>
+        <p className="ui-field-hint">Nilai rupiah adalah alokasi program di ledger append-only — tanpa pencairan tunai; laporan CSV memakai periode yang sama dengan kartu di atas.</p>
       </section>
     </div>
   </div>;

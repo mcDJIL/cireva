@@ -14,7 +14,7 @@ const idr = (value: number) => new Intl.NumberFormat("id-ID", { style: "currency
 const number = (value: number) => new Intl.NumberFormat("id-ID").format(value);
 const dateLabel = (value: string) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(value));
 const CATEGORY_LABEL: Record<RewardCategory, string> = {
-  BEAUTY_SKINCARE: "Beauty & Skincare", LIFESTYLE: "Lifestyle", CASH_OUT: "Konversi Saldo Demo", GREEN_IMPACT: "Dampak Hijau",
+  BEAUTY_SKINCARE: "Beauty & Skincare", LIFESTYLE: "Lifestyle", CASH_OUT: "Konversi Saldo", GREEN_IMPACT: "Dampak Hijau",
 };
 const CATEGORY_ICON: Record<RewardCategory, IconName> = {
   BEAUTY_SKINCARE: "spark", LIFESTYLE: "box", CASH_OUT: "coins", GREEN_IMPACT: "leaf",
@@ -26,7 +26,7 @@ const FILTERS: Array<{ key: "all" | RewardCategory; label: string }> = [
   { key: "all", label: "Semua" },
   { key: "BEAUTY_SKINCARE", label: "Beauty & Skincare" },
   { key: "LIFESTYLE", label: "Lifestyle" },
-  { key: "CASH_OUT", label: "Konversi Saldo Demo" },
+  { key: "CASH_OUT", label: "Konversi Saldo" },
   { key: "GREEN_IMPACT", label: "Dampak Hijau" },
 ];
 const HISTORY_FILTERS: Array<{ key: "all" | "voucher" | "cash" | "green"; label: string }> = [
@@ -100,11 +100,11 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
             Rewards &amp; <span className="text-[#006948]">Poin Hijau</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#3d4a42]">
-            Tukarkan poin hasil daur ulang demo menjadi voucher mitra fiktif, konversi saldo demo yang tercatat di ledger, atau catatan kontribusi hijau.
+            Tukarkan poin hasil daur ulang menjadi voucher mitra contoh, konversi saldo yang tercatat di ledger, atau catatan kontribusi hijau.
           </p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-[#e2ece6] bg-white px-3.5 py-2 text-xs font-semibold text-[#3d4a42] shadow-[0_8px_20px_-16px_rgba(2,21,13,0.35)]">
-          <span className="size-2 rounded-full bg-[#fbbf24]" aria-hidden="true" /> {rewards.length} reward demo · {consumerName}
+          <span className="size-2 rounded-full bg-[#fbbf24]" aria-hidden="true" /> {rewards.length} reward · {consumerName}
         </span>
       </header>
 
@@ -114,16 +114,16 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
         <div className="relative z-10 grid gap-6 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#85f8c4] uppercase">
-              <span className="size-1.5 rounded-full bg-[#fbbf24]" aria-hidden="true" /> Total saldo poin (demo)
+              <span className="size-1.5 rounded-full bg-[#fbbf24]" aria-hidden="true" /> Total saldo poin
             </span>
             <p className="mt-4 flex flex-wrap items-baseline gap-2 font-heading text-[clamp(2.2rem,5vw,3rem)] leading-none font-extrabold tracking-[-0.04em] text-white tabular-nums">
               {number(balance)} <span className="text-xl font-bold text-[#fbbf24] sm:text-2xl">Poin</span>
             </p>
-            <p className="mt-2 text-sm font-semibold text-[#e2eae5]">Setara {idr(balance * 25)} alokasi demo (Rp25/poin) · tertunda +{number(pending)} poin</p>
+            <p className="mt-2 text-sm font-semibold text-[#e2eae5]">Setara {idr(balance * 25)} alokasi program (Rp25/poin) · tertunda +{number(pending)} poin</p>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#a7cdbd]">Saldo berasal dari ledger append-only klaim terverifikasi. Tidak ada transfer bank, e-wallet, atau uang tunai nyata.</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <button type="button" onClick={() => { setReceipt(null); setError(null); setWithdraw(cashOptions[0] ?? null); }} className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[linear-gradient(100deg,#fcd34d,#fbbf24,#f59e0b)] px-5 py-2.5 text-sm font-bold text-[#1f1500] shadow-[0_14px_28px_-12px_rgba(251,191,36,0.9)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-55" disabled={cashOptions.length === 0}>
-                Konversi Saldo (demo) <Icon name="arrow" size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+                Konversi Saldo <Icon name="arrow" size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
               </button>
               <button type="button" onClick={() => { setHistoryFilter("all"); setHistoryOpen(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-white/15">
                 <Icon name="doc" size={16} /> Riwayat Penukaran
@@ -136,7 +136,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
                 <Icon name="leaf" size={38} />
               </div>
             </div>
-            <span className="absolute top-2 -right-4 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold text-[#85f8c4] backdrop-blur">Ledger demo</span>
+            <span className="absolute top-2 -right-4 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold text-[#85f8c4] backdrop-blur">Ledger</span>
             <span className="absolute bottom-2 -left-6 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold text-[#e2eae5] backdrop-blur">Tanpa biaya</span>
           </div>
         </div>
@@ -156,13 +156,13 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
 
       {visible.length === 0 ? (
         <Panel className="p-5 sm:p-6">
-          <EmptyState icon="box" title="Belum ada reward di kategori ini" body="Coba pilih kategori lain atau lihat semua reward demo yang tersedia." />
+          <EmptyState icon="box" title="Belum ada reward di kategori ini" body="Coba pilih kategori lain atau lihat semua reward yang tersedia." />
         </Panel>
       ) : (
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((reward, index) => {
             const enough = balance >= reward.points_cost;
-            const badgeLabel = reward.badge === "Terpopuler" ? "Terpopuler" : reward.category === "CASH_OUT" ? "Konversi Saldo Demo" : reward.badge ?? CATEGORY_LABEL[reward.category];
+            const badgeLabel = reward.badge === "Terpopuler" ? "Terpopuler" : reward.category === "CASH_OUT" ? "Konversi Saldo" : reward.badge ?? CATEGORY_LABEL[reward.category];
             return (
               <article key={reward.id} style={{ animationDelay: `${140 + index * 50}ms` }} className="animate-fade-up group flex min-w-0 flex-col gap-3 rounded-[1.5rem] border border-[#e2ece6] bg-white p-5 shadow-[0_10px_30px_-18px_rgba(2,21,13,0.25)] transition-all duration-300 hover:-translate-y-1 hover:border-[#10b98166] hover:shadow-[0_20px_38px_-20px_rgba(2,21,13,0.32)]">
                 <div className="flex items-start justify-between gap-3">
@@ -193,7 +193,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
       )}
 
       <p className="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-[#5c6b64]">
-        <Icon name="shield" size={14} className="mt-0.5 flex-none text-[#006948]" /> Setiap penukaran dicatat atomik di ledger demo (debit poin, tanpa saldo negatif). Bukan sertifikasi resmi dan bukan pembayaran.
+        <Icon name="shield" size={14} className="mt-0.5 flex-none text-[#006948]" /> Setiap penukaran dicatat atomik di ledger (debit poin, tanpa saldo negatif). Bukan sertifikasi resmi.
       </p>
 
       <dialog ref={(node) => { if (target && node && !node.open) node.showModal(); if (!target && node?.open) node.close(); }} aria-label="Konfirmasi tukar poin" className={dialogClass}
@@ -205,7 +205,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
           </header>
           <div className="grid gap-1">
             <h2 className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#131b2e]">Tukar Poin Hadiah</h2>
-            <p className="text-xs leading-relaxed text-[#5c6b64]">Konfirmasi penukaran poin untuk reward demo pilihan Anda.</p>
+            <p className="text-xs leading-relaxed text-[#5c6b64]">Konfirmasi penukaran poin untuk reward pilihan Anda.</p>
           </div>
           <div className="grid gap-2 rounded-[1.25rem] border border-[#e2ece6] bg-[#f8fbf9] p-4">
             <p className="font-heading text-sm font-bold break-words text-[#131b2e]">{target.title}</p>
@@ -218,7 +218,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
           </dl>
           {receipt ? <Notice tone="success">
             Penukaran berhasil: {receipt.title}. Sisa saldo {receipt.remaining_points} poin.
-            {receipt.voucher_code ? <> Kode voucher demo Anda: <strong className="font-mono">{receipt.voucher_code}</strong> (tercatat di riwayat).</> : null}
+            {receipt.voucher_code ? <> Kode voucher Anda: <strong className="font-mono">{receipt.voucher_code}</strong> (tercatat di riwayat).</> : null}
           </Notice> : null}
           {error ? <p role="alert" className="rounded-xl bg-[#fff1f1] px-4 py-3 text-sm text-[#a82828]">{error}</p> : null}
           <div className="flex flex-wrap gap-2.5">
@@ -230,7 +230,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
         </div> : null}
       </dialog>
 
-      <dialog ref={(node) => { if (withdraw && node && !node.open) node.showModal(); if (!withdraw && node?.open) node.close(); }} aria-label="Konversi saldo demo" className={dialogClass}
+      <dialog ref={(node) => { if (withdraw && node && !node.open) node.showModal(); if (!withdraw && node?.open) node.close(); }} aria-label="Konversi saldo" className={dialogClass}
         onClose={() => setWithdraw(null)} onClick={(event) => { if (event.target === event.currentTarget) setWithdraw(null); }}>
         {withdraw ? <div className="grid gap-4 p-5 sm:gap-5 sm:p-7">
           <header className="flex items-start justify-between gap-4">
@@ -238,13 +238,13 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
             <button type="button" onClick={() => setWithdraw(null)} className="grid size-9 place-items-center rounded-full text-[#5c6b64] transition-colors hover:bg-[#f2f3ff] hover:text-[#131b2e]" aria-label="Tutup dialog"><Icon name="close" size={18} /></button>
           </header>
           <div className="grid gap-1">
-            <h2 className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#131b2e]">Konversi Saldo (Simulasi Demo)</h2>
-            <p className="text-xs leading-relaxed text-[#5c6b64]">Konversi poin menjadi saldo demo tercatat di ledger. Tanpa transfer bank, e-wallet, atau tunai.</p>
+            <h2 className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#131b2e]">Konversi Saldo</h2>
+            <p className="text-xs leading-relaxed text-[#5c6b64]">Konversi poin menjadi saldo tercatat di ledger. Tanpa transfer bank, e-wallet, atau tunai.</p>
           </div>
           <div className="grid gap-2 rounded-[1.25rem] border border-[#e2ece6] bg-[#f8fbf9] p-4 text-sm">
             <div className="flex items-center justify-between gap-2"><span className="text-xs text-[#5c6b64]">Saldo tersedia</span><span className="text-xs font-semibold text-[#131b2e] tabular-nums">{number(balance)} Poin</span></div>
-            <div className="flex items-center justify-between gap-2"><span className="text-xs text-[#5c6b64]">Tujuan</span><span className="text-xs font-semibold text-[#131b2e]">Saldo demo Cireva (ledger)</span></div>
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[0.625rem] font-bold text-[#006948]"><Icon name="check" size={12} /> Tanpa biaya admin · simulasi</span>
+            <div className="flex items-center justify-between gap-2"><span className="text-xs text-[#5c6b64]">Tujuan</span><span className="text-xs font-semibold text-[#131b2e]">Saldo Cireva (ledger)</span></div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[0.625rem] font-bold text-[#006948]"><Icon name="check" size={12} /> Tanpa biaya admin</span>
           </div>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-xs font-bold text-[#131b2e]">Pilih nominal konversi</legend>
@@ -266,7 +266,7 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
             <div className="flex justify-between gap-4"><dt className="text-xs text-[#5c6b64]">Biaya admin</dt><dd className="text-xs font-semibold text-[#131b2e]">Rp0 (gratis)</dd></div>
             <div className="flex justify-between gap-4 border-t border-[#e2ece6] pt-2.5"><dt className="text-xs font-bold text-[#131b2e]">Sisa poin</dt><dd className="font-heading text-sm font-extrabold text-[#006948] tabular-nums">{number(balance - withdraw.points_cost)} Poin</dd></div>
           </dl>
-          {receipt ? <Notice tone="success">Konversi berhasil: saldo demo +{idr((withdraw.points_cost) * 25)} tercatat. Sisa saldo {receipt.remaining_points} poin. Bukan uang nyata.</Notice> : null}
+          {receipt ? <Notice tone="success">Konversi berhasil: saldo +{idr((withdraw.points_cost) * 25)} tercatat. Sisa saldo {receipt.remaining_points} poin. Bukan uang nyata.</Notice> : null}
           {error ? <p role="alert" className="rounded-xl bg-[#fff1f1] px-4 py-3 text-sm text-[#a82828]">{error}</p> : null}
           <div className="flex flex-wrap gap-2.5">
             <button type="button" onClick={() => setWithdraw(null)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#cfe0d7] bg-white px-4 py-2.5 text-sm font-bold text-[#006948] transition-colors hover:bg-[#ecfdf5]">Batal</button>
@@ -286,11 +286,11 @@ export function RewardsWorkbench({ rewards, wallet, redemptions, consumerName }:
           </header>
           <div className="grid gap-1">
             <h2 className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#131b2e]">Riwayat Penukaran Poin &amp; Saldo</h2>
-            <p className="text-xs leading-relaxed text-[#5c6b64]">Pantau konversi saldo demo, kode voucher, dan kontribusi hijau Anda.</p>
+            <p className="text-xs leading-relaxed text-[#5c6b64]">Pantau konversi saldo, kode voucher, dan kontribusi hijau Anda.</p>
           </div>
           <dl className="grid grid-cols-1 gap-3 rounded-[1.25rem] border border-[#e2ece6] bg-[#f8fbf9] p-4 text-center sm:grid-cols-3">
             <div><dt className="text-[0.625rem] font-semibold tracking-wide text-[#5c6b64] uppercase">Total poin ditukar</dt><dd className="mt-1 font-heading text-lg font-extrabold text-[#131b2e] tabular-nums">{number(totalRedeemed)} Poin</dd></div>
-            <div><dt className="text-[0.625rem] font-semibold tracking-wide text-[#5c6b64] uppercase">Konversi saldo demo</dt><dd className="mt-1 font-heading text-lg font-extrabold text-[#006948] tabular-nums">{idr(totalCash * 25)}</dd></div>
+            <div><dt className="text-[0.625rem] font-semibold tracking-wide text-[#5c6b64] uppercase">Konversi saldo</dt><dd className="mt-1 font-heading text-lg font-extrabold text-[#006948] tabular-nums">{idr(totalCash * 25)}</dd></div>
             <div><dt className="text-[0.625rem] font-semibold tracking-wide text-[#5c6b64] uppercase">Transaksi</dt><dd className="mt-1 font-heading text-lg font-extrabold text-[#131b2e]">{history.length} item</dd></div>
           </dl>
           <div className="flex flex-wrap gap-2">

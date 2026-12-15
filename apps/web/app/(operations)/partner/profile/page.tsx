@@ -45,7 +45,7 @@ export default async function PartnerProfilePage({ searchParams }: { searchParam
 
   return <div className="consumer-home">
     <header className="grid gap-2">
-      <Badge tone="demo">Profil mitra · data demo</Badge>
+      <Badge tone="demo">Profil mitra</Badge>
       <h1>Profil & Organisasi Mitra</h1>
       <p className="ui-muted max-w-2xl">Kelola identitas akun dan lihat organisasi PARTNER yang Anda wakili. Hanya nama dan kota yang dapat diubah; peran dan organisasi diprovisi admin.</p>
     </header>
@@ -138,7 +138,7 @@ export default async function PartnerProfilePage({ searchParams }: { searchParam
             Keamanan Akun
           </h2>
           <div className="ui-actions mt-4"><LogoutButton variant="danger" icon /></div>
-          <p className="ui-field-hint mt-3">Peran dan organisasi mitra hanya dapat diubah admin melalui tooling tepercaya. Demo ini tidak menyimpan rekening bank atau metode pencairan.</p>
+          <p className="ui-field-hint mt-3">Peran dan organisasi mitra hanya dapat diubah admin melalui tooling tepercaya. Cireva tidak menyimpan rekening bank atau metode pencairan.</p>
         </Card>
       </div>
     </div>

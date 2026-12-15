@@ -67,7 +67,7 @@ export function PhoneMockup({ className = "" }: { className?: string }) {
           <div className="mx-auto mb-2 h-1 w-12 rounded-full bg-black/40" />
           <div className="flex items-center justify-between text-[9px] text-[#95d3ba]">
             <span className="font-heading font-bold text-[#f5fff7]">Cireva.</span>
-            <span className="rounded-full bg-[#fbbf24]/20 px-1.5 py-0.5 text-[8px] font-bold text-[#fbbf24]">DEMO</span>
+            <span className="rounded-full bg-[#fbbf24]/20 px-1.5 py-0.5 text-[8px] font-bold text-[#fbbf24]">AKTIF</span>
           </div>
           <div className="relative mt-2 grid h-40 place-items-center overflow-hidden rounded-2xl border border-[#10b981]/30 bg-[#10b981]/10">
             <span className="absolute inset-x-4 top-0 h-px bg-[#85f8c4] shadow-[0_0_12px_#85f8c4] animate-scan-line" />
@@ -96,7 +96,7 @@ export function PhoneMockup({ className = "" }: { className?: string }) {
       </div>
       <div className="absolute -left-5 top-8 hidden rounded-2xl border border-white/15 bg-[#04160e]/75 px-3 py-2 text-[10px] text-[#a7f3d0] shadow-xl backdrop-blur-md sm:block animate-float-soft">
         <span className="block font-heading text-[11px] font-bold text-white">40 poin / 42 g</span>
-        tarif demo v1
+        tarif aktif v1
       </div>
       <div className="absolute -right-4 bottom-12 hidden rounded-2xl border border-white/15 bg-[#04160e]/75 px-3 py-2 text-[10px] text-[#a7f3d0] shadow-xl backdrop-blur-md sm:block animate-float-soft delay-300">
         <span className="block font-heading text-[11px] font-bold text-white">QR 30 menit</span>
@@ -116,10 +116,10 @@ export function PortalMockup({ compact = false }: { compact?: boolean }) {
           <span className="grid size-7 place-items-center rounded-lg bg-[#10b981]/20 text-[#85f8c4]"><Icon name="chart" size={15} /></span>
           <div>
             <p className="font-heading text-xs font-bold sm:text-sm">Portal Brand · Cireva</p>
-            <p className="text-[9px] text-[#95d3ba]">Pratinjau antarmuka · data simulasi</p>
+            <p className="text-[9px] text-[#95d3ba]">Pratinjau antarmuka · data program</p>
           </div>
         </div>
-        <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2 py-0.5 text-[9px] font-bold text-[#fbbf24]">SIMULASI</span>
+        <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2 py-0.5 text-[9px] font-bold text-[#fbbf24]">AKTIF</span>
       </div>
 
       <dl className={`relative mt-4 grid gap-2 ${compact ? "grid-cols-3" : "grid-cols-3"}`}>

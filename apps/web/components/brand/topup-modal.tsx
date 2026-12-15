@@ -51,7 +51,7 @@ export function TopUpModal({ campaigns }: { campaigns: CampaignView[] }) {
         headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ amount_rp: parsed }),
       });
-      setNotice({ tone: "success", text: `Pendanaan demo ${rupiah(parsed)} untuk ${selected.name} tercatat di ledger.` });
+      setNotice({ tone: "success", text: `Pendanaan kampanye ${rupiah(parsed)} untuk ${selected.name} tercatat di ledger.` });
       setAmount("");
       router.refresh();
     } catch (error) {
@@ -96,7 +96,7 @@ export function TopUpModal({ campaigns }: { campaigns: CampaignView[] }) {
 
         {campaigns.length === 0 ? <div className="ui-state">
           <p className="ui-state-title">Belum ada kampanye</p>
-          <p className="ui-muted">Pendanaan demo membutuhkan kampanye aktif pada brand Anda.</p>
+          <p className="ui-muted">Pendanaan kampanye membutuhkan kampanye aktif pada brand Anda.</p>
         </div> : <>
           <div className="grid grid-cols-1 gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 sm:grid-cols-2">
             <div className="grid gap-0.5 sm:border-r sm:border-[var(--color-border)]">
@@ -136,13 +136,13 @@ export function TopUpModal({ campaigns }: { campaigns: CampaignView[] }) {
 
           <div className="grid gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] p-4">
             <p className="text-xs font-semibold tracking-[.12em] text-[var(--color-muted)] uppercase">Metode Pendanaan</p>
-            <p className="flex items-center gap-2 font-heading text-sm font-bold"><Icon name="doc" size={16} className="text-[var(--color-brand)]" /> Catatan ledger demo (DEMO_FUNDING)</p>
-            <p className="ui-field-hint">Demo ini tidak menerima transfer bank, VA, atau e-wallet; dana hanya tercatat di ledger kampanye.</p>
+            <p className="flex items-center gap-2 font-heading text-sm font-bold"><Icon name="doc" size={16} className="text-[var(--color-brand)]" /> Catatan ledger</p>
+            <p className="ui-field-hint">Cireva tidak menerima transfer bank, VA, atau e-wallet; dana hanya tercatat di ledger kampanye.</p>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-card)] border border-[#10b98155] bg-[var(--color-success-bg)] p-4" aria-live="polite">
             <p className="text-sm">Saldo setelah top-up: <strong className="font-heading">{balanceAfter !== null ? rupiah(balanceAfter) : "—"}</strong></p>
-            {selected ? <Badge tone="demo">Simulasi</Badge> : null}
+            {selected ? <Badge tone="demo">Program</Badge> : null}
           </div>
 
           {notice ? <p role="status" className={`ui-notice ${notice.tone === "success" ? "ui-tone-success" : "ui-tone-danger"}`}>{notice.text}</p> : null}

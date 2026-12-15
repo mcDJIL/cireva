@@ -18,14 +18,14 @@ function ConsumerSidebar({ viewer }: { viewer: ShellViewer }) {
     <div className="on-dark flex h-full min-h-0 flex-col gap-7 bg-[linear-gradient(180deg,#003826_0%,#00281b_100%)] p-5 text-[#f5fff7] sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <Brand href="/app" />
-        <span className="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#85f8c4] uppercase">Demo</span>
+        <span className="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#85f8c4] uppercase">Konsumen</span>
       </div>
 
       <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-3">
         <span className="grid size-10 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#fcd34d,#f59e0b)] font-heading text-sm font-extrabold text-[#3b2500]" aria-hidden="true">{initial}</span>
         <div className="min-w-0">
           <p className="truncate font-heading text-sm font-bold text-white">{viewer.displayName}</p>
-          <p className="truncate text-[0.6875rem] text-[#95d3ba]">Akun konsumen · mode demo</p>
+          <p className="truncate text-[0.6875rem] text-[#95d3ba]">Akun konsumen</p>
         </div>
       </div>
 
@@ -77,14 +77,14 @@ export function ConsumerShell({ viewer, children }: { viewer: ShellViewer; child
             </MobileNavigation>
             <div className="min-w-0">
               <ConsumerTopbarTitle />
-              <p className="hidden truncate text-[0.6875rem] text-[#5c6b64] sm:block">Mode demo · poin simulasi, bukan pembayaran</p>
+              <p className="hidden truncate text-[0.6875rem] text-[#5c6b64] sm:block">Mode akun · poin insentif program</p>
             </div>
           </div>
           <Link href="/app/profile" className="group flex min-w-0 max-w-[55%] items-center gap-2 rounded-full border border-[#e2ece6] bg-white py-1.5 pr-3 pl-1.5 shadow-[0_4px_14px_rgba(2,21,13,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#10b98166] hover:shadow-[0_10px_22px_rgba(2,21,13,0.08)] sm:gap-3 sm:pr-4">
             <span className="grid size-8 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#006948,#10b981)] font-heading text-xs font-bold text-white" aria-hidden="true">{initial}</span>
             <span className="hidden min-w-0 sm:block">
               <span className="block truncate font-heading text-xs font-bold text-[#131b2e]">{viewer.displayName}</span>
-              <span className="block text-[0.625rem] font-semibold tracking-wide text-[#006948]">Akun demo</span>
+              <span className="block text-[0.625rem] font-semibold tracking-wide text-[#006948]">Akun Anda</span>
             </span>
             <span className="hidden rounded-full bg-[#ecfdf5] px-2 py-0.5 text-[0.625rem] font-bold text-[#006948] md:inline-flex">Konsumen</span>
           </Link>
@@ -93,7 +93,7 @@ export function ConsumerShell({ viewer, children }: { viewer: ShellViewer; child
           {children}
         </main>
         <footer className="flex flex-wrap items-center justify-between gap-2 px-4 pb-6 text-xs text-[#5c6b64] sm:px-6 lg:px-8">
-          <span>Cireva · Demo MVP · data sintetis</span>
+          <span>Cireva · Platform sirkular</span>
           <Link href="/" className="font-semibold text-[#006948] underline-offset-4 transition-colors hover:text-[#004f35] hover:underline">Kembali ke situs Cireva</Link>
         </footer>
       </div>

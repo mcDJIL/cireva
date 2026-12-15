@@ -31,8 +31,8 @@ const STEPS = [
     tag: "Langkah 03",
     icon: "coins" as const,
     title: "Poin final setelah verifikasi fisik",
-    body: "Mitra menimbang dan memeriksa fisik. Poin dan alokasi demo dicatat atomik pada penerimaan; pencairan uang nyata tidak tersedia.",
-    foot: "Tanpa pencairan tunai (demo)",
+    body: "Mitra menimbang dan memeriksa fisik. Poin dan alokasi program dicatat atomik pada penerimaan; pencairan uang nyata tidak tersedia.",
+    foot: "Tanpa pencairan tunai",
   },
 ] as const;
 
@@ -47,11 +47,11 @@ const FAQS = [
   },
   {
     q: "Apakah insentif ini uang sungguhan?",
-    a: "Bukan. Seluruh nilai poin dan rupiah pada demo adalah simulasi alokasi ekonomi sirkular untuk menguji sistem, bukan saldo, e-wallet, emas, atau pembayaran apa pun.",
+    a: "Bukan. Seluruh nilai poin dan rupiah adalah alokasi insentif ekonomi sirkular, bukan saldo, e-wallet, emas, atau pembayaran apa pun.",
   },
   {
     q: "Di kota mana titik mitra tersedia?",
-    a: "Direktori titik pengumpulan mitra masih terbatas pada data demo. Lokasi nyata akan diumumkan saat mitra operasional aktif; tidak ada klaim cakupan kota.",
+    a: "Direktori titik pengumpulan mitra masih terbatas pada platform. Lokasi nyata akan diumumkan saat mitra operasional aktif; tidak ada klaim cakupan kota.",
   },
 ] as const;
 
@@ -81,13 +81,13 @@ export default function HomePage() {
           <div className="grid min-w-0 gap-6">
             <Pill tone="dark">
               <span className="size-1.5 rounded-full bg-[#85f8c4] animate-pulse-soft" aria-hidden="true" />
-              Ekonomi sirkular berbasis AI · Demo MVP
+              Ekonomi sirkular berbasis AI · Cireva
             </Pill>
             <h1 className="max-w-2xl font-heading text-[clamp(2.25rem,6.2vw,3.875rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-white">
               Ubah Botol Kosong Menjadi <span className="text-gradient-gold drop-shadow-[0_2px_24px_rgba(245,158,11,0.35)]">Poin Bernilai.</span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-emerald-50/85 sm:text-lg">
-              Pindai botol skincare, botol pipet, atau wadah minuman. AI visual menyarankan kandidat produk dari katalog, mitra memverifikasi fisik, dan alokasi insentif dicatat transparan sebagai simulasi demo.
+              Pindai botol skincare, botol pipet, atau wadah minuman. AI visual menyarankan kandidat produk dari katalog, mitra memverifikasi fisik, dan alokasi insentif dicatat transparan di ledger.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
@@ -111,7 +111,7 @@ export default function HomePage() {
               <span className="flex items-center gap-2"><Icon name="check" size={14} className="text-[#85f8c4]" /> Poin final setelah fisik</span>
             </div>
             <p className="text-[11px] text-emerald-100/55">
-              Insentif simulasi · poin final setelah penerimaan fisik · tanpa pencairan nyata.
+              Insentif program · poin final setelah penerimaan fisik · tanpa pencairan nyata.
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export default function HomePage() {
         {/* Fictional partner strip */}
         <div className="relative border-t border-emerald-400/10 bg-black/20 py-4 backdrop-blur-sm">
           <p className="mb-2 text-center text-[10px] font-bold tracking-[0.16em] text-[#95d3ba] uppercase">
-            Mitra demo · merek fiktif, belum ada kemitraan nyata
+            Mitra · merek contoh, belum ada kemitraan nyata
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 px-5">
             {PARTNERS.slice(0, 5).map((name, index) => (
@@ -185,16 +185,16 @@ export default function HomePage() {
             {/* Incentive card */}
             <Reveal className="lg:col-span-5" delay={100}>
               <article className="group grid h-full gap-3 rounded-[1.75rem] border border-amber-500/15 bg-[linear-gradient(150deg,#fffaf0_0%,#fff4df_100%)] p-5 shadow-[0_18px_50px_-24px_rgba(146,64,14,0.25)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_60px_-24px_rgba(245,158,11,0.35)] sm:p-6">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#fbbf24]/20 px-3 py-1 text-[10px] font-bold text-[#92400e]"><Icon name="coins" size={12} /> Insentif simulasi</span>
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#fbbf24]/20 px-3 py-1 text-[10px] font-bold text-[#92400e]"><Icon name="coins" size={12} /> Insentif program</span>
                 <h3 className="font-heading text-xl font-extrabold tracking-tight text-inkdark">Ubah sampah menjadi poin bernilai</h3>
                 <p className="text-sm leading-relaxed text-slate-600">
-                  Tarif demo terkunci saat konfirmasi: 40 poin per botol 42 g dengan alokasi Rp1.000 (400 konsumen · 300 mitra · 200 pengolah · 100 platform).
+                  Tarif aktif terkunci saat konfirmasi: 40 poin per botol 42 g dengan alokasi Rp1.000 (400 konsumen · 300 mitra · 200 pengolah · 100 platform).
                 </p>
                 <div className="flex items-center gap-4">
                   <BottlePhoto className="size-24 shrink-0 sm:size-28" />
                   <div className="min-w-0">
                     <p className="font-heading text-2xl font-extrabold text-inkdark tabular-nums">1 botol ≈ 40 poin</p>
-                    <p className="mt-1 text-xs text-slate-500">Simulasi alokasi, bukan pembayaran.</p>
+                    <p className="mt-1 text-xs text-slate-500">Alokasi insentif program.</p>
                     <Link href="/kalkulator" className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand transition-colors hover:text-emerald-700">
                       Hitung estimasi <Icon name="arrow" size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
                     </Link>
@@ -206,7 +206,7 @@ export default function HomePage() {
             {/* Telemetry card */}
             <Reveal className="lg:col-span-5" delay={200}>
               <article className="group grid h-full gap-3 rounded-[1.75rem] border border-emerald-950/8 bg-white p-5 shadow-[0_18px_50px_-24px_rgba(2,18,12,0.18)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_60px_-24px_rgba(0,105,72,0.3)] sm:p-6">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-brand"><Icon name="chart" size={12} /> Telemetri demo</span>
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-brand"><Icon name="chart" size={12} /> Telemetri</span>
                 <h3 className="font-heading text-xl font-extrabold tracking-tight text-inkdark">Kemasan terpantau, bukan janji karbon</h3>
                 <p className="text-sm leading-relaxed text-slate-500">
                   Klaim terkumpul dan gram terpulihkan dicatat terpisah; laporan dampak mengikuti data nyata, bukan angka pemasaran.
@@ -216,7 +216,7 @@ export default function HomePage() {
                     <span key={index} className={`bar-anim flex-1 rounded-t-md ${index === 5 ? "bg-gradient-to-t from-[#f59e0b] to-[#fcd34d]" : "bg-gradient-to-t from-[#006948] to-[#34d399]"}`} style={{ height: `${height}%`, animationDelay: `${index * 80}ms` }} />
                   ))}
                 </div>
-                <p className="text-[10px] text-slate-400">Ilustrasi antarmuka · data demo, bukan metrik langsung.</p>
+                <p className="text-[10px] text-slate-400">Ilustrasi antarmuka, bukan metrik langsung.</p>
               </article>
             </Reveal>
 
@@ -225,8 +225,8 @@ export default function HomePage() {
               {
                 icon: "pin" as const,
                 title: "Titik setor mitra",
-                body: "Direktori titik pengumpulan mitra ditampilkan dari data demo. Lokasi nyata diumumkan saat operasional aktif.",
-                chips: ["Direktori demo"],
+                body: "Direktori titik pengumpulan mitra ditampilkan dari direktori mitra. Lokasi nyata diumumkan saat operasional aktif.",
+                chips: ["Direktori mitra"],
                 tone: "mint",
               },
               {
@@ -240,7 +240,7 @@ export default function HomePage() {
                 icon: "doc" as const,
                 title: "Catatan pendukung EPR",
                 body: "Riwayat klaim, batch, dan ledger append-only menyiapkan data pendukung laporan EPR. Bukan sertifikasi resmi.",
-                chips: ["Ledger append-only", "Audit demo"],
+                chips: ["Ledger append-only", "Audit"],
                 tone: "mint",
               },
             ].map((card, index) => (
@@ -272,7 +272,7 @@ export default function HomePage() {
               Tiga langkah dari meja rias ke <span className="text-gradient-green">poin insentif.</span>
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">
-              Alur vertikal demo dari pindaian hingga penerimaan fisik oleh mitra.
+              Alur vertikal dari pindaian hingga penerimaan fisik oleh mitra.
             </p>
           </Reveal>
 
@@ -325,12 +325,12 @@ export default function HomePage() {
 
           <Reveal delay={120}>
             <article className="relative grid h-full content-start gap-4 overflow-hidden rounded-[2rem] bg-[linear-gradient(155deg,#00855d_0%,#006948_45%,#003826_100%)] p-5 text-center text-[#f5fff7] shadow-[0_30px_70px_-30px_rgba(0,105,72,0.8)] sm:p-8">
-              <Pill tone="dark">Onboarding demo instan</Pill>
+              <Pill tone="dark">Onboarding instan</Pill>
               <h2 className="mx-auto max-w-lg font-heading text-[clamp(1.6rem,3.2vw,2.1rem)] leading-[1.14] font-extrabold tracking-[-0.025em] text-white">
                 Siap mengubah meja rias Anda menjadi catatan sirkular?
               </h2>
               <p className="mx-auto max-w-md text-sm leading-relaxed text-emerald-50/85">
-                Coba alur demo: pindai kemasan, konfirmasi kandidat, setor ke mitra, dan pantau poin final. Tidak ada unduhan, tanpa pencairan nyata.
+                Coba alur klaim: pindai kemasan, konfirmasi kandidat, setor ke mitra, dan pantau poin final. Tidak ada unduhan, tanpa pencairan nyata.
               </p>
               <div className="mx-auto w-full max-w-[220px] py-2">
                 <PhoneMockup />
@@ -343,7 +343,7 @@ export default function HomePage() {
                   Masuk
                 </Link>
               </div>
-              <p className="text-[11px] text-emerald-100/65">Dipandu 4 langkah · label demo jelas · data kemasan privat.</p>
+              <p className="text-[11px] text-emerald-100/65">Dipandu 4 langkah · data transparan · data kemasan privat.</p>
             </article>
           </Reveal>
         </div>
@@ -358,12 +358,12 @@ export default function HomePage() {
               Pertanyaan yang <span className="text-gradient-green">sering diajukan</span>
             </h2>
             <p className="max-w-md text-sm leading-relaxed text-slate-500 sm:text-base">
-              Segala hal tentang alur klaim, verifikasi fisik, dan batasan demo.
+              Segala hal tentang alur klaim, verifikasi fisik, dan batasan sistem.
             </p>
             <div className="relative mt-2 grid gap-3 overflow-hidden rounded-[1.75rem] bg-[linear-gradient(150deg,#04160e,#06231a)] p-5 text-[#f5fff7] sm:p-6">
               <h3 className="font-heading text-lg font-extrabold">Punya pertanyaan lain?</h3>
               <p className="text-sm leading-relaxed text-[#a7f3d0]">
-                Tim demo siap menjelaskan batasan sistem: mana data nyata, mana simulasi, dan apa yang belum tersedia.
+                Tim Cireva siap menjelaskan batasan sistem: mana data transaksi dan apa yang belum tersedia.
               </p>
               <Link href="/login" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 font-heading text-sm font-bold text-white backdrop-blur-md transition-all duration-300 hover:bg-white/20">
                 Hubungi lewat kanal akun <Icon name="arrow" size={15} />

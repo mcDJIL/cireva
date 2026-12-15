@@ -22,7 +22,7 @@ export default async function ApplicationsPage() {
 
   return <div className="brand-home">
     <header className="grid gap-2">
-      <div className="flex flex-wrap gap-2"><Badge tone="demo">Kemitraan · data demo</Badge><Badge tone={pendingItems.length > 0 ? "warning" : "neutral"}>{pendingItems.length} menunggu</Badge></div>
+      <div className="flex flex-wrap gap-2"><Badge tone="demo">Kemitraan</Badge><Badge tone={pendingItems.length > 0 ? "warning" : "neutral"}>{pendingItems.length} menunggu</Badge></div>
       <h1>Pengajuan <span className="green-text">Kemitraan</span></h1>
       <p className="ui-muted max-w-2xl">Tinjau pengajuan mitra (pengepul & pengelola) dan brand. Untuk brand, verifikasi bukti kepemilikan sebelum menyetujui. Persetujuan memprovisi organisasi + akun; tidak ada akses otomatis tanpa tinjauan.</p>
     </header>

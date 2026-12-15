@@ -108,7 +108,7 @@ export function AllocationModal({ campaigns, products }: { campaigns: CampaignVi
         headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ amount_rp: amount }),
       });
-      setNotice({ tone: "success", text: `Pendanaan demo ${rupiah(amount)} tercatat di ledger kampanye.` });
+      setNotice({ tone: "success", text: `Pendanaan kampanye ${rupiah(amount)} tercatat di ledger kampanye.` });
       setFundingAmount("");
       await refreshCampaigns();
     } catch (error) {
@@ -182,7 +182,7 @@ export function AllocationModal({ campaigns, products }: { campaigns: CampaignVi
             <span className="grid size-10 flex-none place-items-center rounded-[var(--radius-control)] bg-[var(--color-success-bg)] text-[var(--color-brand)]" aria-hidden="true"><Icon name="coins" size={18} /></span>
             <div className="grid gap-1">
               <h2 id={titleId} className="text-lg">Kelola Alokasi Insentif</h2>
-              <p className="ui-field-hint">Atur pendanaan demo dan tarif poin kemasan aktif. Semua nilai bersifat simulasi.</p>
+              <p className="ui-field-hint">Atur pendanaan kampanye dan tarif poin kemasan aktif. Semua nilai bersifat program.</p>
             </div>
           </div>
           <Button variant="ghost" onClick={close} aria-label="Tutup modal"><Icon name="chevron" size={16} style={{ transform: "rotate(-90deg)" }} /></Button>
@@ -194,7 +194,7 @@ export function AllocationModal({ campaigns, products }: { campaigns: CampaignVi
           <div><Button variant="secondary" onClick={() => { void refreshCampaigns(); }}>Coba muat ulang</Button></div>
         </div> : campaignList.length === 0 ? <div className="ui-state">
           <p className="ui-state-title">Belum ada kampanye</p>
-          <p className="ui-muted">Buat kampanye dan tarif terlebih dahulu melalui provisioning demo untuk mulai mengalokasikan insentif.</p>
+          <p className="ui-muted">Buat kampanye dan tarif terlebih dahulu melalui provisioning admin untuk mulai mengalokasikan insentif.</p>
         </div> : <>
           {campaignList.length > 1 ? <FormField id="brand-modal-campaign" label="Kampanye">
             <select id="brand-modal-campaign" className="ui-control" value={campaignId ?? ""} onChange={(event) => { setCampaignId(event.target.value); setEditingProduct(null); setNotice(null); void loadRates(event.target.value); }}>
@@ -216,10 +216,10 @@ export function AllocationModal({ campaigns, products }: { campaigns: CampaignVi
             </div>
           </div> : null}
 
-          {selected ? <section className="grid gap-3" aria-label="Pendanaan demo">
+          {selected ? <section className="grid gap-3" aria-label="Pendanaan kampanye">
             <div className="grid gap-1">
               <h3 className="font-heading text-sm font-bold tracking-wide uppercase">Nominal Penambahan Plafon</h3>
-              <p className="ui-field-hint">Dicatat sebagai pendanaan demo (DEMO_FUNDING) di ledger kampanye — bukan transfer atau escrow nyata.</p>
+              <p className="ui-field-hint">Dicatat sebagai pendanaan kampanye di ledger — bukan transfer atau escrow nyata.</p>
             </div>
             <Input name="funding_amount" inputMode="numeric" placeholder="Rp 5.000.000" value={fundingAmount}
               onChange={(event) => setFundingAmount(event.target.value.replace(/[^\d]/g, ""))} aria-label="Nominal pendanaan dalam rupiah" />

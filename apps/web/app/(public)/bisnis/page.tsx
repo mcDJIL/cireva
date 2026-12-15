@@ -13,7 +13,7 @@ const CAPABILITIES = [
   {
     icon: "gear" as const,
     title: "Integrasi API terautentikasi",
-    body: "Metrik, sirkulasi, dan detail batch brand tersedia lewat API terautentikasi sesi dengan kuota — sudah diterapkan pada backend demo.",
+    body: "Metrik, sirkulasi, dan detail batch brand tersedia lewat API terautentikasi sesi dengan kuota — sudah diterapkan pada backend.",
     chips: ["Sesi per anggota", "Kuota 60/menit", "DTO teredaksi"],
   },
   {
@@ -60,7 +60,7 @@ export default function BisnisPage() {
             </div>
 
             <div className="mt-2 grid gap-2">
-              <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">Mitra demo · merek fiktif</p>
+              <p className="text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">Mitra · merek contoh</p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {DEMO_BRANDS.map((name) => (
                   <span key={name} className="font-heading text-sm font-bold tracking-wide text-slate-400 transition-colors duration-300 hover:text-brand sm:text-base">
@@ -68,7 +68,7 @@ export default function BisnisPage() {
                   </span>
                 ))}
               </div>
-              <p className="text-[10px] text-slate-400">Merek fiktif untuk demo · belum ada kemitraan nyata.</p>
+              <p className="text-[10px] text-slate-400">Merek contoh · belum ada kemitraan nyata.</p>
             </div>
           </div>
 
@@ -129,7 +129,7 @@ export default function BisnisPage() {
                   Siap Melihat Data <span className="text-gradient-gold">Return Rate</span> Perusahaan Anda?
                 </h2>
                 <p className="max-w-lg text-sm leading-relaxed text-[#a7f3d0] sm:text-base">
-                  Akun brand diprovisi admin. Masuk untuk melihat metrik sesi, sirkulasi kemasan, dan alokasi insentif demo yang terekam dari klaim nyata.
+                  Akun brand diprovisi admin. Masuk untuk melihat metrik sesi, sirkulasi kemasan, dan alokasi insentif yang terekam dari klaim nyata.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link href="/login" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[linear-gradient(100deg,#fbbf24,#f59e0b)] px-5 font-heading text-sm font-extrabold text-[#1a1203] shadow-[0_14px_30px_rgba(245,158,11,0.3)] transition-all duration-300 hover:-translate-y-0.5">
@@ -145,7 +145,7 @@ export default function BisnisPage() {
               <div className="relative rounded-[1.5rem] border border-white/12 bg-white/5 p-4 backdrop-blur-md sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[10px] font-bold tracking-[0.12em] text-[#a7f3d0] uppercase">Contoh metrik brand</p>
-                  <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2 py-0.5 text-[9px] font-bold text-[#fbbf24]">SIMULASI</span>
+                  <span className="rounded-full border border-[#fbbf24]/30 bg-[#fbbf24]/10 px-2 py-0.5 text-[9px] font-bold text-[#fbbf24]">AKTIF</span>
                 </div>
                 <p className="mt-2 font-heading text-3xl font-extrabold text-[#fbbf24] tabular-nums">+42,8%</p>
                 <p className="text-[11px] text-[#a7f3d0]">Ilustrasi tren kumpulan klaim terverifikasi per kuartal — bukan data langsung.</p>

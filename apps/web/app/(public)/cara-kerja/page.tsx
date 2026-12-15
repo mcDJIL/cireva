@@ -35,7 +35,7 @@ const STEPS = [
     no: "02",
     label: "Langkah 02 · Konfirmasi & QR",
     title: "Konfirmasi klaim & tunjukkan QR ke petugas.",
-    body: "Setelah kandidat disetujui, konfirmasi untuk mengunci tarif demo. Sistem menerbitkan QR berbatas waktu 30 menit yang bisa diterbitkan ulang selama klaim berlaku 24 jam; token lama otomatis dicabut.",
+    body: "Setelah kandidat disetujui, konfirmasi untuk mengunci tarif aktif. Sistem menerbitkan QR berbatas waktu 30 menit yang bisa diterbitkan ulang selama klaim berlaku 24 jam; token lama otomatis dicabut.",
     specs: [
       { hint: "QR setoran", value: "TTL 30 menit" },
       { hint: "Masa klaim", value: "24 jam" },
@@ -51,8 +51,8 @@ const STEPS = [
     body: "Petugas mitra memindai QR, memeriksa kondisi kemasan lewat ceklis wajib, dan menimbang gram aktual. Poin dihitung dari tarif terkunci, bukan dari berat; lima entri ledger dan komitmen anggaran dicatat atomik dalam satu transaksi.",
     specs: [
       { hint: "Contoh botol", value: "42 g" },
-      { hint: "Poin demo", value: "40 poin" },
-      { hint: "Alokasi", value: "Rp1.000 (simulasi)" },
+      { hint: "Poin", value: "40 poin" },
+      { hint: "Alokasi", value: "Rp1.000" },
     ],
     foot: "Penolakan fisik tidak memberi poin",
     visual: "gauge",
@@ -60,12 +60,12 @@ const STEPS = [
   {
     no: "04",
     label: "Langkah 04 · Klaim final",
-    title: "Klaim final & alokasi insentif (simulasi).",
-    body: "Setelah penerimaan fisik, status menjadi COLLECTED dengan poin final. Alokasi demo tercatat di ledger append-only: konsumen, mitra, pengolah, dan platform. Tidak ada pencairan tunai, e-wallet, atau emas di tahap ini.",
+    title: "Klaim final & alokasi insentif.",
+    body: "Setelah penerimaan fisik, status menjadi COLLECTED dengan poin final. Alokasi program tercatat di ledger append-only: konsumen, mitra, pengolah, dan platform. Tidak ada pencairan tunai, e-wallet, atau emas di tahap ini.",
     specs: [
       { hint: "Status akhir", value: "COLLECTED" },
       { hint: "Poin", value: "final & tidak berubah" },
-      { hint: "Pencairan", value: "tidak tersedia (demo)" },
+      { hint: "Pencairan", value: "tidak tersedia" },
     ],
     foot: "Riwayat poin dapat diunduh dari akun",
     visual: "ledger",
@@ -87,7 +87,7 @@ const FAQS = [
   },
   {
     q: "Apakah program ini berlaku di seluruh Indonesia?",
-    a: "Belum. Direktori titik mitra masih demo terbatas. Halaman ini tidak mengklaim cakupan kota atau kemitraan nyata sebelum operasional aktif diumumkan.",
+    a: "Belum. Direktori titik mitra masih terbatas. Halaman ini tidak mengklaim cakupan kota atau kemitraan nyata sebelum operasional aktif diumumkan.",
   },
 ] as const;
 
@@ -134,12 +134,12 @@ function StepVisual({ kind }: { kind: (typeof STEPS)[number]["visual"] }) {
   if (kind === "gauge") {
     return (
       <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
-        <div className="mx-auto grid size-40 place-items-center rounded-full bg-[conic-gradient(#10b981_0_72%,#e2ece6_72%_100%)] p-4 sm:size-44" role="img" aria-label="Ilustrasi rasio bobot contoh 42 gram menjadi 40 poin demo">
+        <div className="mx-auto grid size-40 place-items-center rounded-full bg-[conic-gradient(#10b981_0_72%,#e2ece6_72%_100%)] p-4 sm:size-44" role="img" aria-label="Ilustrasi rasio bobot contoh 42 gram menjadi 40 poin">
           <div className="grid size-full place-items-center rounded-full bg-white text-center">
             <div>
               <p className="font-heading text-2xl font-extrabold text-inkdark">42 g</p>
               <p className="text-[10px] font-bold tracking-wide text-brand uppercase">→ 40 poin</p>
-              <p className="text-[9px] text-slate-400">ilustrasi tarif demo</p>
+              <p className="text-[9px] text-slate-400">ilustrasi tarif</p>
             </div>
           </div>
         </div>
@@ -164,7 +164,7 @@ function StepVisual({ kind }: { kind: (typeof STEPS)[number]["visual"] }) {
     <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(155deg,#00855d,#006948_45%,#003826)] p-4 text-[#f5fff7] sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-bold tracking-[0.1em] text-[#a7f3d0] uppercase">Status klaim</p>
-        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] font-bold">SIMULASI</span>
+        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] font-bold">AKTIF</span>
       </div>
       <p className="mt-2 font-heading text-2xl font-extrabold text-white">COLLECTED</p>
       <p className="text-xs text-emerald-50/75">Poin final setelah penerimaan fisik mitra</p>
@@ -181,7 +181,7 @@ function StepVisual({ kind }: { kind: (typeof STEPS)[number]["visual"] }) {
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[10px] text-emerald-100/65">Alokasi demo Rp1.000 per 40 poin · bukan pembayaran.</p>
+      <p className="mt-3 text-[10px] text-emerald-100/65">Alokasi insentif Rp1.000 per 40 poin.</p>
     </div>
   );
 }
@@ -261,13 +261,13 @@ export default function CaraKerjaPage() {
         <div className="mx-auto grid w-full max-w-6xl gap-6 px-5 sm:px-8">
           <Reveal className="mx-auto grid max-w-2xl justify-items-center gap-3 text-center">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-50 px-3.5 py-1.5 font-heading text-[10px] font-bold tracking-[0.1em] text-brand uppercase">
-              <Icon name="coins" size={13} /> Simulasi kalkulator sirkular
+              <Icon name="coins" size={13} /> Kalkulator sirkular
             </span>
             <h2 className="font-heading text-[clamp(1.75rem,4.2vw,2.5rem)] leading-[1.1] font-extrabold tracking-[-0.03em] text-inkdark">
               Hitung estimasi <span className="text-gradient-green">kemasan terkumpul</span> Anda
             </h2>
             <p className="text-sm leading-relaxed text-slate-500 sm:text-base">
-              Estimasi gram dan poin memakai tarif demo 40 poin per botol 42 g. Bobot aktual selalu ditetapkan mitra saat verifikasi fisik.
+              Estimasi gram dan poin memakai tarif aktif 40 poin per botol 42 g. Bobot aktual selalu ditetapkan mitra saat verifikasi fisik.
             </p>
           </Reveal>
           <Reveal delay={120}>
@@ -294,7 +294,7 @@ export default function CaraKerjaPage() {
             {[
               { icon: "doc" as const, title: "API & pelaporan data", body: "Data klaim, batch, dan ledger tersedia via API terautentikasi untuk lampiran laporan internal brand.", foot: "Integrasi API →", href: "/bisnis" },
               { icon: "box" as const, title: "Logistik batch terstruktur", body: "Mitra menutup batch penerimaan; pengolah mencatat hasil pemulihan gram dengan selisih yang diungkap jujur.", foot: "Lihat alur batch →", href: "/fitur" },
-              { icon: "shield" as const, title: "Catatan verifikasi internal", body: "Setiap penerimaan menyimpan aktor, tarif, dan audit demo. Tidak ada klaim ISO, LCA, atau lembaga pihak ketiga.", foot: "Baca batasan →", href: "/kalkulator" },
+              { icon: "shield" as const, title: "Catatan verifikasi internal", body: "Setiap penerimaan menyimpan aktor, tarif, dan audit. Tidak ada klaim ISO, LCA, atau lembaga pihak ketiga.", foot: "Baca batasan →", href: "/kalkulator" },
             ].map((card, index) => (
               <Reveal key={card.title} delay={index * 100}>
                 <article className="group grid h-full gap-3 rounded-[1.75rem] border border-emerald-950/8 bg-white p-5 shadow-[0_16px_44px_-26px_rgba(2,18,12,0.22)] transition-all duration-500 hover:-translate-y-1 hover:border-emerald-600/25 sm:p-6">
@@ -324,7 +324,7 @@ export default function CaraKerjaPage() {
               Pertanyaan Umum <span className="text-gradient-green">(FAQ)</span>
             </h2>
             <p className="text-sm leading-relaxed text-slate-500 sm:text-base">
-              Seputar alur klaim, penolakan fisik, dan batasan demo.
+              Seputar alur klaim, penolakan fisik, dan batasan sistem.
             </p>
           </Reveal>
           <Reveal className="grid gap-3" delay={100}>
@@ -348,17 +348,17 @@ export default function CaraKerjaPage() {
                   Mulai Lindungi Bumi, Raih <span className="text-gradient-gold">Catatan Sirkular</span> Hari Ini.
                 </h2>
                 <p className="max-w-lg text-sm leading-relaxed text-[#a7f3d0] sm:text-base">
-                  Cireva membuka dua jalur demo: konsumen memulai dari pindaian pertama, sedangkan brand meninjau antarmuka laporan B2B yang sepenuhnya berlabel simulasi.
+                  Cireva membuka dua jalur klaim: konsumen memulai dari pindaian pertama, sedangkan brand meninjau antarmuka laporan B2B yang berbasis data transaksi.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link href="/register" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[linear-gradient(100deg,#fbbf24,#f59e0b)] px-5 font-heading text-sm font-extrabold text-[#1a1203] shadow-[0_14px_30px_rgba(245,158,11,0.3)] transition-all duration-300 hover:-translate-y-0.5">
-                    Buka Pemindai Demo <Icon name="arrow" size={16} />
+                    Buka Pemindai Cireva <Icon name="arrow" size={16} />
                   </Link>
                   <Link href="/bisnis" className="inline-flex min-h-12 items-center rounded-full border border-white/15 bg-white/5 px-5 font-heading text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">
                     Konsultasi Perusahaan B2B
                   </Link>
                 </div>
-                <p className="text-[11px] text-emerald-100/65">Tanpa unduhan · tanpa biaya · insentif simulasi.</p>
+                <p className="text-[11px] text-emerald-100/65">Tanpa unduhan · tanpa biaya · insentif program.</p>
               </div>
               <div className="relative flex justify-center">
                 <div className="w-full max-w-[230px]"><PhoneMockup /></div>

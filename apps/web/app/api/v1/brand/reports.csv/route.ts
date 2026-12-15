@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const input = readBrandQuery(request, brandMetricsQuery);
     const report = await getReport(db, input);
     return new Response(reportCsv(report), { headers: {
-      "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="cireva-demo-${input.from.slice(0,10)}-${input.to.slice(0,10)}.csv"`,
+      "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="cireva-${input.from.slice(0,10)}-${input.to.slice(0,10)}.csv"`,
       "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Request-Id": randomUUID(), "X-Report-As-Of": report.as_of,
     } });
   } catch (error) {

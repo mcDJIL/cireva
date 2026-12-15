@@ -21,13 +21,13 @@ export default async function ScanPage() {
       <header className="animate-fade-up flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#ecfdf5] px-3 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#006948] uppercase">
-            <span className="size-1.5 rounded-full bg-[#10b981]" aria-hidden="true" /> Pindai kemasan · alur demo
+            <span className="size-1.5 rounded-full bg-[#10b981]" aria-hidden="true" /> Pindai kemasan · alur klaim
           </span>
           <h1 className="mt-3 font-heading text-[clamp(1.55rem,3.6vw,2.2rem)] leading-tight font-extrabold tracking-[-0.035em] text-[#131b2e]">
             Pindai Kemasan <span className="text-[#006948]">Kosmetik</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#3d4a42]">
-            Ambil foto kemasan kosmetik atau botol kosong. AI visual menyarankan kandidat produk dari katalog demo; poin menjadi final setelah mitra memverifikasi fisik.
+            Ambil foto kemasan kosmetik atau botol kosong. AI visual menyarankan kandidat produk dari katalog produk; poin menjadi final setelah mitra memverifikasi fisik.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-[#e2ece6] bg-white px-4 py-2 shadow-[0_8px_20px_-16px_rgba(2,21,13,0.35)]">

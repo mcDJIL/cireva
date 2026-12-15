@@ -45,7 +45,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return <div className="brand-home">
     <header className="grid gap-2">
-      <div className="flex flex-wrap gap-2"><Badge tone="demo">Audit append-only · demo</Badge><Badge tone="neutral">Periode {periods.current.from} s/d {periods.current.to} WIB</Badge></div>
+      <div className="flex flex-wrap gap-2"><Badge tone="demo">Audit append-only</Badge><Badge tone="neutral">Periode {periods.current.from} s/d {periods.current.to} WIB</Badge></div>
       <h1>Audit <span className="green-text">Log</span></h1>
       <p className="ui-muted max-w-2xl">Jejak peristiwa transaksi append-only: penerimaan fisik, batch, kampanye, dan perubahan status organisasi. Metadata dibatasi ke field aman; tanpa identitas konsumen, foto, atau token.</p>
     </header>

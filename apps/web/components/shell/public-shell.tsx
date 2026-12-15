@@ -122,8 +122,8 @@ function PublicFooter() {
             Kenali kemasan, serahkan ke titik mitra, dan lacak poin serta pemulihan material secara transparan.
           </p>
           <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-[#a7f3d0]">
-            <span className="rounded-full border border-emerald-400/20 bg-white/5 px-3 py-1">Demo kompetisi</span>
-            <span className="rounded-full border border-emerald-400/20 bg-white/5 px-3 py-1">Insentif simulasi</span>
+            <span className="rounded-full border border-emerald-400/20 bg-white/5 px-3 py-1">Cireva</span>
+            <span className="rounded-full border border-emerald-400/20 bg-white/5 px-3 py-1">Insentif program</span>
           </div>
         </div>
         {FOOTER_COLUMNS.map((column) => (
@@ -143,7 +143,7 @@ function PublicFooter() {
         <div className="grid content-start gap-3">
           <p className="text-[11px] font-bold tracking-[0.14em] text-[#95d3ba] uppercase">Mulai</p>
           <p className="text-sm leading-relaxed text-[#95d3ba]">
-            Daftar sebagai konsumen untuk mencoba alur verifikasi demo.
+            Daftar sebagai konsumen untuk mencoba alur verifikasi.
           </p>
           <Link href="/register" className={`${buttonClass("accent")} w-fit`}>
             Daftar konsumen
@@ -153,7 +153,7 @@ function PublicFooter() {
           </Link>
         </div>
         <div className="col-span-full flex flex-wrap justify-between gap-3 border-t border-emerald-400/15 pt-6 text-xs text-[#95d3ba]">
-          <span>© 2026 Cireva · Demo kompetisi · insentif berupa simulasi.</span>
+          <span>© 2026 Cireva · Cireva · insentif berupa program.</span>
           <span>Data pendukung laporan EPR · bukan sertifikasi resmi.</span>
         </div>
       </div>

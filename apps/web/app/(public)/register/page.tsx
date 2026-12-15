@@ -46,9 +46,9 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           Mulai Transformasi Kemasan Bekas Menjadi <span className="text-gradient-gold">Poin &amp; Aksi Nyata.</span>
         </>
       }
-      sub="Daftar dalam satu menit. Pindai kemasan, terima QR setoran, dan poin menjadi final setelah mitra memverifikasi fisik. Insentif berupa simulasi demo, bukan pembayaran."
+      sub="Daftar dalam satu menit. Pindai kemasan, terima QR setoran, dan poin menjadi final setelah mitra memverifikasi fisik. Insentif diberikan dalam bentuk poin program."
       stats={[
-        { hint: "Alur demo", value: "4 langkah", caption: "pindai → konfirmasi → setor → final", badge: "Demo" },
+        { hint: "Alur klaim", value: "4 langkah", caption: "pindai → konfirmasi → setor → final", badge: "Aktif" },
         { hint: "Verifikasi", value: "Mitra", caption: "timbangan & ceklis fisik", badge: "Proses" },
       ]}
     >
@@ -102,13 +102,13 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           disabled={!configured}
           className="!mt-1 !min-h-12 !w-full !rounded-full !bg-[linear-gradient(100deg,#00855d,#006948)] !text-sm !text-white !shadow-[0_14px_30px_rgba(0,105,72,0.28)] hover:!brightness-110"
         >
-          Buat Akun &amp; Mulai Demo <Icon name="arrow" size={16} />
+          Buat Akun &amp; Mulai <Icon name="arrow" size={16} />
         </SubmitButton>
       </form>
 
       <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
         <Icon name="shield" size={13} className="mt-0.5 flex-none text-brand" />
-        Dengan mendaftar, Anda menyetujui penggunaan demo ini untuk data kemasan yang Anda unggah. Tidak ada KTP, rekening, atau data bank yang diminta.
+        Dengan mendaftar, Anda menyetujui penggunaan layanan ini untuk data kemasan yang Anda unggah. Tidak ada KTP, rekening, atau data bank yang diminta.
       </p>
 
       <div className="border-t border-slate-100 pt-4 text-center text-sm text-slate-500">

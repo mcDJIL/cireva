@@ -54,9 +54,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Kembali Mengubah Kemasan Menjadi <span className="text-gradient-gold">Poin Bernilai.</span>
         </>
       }
-      sub="Masuk untuk mengikuti klaim kemasan, menampilkan QR setoran, dan melihat riwayat poin final setelah penerimaan fisik mitra. Insentif berupa simulasi demo."
+      sub="Masuk untuk mengikuti klaim kemasan, menampilkan QR setoran, dan melihat riwayat poin final setelah penerimaan fisik mitra. Insentif diberikan dalam bentuk poin program."
       stats={[
-        { hint: "Tarif demo", value: "40 poin", caption: "per botol 42 g · v1", badge: "Demo" },
+        { hint: "Tarif aktif", value: "40 poin", caption: "per botol 42 g · v1", badge: "Aktif" },
         { hint: "Masa berlaku", value: "24 jam", caption: "QR setoran 30 menit", badge: "Sistem" },
       ]}
     >
@@ -94,7 +94,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           autoComplete="current-password"
           required
           placeholder="Masukkan kata sandi"
-          hint="Reset kata sandi belum tersedia di demo."
+          hint="Reset kata sandi belum tersedia."
         />
         <SubmitButton
           disabled={!configured}

@@ -38,7 +38,7 @@ export default async function ClaimDetailPage({ params }: { params: Promise<{ id
     { label: "Dibuat", value: `${dateTime(claim.created_at)} WIB` },
     { label: "Diperbarui", value: `${dateTime(claim.updated_at)} WIB` },
     ...(claim.expires_at ? [{ label: "Batas klaim", value: `${dateTime(claim.expires_at)} WIB` }] : []),
-    { label: "Mode data", value: claim.is_demo ? "Demo · insentif simulasi" : "Bukan demo" },
+    { label: "Mode data", value: claim.is_demo ? "Program insentif" : "Reguler" },
   ];
 
   return (
@@ -60,7 +60,7 @@ export default async function ClaimDetailPage({ params }: { params: Promise<{ id
             <IconTile icon="doc" tone="emerald" />
             <div>
               <h2 className="font-heading text-base font-bold text-[#131b2e]">Ringkasan Klaim</h2>
-              <p className="text-xs text-[#5c6b64]">Data status dari ledger demo</p>
+              <p className="text-xs text-[#5c6b64]">Data status dari ledger</p>
             </div>
           </div>
           <dl className="grid gap-2.5">

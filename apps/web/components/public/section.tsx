@@ -84,7 +84,7 @@ export function FictionalBrands({ names, label }: { names: string[]; label: stri
       <div className="flex flex-wrap justify-center gap-2">
         {names.map((name) => <span key={name} className="ui-chip">{name}</span>)}
       </div>
-      <p className="ui-field-hint">Mitra fiktif untuk demo · belum ada kemitraan nyata.</p>
+      <p className="ui-field-hint">Mitra contoh · belum ada kemitraan nyata.</p>
     </div>
   );
 }

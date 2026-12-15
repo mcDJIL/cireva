@@ -24,7 +24,7 @@ export default async function ProcessingPage() {
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengolahan · demo</Badge><Badge tone="neutral">Massa per batch</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengolahan</Badge><Badge tone="neutral">Massa per batch</Badge></div>
         <h1>Pengolahan & <span className="green-text">Recovery</span></h1>
         <p className="ui-muted">Terima batch dari mitra pengumpul, unggah bukti foto, lalu catat hasil pemulihan gram aktual. Selisih massa wajib dijelaskan; hasil sebagian diungkap jujur.</p>
       </div>

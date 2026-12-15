@@ -13,7 +13,7 @@ export default async function VerifyPage() {
   return <div className="brand-home">
     <header className="grid gap-2">
       <div className="flex flex-wrap gap-2">
-        <Badge tone="demo">Verifikasi fisik · data demo</Badge>
+        <Badge tone="demo">Verifikasi fisik</Badge>
         <Badge tone="neutral">Satu klaim satu item</Badge>
       </div>
       <h1>Verifikasi & <span className="green-text">Penerimaan Setoran</span></h1>

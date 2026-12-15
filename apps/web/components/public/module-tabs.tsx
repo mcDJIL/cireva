@@ -39,11 +39,11 @@ const MODULES: Array<{
     label: "Finansial Sirkular",
     badge: "Modul 02 · Alokasi insentif",
     icon: "coins",
-    title: "Tarif terkunci & alokasi demo",
+    title: "Tarif terkunci & alokasi program",
     body: "Konfirmasi mengunci tarif versi aktif. Penerimaan fisik mencatat tepat lima entri: poin konsumen, fee mitra, cadangan pengolah, platform, dan total.",
     rows: [
-      ["Tarif demo", "40 poin / 42 g"],
-      ["Alokasi", "Rp1.000 (simulasi)"],
+      ["Tarif aktif", "40 poin / 42 g"],
+      ["Alokasi", "Rp1.000"],
       ["Anggaran", "Terkunci atomik"],
     ],
     foot: "Tanpa pencairan tunai",
@@ -56,9 +56,9 @@ const MODULES: Array<{
     badge: "Modul 03 · Titik & batch",
     icon: "box",
     title: "Direktori mitra & batch penerimaan",
-    body: "Titik pengumpulan ditampilkan dari data demo. Mitra menutup batch penerimaan; pengolah mencatat hasil pemulihan gram tanpa klaim per-botol.",
+    body: "Titik pengumpulan ditampilkan dari direktori mitra. Mitra menutup batch penerimaan; pengolah mencatat hasil pemulihan gram tanpa klaim per-botol.",
     rows: [
-      ["Direktori", "Data demo"],
+      ["Direktori", "Mitra"],
       ["Batch", "1 brand + material"],
       ["Pemulihan", "Per batch (gram)"],
     ],
@@ -85,10 +85,10 @@ const MODULES: Array<{
   {
     key: "calculator",
     label: "Edukasi & Kalkulator",
-    badge: "Modul 05 · Simulasi dampak",
+    badge: "Modul 05 · Estimasi dampak",
     icon: "chart",
-    title: "Hitung estimasi gram, poin & alokasi demo",
-    body: "Kalkulator berjalan lokal di peramban memakai tarif demo v1. Tidak ada klaim karbon atau air; hasil hanya estimasi edukasi yang menunggu verifikasi fisik mitra.",
+    title: "Hitung estimasi gram, poin & alokasi program",
+    body: "Kalkulator berjalan lokal di peramban memakai tarif aktif v1. Tidak ada klaim karbon atau air; hasil hanya estimasi edukasi yang menunggu verifikasi fisik mitra.",
     rows: [
       ["Input", "Botol & material"],
       ["Perhitungan", "Lokal di peramban"],
@@ -146,8 +146,8 @@ function ModuleVisual({ kind }: { kind?: string }) {
     return (
       <div className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-[linear-gradient(145deg,#fff7e6,#ffe9b8)] p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold tracking-[0.1em] text-[#92400e] uppercase">Tarif demo v1</span>
-          <span className="rounded-full bg-white/70 px-2 py-0.5 text-[9px] font-bold text-[#92400e]">SIMULASI</span>
+          <span className="text-[10px] font-bold tracking-[0.1em] text-[#92400e] uppercase">Tarif aktif v1</span>
+          <span className="rounded-full bg-white/70 px-2 py-0.5 text-[9px] font-bold text-[#92400e]">AKTIF</span>
         </div>
         <p className="mt-2 font-heading text-3xl font-extrabold text-[#3b2a05] tabular-nums">40 poin</p>
         <p className="text-xs text-[#7c5a16]">per botol 42 g · alokasi Rp1.000</p>
@@ -165,7 +165,7 @@ function ModuleVisual({ kind }: { kind?: string }) {
       <div className="rounded-2xl border border-emerald-400/15 bg-black/20 p-4">
         <div className="flex items-center justify-between text-[10px] text-[#95d3ba]">
           <span>Ilustrasi aliran klaim</span>
-          <span className="font-semibold text-[#85f8c4]">data demo</span>
+          <span className="font-semibold text-[#85f8c4]">platform</span>
         </div>
         <div className="mt-3 flex h-24 items-end gap-1.5" aria-hidden="true">
           {[38, 55, 47, 70, 62, 92].map((height, index) => (
@@ -234,7 +234,7 @@ export function ModuleExplorer() {
                 <Icon name={item.icon} size={12} /> {item.badge}
               </span>
               <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${item.tone === "dark" ? "border border-white/15 bg-white/10 text-[#fbbf24]" : "border border-emerald-950/10 bg-white text-slate-500"}`}>
-                {item.key === "ai" ? "Review manual bila ragu" : "Simulasi"}
+                {item.key === "ai" ? "Review manual bila ragu" : "Aktif"}
               </span>
             </div>
             <h2 className={`font-heading text-xl font-extrabold tracking-tight sm:text-2xl ${item.tone === "dark" ? "text-white" : "text-inkdark"}`}>{item.title}</h2>

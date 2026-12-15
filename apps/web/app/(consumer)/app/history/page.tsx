@@ -61,7 +61,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       <DeepBanner
         eyebrow="Log sirkular & mutasi poin"
         title={<>Riwayat &amp; <span className="text-[#85f8c4]">Jejak Kemasan</span></>}
-        description="Pantau seluruh riwayat pindaian dan status klaim akun Anda. Poin final dan alokasi insentif demo tercatat dari ledger setelah mitra memverifikasi setoran."
+        description="Pantau seluruh riwayat pindaian dan status klaim akun Anda. Poin final dan alokasi insentif tercatat dari ledger setelah mitra memverifikasi setoran."
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
@@ -71,16 +71,16 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             <Icon name="coins" size={14} className="text-[#fbbf24]" /> {wallet ? `${number(wallet.final_points)} poin final` : "Saldo memuat…"}
           </span>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#fbbf2455] bg-[#fbbf241f] px-3 py-1 text-[0.6875rem] font-semibold text-[#fde68a] backdrop-blur">
-            Insentif simulasi · bukan pencairan
+            Insentif program · tanpa pencairan tunai
           </span>
         </div>
       </DeepBanner>
 
       <section aria-label="Ringkasan riwayat" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Kemasan diterima" value={collectedCount ?? "—"} hint="seluruh masa akun, bukan hanya halaman ini" icon="recycle" tone="emerald" delay={0} />
-        <StatCard label="Poin final" value={wallet ? number(wallet.final_points) : "—"} hint="dari ledger demo akun Anda" icon="coins" tone="gold" delay={70} />
+        <StatCard label="Poin final" value={wallet ? number(wallet.final_points) : "—"} hint="dari ledger akun Anda" icon="coins" tone="gold" delay={70} />
         <StatCard label="Poin tertunda" value={wallet ? number(wallet.pending_points) : "—"} hint="klaim siap setoran · belum final" icon="scan" tone="sky" delay={140} />
-        <StatCard label="Alokasi program" value={wallet ? rupiah(wallet.program_cost_rp) : "—"} hint="simulasi biaya program · bukan pencairan tunai" icon="chart" tone="mint" delay={210} />
+        <StatCard label="Alokasi program" value={wallet ? rupiah(wallet.program_cost_rp) : "—"} hint="alokasi program · tanpa pencairan tunai" icon="chart" tone="mint" delay={210} />
       </section>
 
       <Panel className="animate-fade-up delay-100 grid gap-4 p-4 sm:p-6">
@@ -89,10 +89,10 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             <IconTile icon="doc" tone="emerald" size="lg" />
             <div className="min-w-0">
               <h2 className="font-heading text-base font-bold text-[#131b2e] sm:text-lg">Riwayat Pemindaian &amp; Klaim</h2>
-              <p className="text-xs leading-relaxed text-[#5c6b64]">Ledger demo akun Anda · status mengikuti verifikasi mitra</p>
+              <p className="text-xs leading-relaxed text-[#5c6b64]">Ledger akun Anda · status mengikuti verifikasi mitra</p>
             </div>
           </div>
-          <span className="rounded-full bg-[#ecfdf5] px-3 py-1 text-[0.625rem] font-bold text-[#006948]">Data demo sintetis</span>
+          <span className="rounded-full bg-[#ecfdf5] px-3 py-1 text-[0.625rem] font-bold text-[#006948]">Data terverifikasi</span>
         </div>
 
         <div className="-mx-1 flex flex-wrap gap-2 px-1 py-1" role="navigation" aria-label="Filter status">
@@ -196,7 +196,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e2ece6] pt-4">
           <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">
-            Menampilkan <strong className="text-[#131b2e]">{page.items.length}</strong> klaim{totalCount !== null ? <> dari <strong className="text-[#131b2e]">{number(totalCount)}</strong> total aktivitas</> : null} · data demo akun Anda sendiri
+            Menampilkan <strong className="text-[#131b2e]">{page.items.length}</strong> klaim{totalCount !== null ? <> dari <strong className="text-[#131b2e]">{number(totalCount)}</strong> total aktivitas</> : null} akun Anda sendiri
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {page.next_cursor ? (

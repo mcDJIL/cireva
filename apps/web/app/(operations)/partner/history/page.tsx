@@ -25,7 +25,7 @@ export default async function PartnerHistoryPage() {
 
   return <div className="brand-home">
     <header className="grid gap-2">
-      <Badge tone="demo">Tanda terima fisik · demo</Badge>
+      <Badge tone="demo">Tanda terima fisik</Badge>
       <h1>Riwayat <span className="green-text">Verifikasi</span></h1>
       <p className="ui-muted max-w-2xl">Semua verifikasi fisik yang Anda catat di titik setoran organisasi ini — penerimaan dan penolakan, dengan berat dan material aktual. Token QR mentah tidak pernah ditampilkan.</p>
     </header>

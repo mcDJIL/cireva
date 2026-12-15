@@ -48,7 +48,7 @@ export default async function ClaimsMonitorPage({ searchParams }: { searchParams
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Monitoring · data demo</Badge><Badge tone="neutral">Tanpa identitas konsumen</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Monitoring</Badge><Badge tone="neutral">Tanpa identitas konsumen</Badge></div>
         <h1>Monitoring <span className="green-text">Klaim</span></h1>
         <p className="ui-muted">Pantau status klaim lintas alur: pindai, tinjauan, siap setor, penerimaan mitra, hingga pengolahan. Tanpa data pribadi konsumen atau token QR.</p>
       </div>

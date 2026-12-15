@@ -2,7 +2,7 @@ export const DEMO_RATE = {
   gramsPerBottle: 42,
   pointsPerBottle: 40,
   rupiahPerPoint: 25,
-  label: "Tarif demo v1 · 40 poin per 42 g · alokasi simulasi Rp25/poin",
+  label: "Tarif v1 · 40 poin per 42 g · alokasi Rp25/poin",
 } as const;
 
 export type EstimateInput = {

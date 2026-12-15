@@ -84,13 +84,13 @@ export default async function ConsumerHomePage() {
         <div className="relative flex items-center justify-between gap-4">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#ecfdf5] px-3 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#006948] uppercase">
-              <span className="size-1.5 rounded-full bg-[#10b981]" aria-hidden="true" /> Ruang konsumen · demo
+              <span className="size-1.5 rounded-full bg-[#10b981]" aria-hidden="true" /> Ruang konsumen
             </span>
             <h1 className="mt-3 font-heading text-[clamp(1.5rem,3.4vw,2rem)] leading-tight font-extrabold tracking-[-0.035em] text-[#131b2e]">
               Halo, {viewer.displayName}! <span aria-hidden="true">🌱</span>
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#3d4a42]">
-              Pantau kontribusi daur ulang Anda dan poin hasil verifikasi fisik. Semua angka di ruang demo ini berasal dari ledger akun Anda sendiri.
+              Pantau kontribusi daur ulang Anda dan poin hasil verifikasi fisik. Semua angka di ruang ini berasal dari ledger akun Anda sendiri.
             </p>
           </div>
           <WelcomeArt />
@@ -107,7 +107,7 @@ export default async function ConsumerHomePage() {
                 <span className="text-base font-bold text-[#006948]">Poin</span>
               </p>
               <p className="mt-2 text-xs leading-relaxed text-[#5c6b64]">
-                {wallet ? (wallet.final_points > 0 ? `Setara ${rupiah(wallet.program_cost_rp)} alokasi program (simulasi)` : "Poin final muncul setelah mitra memverifikasi setoran fisik") : <span role="status" className="sr-only">Memuat saldo dompet</span>}
+                {wallet ? (wallet.final_points > 0 ? `Setara ${rupiah(wallet.program_cost_rp)} alokasi program` : "Poin final muncul setelah mitra memverifikasi setoran fisik") : <span role="status" className="sr-only">Memuat saldo dompet</span>}
               </p>
               {wallet ? (
                 <p className="mt-1 text-xs font-medium text-[#3d4a42]">Poin tertunda: {number(wallet.pending_points)} poin · belum bisa ditukar</p>
@@ -124,7 +124,7 @@ export default async function ConsumerHomePage() {
             <Link href="/app/rewards" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#cfe0d7] bg-white px-4 py-2 text-xs font-bold text-[#006948] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#10b981] hover:bg-[#ecfdf5]">
               Tukar Poin
             </Link>
-            <span className="rounded-full bg-[#fffbeb] px-2.5 py-1 text-[0.625rem] font-bold text-[#b15f00]">Insentif simulasi</span>
+            <span className="rounded-full bg-[#fffbeb] px-2.5 py-1 text-[0.625rem] font-bold text-[#b15f00]">Insentif program</span>
           </div>
           <span className="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,#006948,#10b981,#fbbf24)]" aria-hidden="true" />
         </article>
@@ -140,7 +140,7 @@ export default async function ConsumerHomePage() {
         <div className="relative z-10 grid gap-6 lg:grid-cols-[1.35fr_0.9fr] lg:items-center">
           <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.625rem] font-bold tracking-[0.12em] text-[#85f8c4] uppercase">
-              Alur demo · poin final setelah verifikasi fisik
+              Alur klaim · poin final setelah verifikasi fisik
             </span>
             <h2 className="mt-4 font-heading text-[clamp(1.5rem,3.4vw,2.1rem)] leading-tight font-extrabold tracking-[-0.03em] text-white">
               Pindai Kemasan Kosmetik <span className="text-gradient-gold">Kosong</span>
@@ -156,7 +156,7 @@ export default async function ConsumerHomePage() {
                 Lihat cara kerja
               </Link>
             </div>
-            <p className="mt-3 text-xs text-[#95d3ba]">Mendukung botol kaca, akrilik, HDPE, PP, dan tube aluminium sesuai katalog demo.</p>
+            <p className="mt-3 text-xs text-[#95d3ba]">Mendukung botol kaca, akrilik, HDPE, PP, dan tube aluminium sesuai katalog produk.</p>
           </div>
           <ScanHeroArt />
         </div>
@@ -210,9 +210,9 @@ export default async function ConsumerHomePage() {
 
           <div className="mt-1 grid gap-3 rounded-[1.15rem] border border-[#e2ece6] bg-[#f8fbf9] p-4 sm:grid-cols-3">
             {[
-              { no: "01", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog demo." },
+              { no: "01", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog produk." },
               { no: "02", title: "Tunjukkan QR", body: "Petugas mitra menimbang dan memeriksa fisik kemasan." },
-              { no: "03", title: "Poin final", body: "Poin tercatat di ledger demo setelah verifikasi." },
+              { no: "03", title: "Poin final", body: "Poin tercatat di ledger setelah verifikasi." },
             ].map((step) => (
               <div key={step.no} className="flex gap-3">
                 <span className="grid size-7 flex-none place-items-center rounded-full bg-[#006948] font-heading text-[0.625rem] font-bold text-white">{step.no}</span>
@@ -223,7 +223,7 @@ export default async function ConsumerHomePage() {
               </div>
             ))}
           </div>
-          <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Belum ada pencairan tunai di demo ini; nilai rupiah adalah simulasi alokasi program.</p>
+          <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Belum ada pencairan tunai; nilai rupiah adalah alokasi program.</p>
         </Panel>
 
         <Panel className="animate-fade-up delay-300 grid content-start gap-4 p-5 sm:p-6" aria-label="Katalog reward">
@@ -232,7 +232,7 @@ export default async function ConsumerHomePage() {
               <IconTile icon="coins" tone="gold" />
               <div>
                 <h2 className="font-heading text-base font-bold text-[#131b2e]">Katalog Reward</h2>
-                <p className="text-xs text-[#5c6b64]">Tukarkan poin dengan reward demo</p>
+                <p className="text-xs text-[#5c6b64]">Tukarkan poin dengan reward</p>
               </div>
             </div>
             <Link href="/app/rewards" className="inline-flex items-center gap-1 text-xs font-bold text-[#006948] transition-colors hover:text-[#004f35]">
@@ -241,7 +241,7 @@ export default async function ConsumerHomePage() {
           </div>
 
           {catalog.length === 0 ? (
-            <EmptyState icon="box" title="Katalog belum tersedia" body="Reward demo belum dapat dimuat. Coba muat ulang halaman ini." />
+            <EmptyState icon="box" title="Katalog belum tersedia" body="Reward belum dapat dimuat. Coba muat ulang halaman ini." />
           ) : (
             <ul className="grid min-w-0 grid-cols-1 gap-2.5">
               {catalog.map((reward, index) => {
@@ -255,7 +255,7 @@ export default async function ConsumerHomePage() {
                         </span>
                         <div className="min-w-0">
                           <p className="line-clamp-2 font-heading text-sm leading-snug font-bold text-[#131b2e]">{reward.title}</p>
-                          <p className="mt-0.5 truncate text-[0.6875rem] text-[#5c6b64]">{category === "CASH_OUT" ? "Konversi saldo demo" : reward.badge ?? REWARD_CATEGORY_LABEL[category] ?? "Reward demo"}</p>
+                          <p className="mt-0.5 truncate text-[0.6875rem] text-[#5c6b64]">{category === "CASH_OUT" ? "Konversi saldo" : reward.badge ?? REWARD_CATEGORY_LABEL[category] ?? "Reward"}</p>
                         </div>
                       </div>
                       <span className="flex flex-none items-center gap-1 rounded-full bg-[#ecfdf5] px-2.5 py-1 font-heading text-xs font-bold text-[#006948] tabular-nums">

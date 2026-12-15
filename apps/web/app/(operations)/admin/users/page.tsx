@@ -43,7 +43,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Direktori akun · data demo</Badge><Badge tone="neutral">Peran tidak dapat diubah di sini</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Direktori akun</Badge><Badge tone="neutral">Peran tidak dapat diubah di sini</Badge></div>
         <h1>Pengguna & <span className="green-text">Peran</span></h1>
         <p className="ui-muted">Direktori akun dengan peran turunan dari membership organisasi dan staf. Peran istimewa diprovisi lewat tooling tepercaya, bukan dari konsol ini.</p>
       </div>
@@ -67,7 +67,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     <section className="ui-card grid gap-4">
       <div className="grid gap-1"><h2 className="text-lg">Direktori Akun</h2><p className="ui-field-hint">Nama, kota, peran turunan, dan organisasi. Tanpa email, kata sandi, atau rekening.</p></div>
       {page === null ? <div className="ui-state" role="alert"><p className="ui-state-title">Data belum dapat dimuat</p><p className="ui-muted">Coba muat ulang halaman atau periksa akses staf ADMIN.</p></div>
-      : page.items.length === 0 ? <div className="ui-state"><p className="ui-state-title">Belum ada pengguna</p><p className="ui-muted">Akun muncul setelah registrasi atau provisi demo.</p></div>
+      : page.items.length === 0 ? <div className="ui-state"><p className="ui-state-title">Belum ada pengguna</p><p className="ui-muted">Akun muncul setelah registrasi atau provisi admin.</p></div>
       : <div className="ui-table-region">
         <table className="ui-table">
           <caption>Direktori pengguna dan peran</caption>

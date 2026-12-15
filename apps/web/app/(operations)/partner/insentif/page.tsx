@@ -44,9 +44,9 @@ export default async function InsentifPage({ searchParams }: { searchParams: Pro
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Insentif sirkular · simulasi</Badge><Badge tone="neutral">{orgIds.length} organisasi</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Insentif sirkular</Badge><Badge tone="neutral">{orgIds.length} organisasi</Badge></div>
         <h1>Alokasi <span className="green-text">Insentif Mitra</span></h1>
-        <p className="ui-muted">Komisi pengumpulan dan insentif pengolahan tercatat dari ledger demo. Nilai adalah hak insentif tersimulasi — bukan pencairan tunai atau pembayaran nyata.</p>
+        <p className="ui-muted">Komisi pengumpulan dan insentif pengolahan tercatat dari ledger. Nilai adalah hak insentif program — tanpa pencairan tunai atau pembayaran nyata.</p>
       </div>
       <div className="ui-card grid gap-1 !py-4">
         <p className="text-xs font-semibold tracking-[.12em] text-[var(--color-muted)] uppercase">Total Insentif Tercatat</p>
@@ -68,7 +68,7 @@ export default async function InsentifPage({ searchParams }: { searchParams: Pro
         <span className="metric-strip metric-strip-gold" aria-hidden="true" />
       </div>
       <div className="ui-card metric-card grid gap-3">
-        <div className="flex items-start justify-between gap-2"><p className="font-heading text-sm font-bold">Total Hak Insentif</p><Badge tone="neutral">SIMULASI</Badge></div>
+        <div className="flex items-start justify-between gap-2"><p className="font-heading text-sm font-bold">Total Hak Insentif</p><Badge tone="neutral">AKTIF</Badge></div>
         <p className="font-heading text-[1.75rem] leading-tight font-extrabold tabular-nums">{totals ? rupiah(totals.total) : <span className="ui-skeleton !my-0 !w-32" aria-hidden="true" />}</p>
         <p className="ui-field-hint">Ledger append-only · tanpa penarikan tunai</p>
         <span className="metric-strip metric-strip-mix" aria-hidden="true" />
@@ -79,7 +79,7 @@ export default async function InsentifPage({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <h2 className="text-lg">Riwayat Insentif</h2>
-          <p className="ui-field-hint">Mutasi komisi dan insentif pengolahan organisasi mitra Anda. Angka demo, bukan pembayaran.</p>
+          <p className="ui-field-hint">Mutasi komisi dan insentif pengolahan organisasi mitra Anda. Nilai insentif program.</p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2" role="navigation" aria-label="Filter insentif">
@@ -102,7 +102,7 @@ export default async function InsentifPage({ searchParams }: { searchParams: Pro
         </li>)}
       </ul>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
-        <p className="ui-field-hint">{page ? `${page.items.length} mutasi pada halaman ini · ledger demo append-only` : "Ledger tidak tersedia"}</p>
+        <p className="ui-field-hint">{page ? `${page.items.length} mutasi pada halaman ini · ledger append-only` : "Ledger tidak tersedia"}</p>
         <div className="ui-actions">
           {page?.next_cursor ? <Link className="ui-button ui-button-secondary" href={`/partner/insentif?${new URLSearchParams({ ...(active?.event ? { event: active.event } : {}), cursor: page.next_cursor }).toString()}`}>Berikutnya</Link> : null}
           {cursor ? <Link className="ui-button ui-button-ghost" href={active?.event ? `/partner/insentif?event=${active.event}` : "/partner/insentif"}>Kembali ke awal</Link> : null}

@@ -23,7 +23,7 @@ export function PhoneArt() {
   return <div className="relative grid place-items-end justify-center" aria-hidden="true">
     <div className="phone-frame">
       <div className="grid gap-2 rounded-[1.2rem] bg-[#02150dbf] p-3 text-[#85f8c4]">
-        <div className="flex items-center justify-between text-[.625rem]"><span>Kamera aktif</span><span className="ui-badge ui-tone-demo">Simulasi</span></div>
+        <div className="flex items-center justify-between text-[.625rem]"><span>Kamera aktif</span><span className="ui-badge ui-tone-demo">Aktif</span></div>
         <div className="grid h-24 place-items-center rounded-lg border border-[#10b98144] bg-[#10b98114]"><Icon name="scan" size={26} /></div>
         <div className="h-1.5 w-3/4 rounded-full bg-[#10b98155]" />
         <div className="h-1.5 w-1/2 rounded-full bg-[#10b98144]" />

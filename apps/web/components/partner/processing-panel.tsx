@@ -85,7 +85,7 @@ export function ProcessingPanel({ batchId, initialStatus, onClose }: Props) {
         body: JSON.stringify({ recovered_weight_g: r, residual_weight_g: res, evidence_id: evidenceId, ...(reason.trim() ? { reason: reason.trim() } : {}) }),
       });
       setStatus(data.status as BatchStatus);
-      setNotice(`Hasil dicatat: pulih ${grams(data.recovered_weight_g ?? null)}. Insentif pengolah demo ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(data.processor_earned_rp ?? 0)}.`);
+      setNotice(`Hasil dicatat: pulih ${grams(data.recovered_weight_g ?? null)}. Insentif pengolah ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(data.processor_earned_rp ?? 0)}.`);
       setEvidenceId(null); setRecovered(""); setResidual("");
       setReload((value) => value + 1); router.refresh();
     } catch (failure) {

@@ -191,9 +191,9 @@ export function VerifyWorkbench() {
         {"measured_weight_g" in receipt ? <ul className="grid gap-1 text-sm">
           <li>Berat aktual: <strong className="tabular-nums">{receipt.measured_weight_g} g</strong></li>
           <li>Poin konsumen: <strong className="tabular-nums">{receipt.points_awarded} poin</strong> (final setelah penerimaan)</li>
-          <li>Komisi mitra: <strong className="tabular-nums">{rupiah(receipt.partner_fee_rp)}</strong> · biaya program demo <strong className="tabular-nums">{rupiah(receipt.program_commitment_rp)}</strong></li>
+          <li>Komisi mitra: <strong className="tabular-nums">{rupiah(receipt.partner_fee_rp)}</strong> · biaya program <strong className="tabular-nums">{rupiah(receipt.program_commitment_rp)}</strong></li>
         </ul> : <p className="ui-field-hint">Tidak ada poin, anggaran, atau komisi yang dicatat untuk penolakan.</p>}
-        <p className="ui-field-hint">Tanda terima demo · bukan pembayaran nyata. Setoran kini masuk antrean batch.</p>
+        <p className="ui-field-hint">Tanda terima · nilai insentif program. Setoran kini masuk antrean batch.</p>
         <button type="button" className="ui-button ui-button-secondary w-fit" onClick={() => setReceipt(null)}>Verifikasi setoran lain</button>
       </div> : lookup ? <div className="grid gap-4">
         <div className="grid gap-2 rounded-[var(--radius-control)] border border-[var(--color-border)] p-4">

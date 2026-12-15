@@ -48,7 +48,7 @@ export default async function PartnerHomePage() {
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
         <div className="flex flex-wrap gap-2">
-          <Badge tone="demo">Portal mitra · data demo</Badge>
+          <Badge tone="demo">Portal mitra</Badge>
           <Badge tone="neutral">{partnerOrgs[0]?.orgName ?? "Mitra"}</Badge>
         </div>
         <h1>Operasional Mitra & <span className="green-text">Pemulihan Kemasan</span></h1>
@@ -112,7 +112,7 @@ export default async function PartnerHomePage() {
           <Link href="/partner/batches" className="ui-button ui-button-secondary flex-1"><Icon name="box" size={15} /> Batch Kemasan</Link>
           <Link href="/partner/processing" className="ui-button ui-button-secondary flex-1"><Icon name="recovery" size={15} /> Pengolahan</Link>
         </div>
-        <p className="ui-field-hint">Periode ringkasan: {wib(`${periods.current.from}T00:00:00+07:00`)} WIB. Angka rupiah dan poin bersifat simulasi.</p>
+        <p className="ui-field-hint">Periode ringkasan: {wib(`${periods.current.from}T00:00:00+07:00`)} WIB. Angka rupiah dan poin bersifat program.</p>
       </section>
     </div>
   </div>;

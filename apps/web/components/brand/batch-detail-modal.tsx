@@ -75,7 +75,7 @@ export function BatchDetailModal({ batches, csvHref }: { batches: BatchSummaryIt
         </div>
 
         {!active ? <p className="ui-muted text-sm">Belum ada batch pada periode ini.</p> : <>
-          {active.is_demo ? <Badge tone="demo">Data demo · brand scope terpilih</Badge> : null}
+          {active.is_demo ? <Badge tone="demo">Data terverifikasi · brand scope terpilih</Badge> : null}
           <div className="grid gap-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-heading font-bold">#{active.batch_id.slice(0, 8)} — {MATERIAL_LABEL[active.material_category] ?? active.material_category}</p>

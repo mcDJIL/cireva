@@ -150,7 +150,7 @@ export default async function CirculationPage() {
               <span className="text-sm font-bold tabular-nums">{kg(item.weight)}</span>
             </li>)}
           </ul>
-          <p className="ui-field-hint">Dihitung dari {list.length} batch tercatat pada periode ini (data demo · snapshot kueri, bukan metrik langsung{asOf ? ` · per ${asOf} WIB` : ""}).</p>
+          <p className="ui-field-hint">Dihitung dari {list.length} batch tercatat pada periode ini (snapshot kueri, bukan metrik langsung{asOf ? ` · per ${asOf} WIB` : ""}).</p>
         </div>
       </section>
 
@@ -180,7 +180,7 @@ export default async function CirculationPage() {
           <span className="grid size-10 flex-none place-items-center rounded-[var(--radius-control)] bg-[var(--color-surface)] text-[var(--color-brand)]" aria-hidden="true"><Icon name="pin" size={18} /></span>
           <div className="grid min-w-0 flex-1 gap-0.5">
             <p className="font-heading text-sm font-bold">{metrics ? `${metrics.participating_partner_count} organisasi mitra berpartisipasi` : "Partisipasi mitra belum dapat dihitung"}</p>
-            <p className="ui-field-hint">Jadwal penjemputan mengikuti kesepakatan mitra; titik pengumpulan bersifat demo.</p>
+            <p className="ui-field-hint">Jadwal penjemputan mengikuti kesepakatan mitra; titik pengumpulan dikelola mitra.</p>
           </div>
         </div>
         <div className="ui-actions">

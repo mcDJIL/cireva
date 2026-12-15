@@ -58,7 +58,7 @@ function QrImage({ payload }: { payload: string }) {
 
 const STEPS = [
   { no: "01", title: "Bersihkan wadah", body: "Bilas sisa cairan skincare & keringkan botol dari residu.", icon: "leaf" as const, tone: "bg-[#ecfdf5] text-[#006948]" },
-  { no: "02", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog demo.", icon: "scan" as const, tone: "bg-[#fffbeb] text-[#b15f00]" },
+  { no: "02", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog produk.", icon: "scan" as const, tone: "bg-[#fffbeb] text-[#b15f00]" },
   { no: "03", title: "Setor ke mitra", body: "Tunjukkan QR ke petugas; poin final setelah timbangan.", icon: "qr" as const, tone: "bg-[#eff6ff] text-[#075985]" },
 ];
 
@@ -263,7 +263,7 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
               {points.length === 0 ? <option value="">Tidak ada titik aktif</option> : null}
               {points.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.address}</option>)}
             </select>
-            <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">{point ? `${point.name} — ${point.address}` : "Titik pengumpulan mitra (data demo)."}</p>
+            <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">{point ? `${point.name} — ${point.address}` : "Titik pengumpulan mitra."}</p>
           </div>
 
           {error && !dialogOpen ? <p role="alert" className="rounded-xl bg-[#fff1f1] px-4 py-3 text-sm text-[#a82828]">{error}</p> : null}
@@ -279,7 +279,7 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
             <IconTile icon="recycle" tone="mint" />
             <div>
               <h2 className="font-heading text-sm font-bold text-[#131b2e]">Material yang didukung</h2>
-              <p className="text-xs text-[#5c6b64]">Kategori contoh mengikuti katalog demo; kecocokan akhir diverifikasi mitra lewat ceklis fisik.</p>
+              <p className="text-xs text-[#5c6b64]">Kategori contoh mengikuti katalog produk; kecocokan akhir diverifikasi mitra lewat ceklis fisik.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -364,13 +364,13 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
 
           <div className={`grid gap-2 rounded-[1.25rem] border p-4 ${ready ? "border-[#fbbf24] bg-[linear-gradient(160deg,#fffbeb,#fef3c7)]" : "border-[#fde68a] bg-[#fffdf5]"}`}>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.625rem] font-bold tracking-[0.14em] text-[#b15f00] uppercase">Estimasi poin (demo)</p>
+              <p className="text-[0.625rem] font-bold tracking-[0.14em] text-[#b15f00] uppercase">Estimasi poin</p>
               <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[0.625rem] font-bold text-[#b15f00]">{ready ? "Estimasi" : "Menunggu"}</span>
             </div>
             <p className="flex items-baseline gap-2 font-heading text-[2rem] leading-none font-extrabold text-[#131b2e] tabular-nums">
               +{qr?.pending_points ?? 0} <span className="text-sm font-bold text-[#b15f00]">Poin</span>
             </p>
-            <p className="text-[0.6875rem] leading-relaxed text-[#7a4a08]">Poin tertunda; final setelah verifikasi fisik mitra. Alokasi demo Rp1.000 per 40 poin — bukan pembayaran.</p>
+            <p className="text-[0.6875rem] leading-relaxed text-[#7a4a08]">Poin tertunda; final setelah verifikasi fisik mitra. Alokasi insentif Rp1.000 per 40 poin.</p>
           </div>
 
           {ready && qr ? (
@@ -406,11 +406,11 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
           </div>
           <div className="rounded-[1.1rem] border border-[#e2ece6] bg-[#f8fbf9] p-3.5">
             <p className="font-heading text-sm font-bold break-words text-[#131b2e]">{point?.name ?? "Pilih titik setoran mitra"}</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#5c6b64]">{point?.address ?? "Titik pengumpulan mitra dari data demo."}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#5c6b64]">{point?.address ?? "Titik pengumpulan mitra."}</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link href="/app/history" className="inline-flex items-center gap-1 text-xs font-bold text-[#006948] transition-colors hover:text-[#004f35]">Lihat riwayat klaim <Icon name="arrow" size={14} /></Link>
-            <span className="rounded-full bg-[#f2f3ff] px-2.5 py-1 text-[0.625rem] font-semibold text-[#3d4a42]">Data titik demo</span>
+            <span className="rounded-full bg-[#f2f3ff] px-2.5 py-1 text-[0.625rem] font-semibold text-[#3d4a42]">Data titik pengumpulan</span>
           </div>
         </Panel>
       </div>
@@ -425,7 +425,7 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
           </header>
           <div className="grid gap-1">
             <h2 className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#131b2e]">Konfirmasi &amp; Klaim Poin</h2>
-            <p className="text-xs leading-relaxed text-[#5c6b64]">Pastikan data kemasan sesuai sebelum membuat QR setoran; tarif demo dikunci saat konfirmasi.</p>
+            <p className="text-xs leading-relaxed text-[#5c6b64]">Pastikan data kemasan sesuai sebelum membuat QR setoran; tarif aktif dikunci saat konfirmasi.</p>
           </div>
           <div className="grid gap-2 rounded-[1.25rem] border border-[#e2ece6] bg-[#f8fbf9] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -436,11 +436,11 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
           </div>
           <div className="grid gap-2 rounded-[1.25rem] border border-[#fbbf24] bg-[linear-gradient(160deg,#fffbeb,#fef3c7)] p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.625rem] font-bold tracking-[0.14em] text-[#b15f00] uppercase">Estimasi poin (demo)</p>
-              <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[0.625rem] font-bold text-[#b15f00]">Simulasi</span>
+              <p className="text-[0.625rem] font-bold tracking-[0.14em] text-[#b15f00] uppercase">Estimasi poin</p>
+              <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[0.625rem] font-bold text-[#b15f00]">Program</span>
             </div>
             <p className="font-heading text-lg font-extrabold text-[#131b2e]">Mengikuti tarif aktif</p>
-            <p className="text-[0.6875rem] leading-relaxed text-[#7a4a08]">Contoh demo: 40 poin per botol 42 g dengan alokasi Rp1.000 (400 konsumen · 300 mitra · 200 pengolah · 100 platform). Bukan saldo tunai; bisa berbeda jika tarif kampanye berubah.</p>
+            <p className="text-[0.6875rem] leading-relaxed text-[#7a4a08]">Tarif aktif: 40 poin per botol 42 g dengan alokasi Rp1.000 (400 konsumen · 300 mitra · 200 pengolah · 100 platform). Bukan saldo tunai; bisa berbeda jika tarif kampanye berubah.</p>
           </div>
           <dl className="grid gap-2.5 rounded-[1.25rem] border border-[#e2ece6] p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2"><dt className="text-xs text-[#5c6b64]">Status setelah konfirmasi</dt><dd><StatusChip status="READY_FOR_DROPOFF" /></dd></div>

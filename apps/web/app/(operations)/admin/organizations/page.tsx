@@ -39,7 +39,7 @@ export default async function OrganizationsPage({ searchParams }: { searchParams
   return <div className="brand-home">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Direktori organisasi · data demo</Badge><Badge tone="neutral">Aktif/nonaktif diaudit</Badge></div>
+        <div className="flex flex-wrap gap-2"><Badge tone="demo">Direktori organisasi</Badge><Badge tone="neutral">Aktif/nonaktif diaudit</Badge></div>
         <h1>Organisasi <span className="green-text">Brand & Mitra</span></h1>
         <p className="ui-muted">Kelola status aktif organisasi brand dan mitra PARTNER. Menonaktifkan organisasi menghentikan akses katalog, titik, dan klaim baru; ledger, poin, dan insentif tidak diubah.</p>
       </div>
