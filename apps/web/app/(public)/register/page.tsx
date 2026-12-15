@@ -8,7 +8,7 @@ import { ConfigNotice } from "@/components/auth/config-notice";
 import { tryGetSupabasePublicEnv } from "@/lib/supabase/env";
 import { AuthPanel } from "@/components/public/auth-panel";
 import { RoleTabs } from "@/components/public/role-tabs";
-import { PublicShell } from "@/components/shell/public-shell";
+import { Icon } from "@/components/public/icon";
 
 export const metadata: Metadata = {
   title: "Daftar",
@@ -39,9 +39,13 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
   const error = errorCode ? (ERROR_MESSAGES[errorCode] ?? "Terjadi kesalahan. Coba lagi.") : null;
 
   return (
-    <PublicShell><AuthPanel
-      eyebrow="Demo · registrasi konsumen"
-      title={<>Mulai transformasi botol bekas menjadi poin & catatan sirkular<span className="gold-text">.</span></>}
+    <AuthPanel
+      eyebrow="Cireva 2.0 · registrasi konsumen"
+      title={
+        <>
+          Mulai Transformasi Kemasan Bekas Menjadi <span className="text-gradient-gold">Poin &amp; Aksi Nyata.</span>
+        </>
+      }
       sub="Daftar dalam satu menit. Pindai kemasan, terima QR setoran, dan poin menjadi final setelah mitra memverifikasi fisik. Insentif berupa simulasi demo, bukan pembayaran."
       stats={[
         { hint: "Alur demo", value: "4 langkah", caption: "pindai → konfirmasi → setor → final", badge: "Demo" },
@@ -53,14 +57,16 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
         <Notice tone="danger" role="alert">{error}</Notice>
       ) : null}
 
-      <header className="grid gap-2 text-center">
-        <h2 className="text-2xl">Buat Akun Cireva Anda</h2>
-        <p className="ui-muted">Registrasi publik khusus akun konsumen.</p>
+      <header className="grid gap-1.5 text-center">
+        <h2 className="font-heading text-2xl font-extrabold tracking-tight text-inkdark">Buat Akun Cireva Anda</h2>
+        <p className="mx-auto max-w-sm text-sm text-slate-500">
+          Registrasi publik khusus akun konsumen. Tanpa KTP, rekening, atau data bank.
+        </p>
       </header>
 
       <RoleTabs mode="register" />
 
-      <form action={registerAction} className="ui-stack !gap-4">
+      <form action={registerAction} className="grid gap-3.5">
         <AuthInput
           label="Nama tampilan"
           name="display_name"
@@ -75,7 +81,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           placeholder="Contoh: Bandung"
         />
         <AuthInput
-          label="Email"
+          label="Alamat Email"
           name="email"
           type="email"
           autoComplete="email"
@@ -83,28 +89,35 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           placeholder="contoh: nadia@domain.com"
         />
         <AuthInput
-          label="Kata sandi"
+          label="Kata Sandi"
           name="password"
           type="password"
           autoComplete="new-password"
           required
           minLength={8}
+          placeholder="Minimal 8 karakter"
           hint="Minimal 8 karakter (kombinasi huruf & angka). Jangan gunakan kata sandi akun lain."
         />
-        <SubmitButton disabled={!configured} className="ui-full-width">
-          Buat Akun & Mulai Demo →
+        <SubmitButton
+          disabled={!configured}
+          className="!mt-1 !min-h-12 !w-full !rounded-full !bg-[linear-gradient(100deg,#00855d,#006948)] !text-sm !text-white !shadow-[0_14px_30px_rgba(0,105,72,0.28)] hover:!brightness-110"
+        >
+          Buat Akun &amp; Mulai Demo <Icon name="arrow" size={16} />
         </SubmitButton>
       </form>
 
-      <p className="ui-field-hint">Dengan mendaftar, Anda menyetujui penggunaan demo ini untuk data kemasan yang Anda unggah. Tidak ada KTP, rekening, atau data bank yang diminta.</p>
+      <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
+        <Icon name="shield" size={13} className="mt-0.5 flex-none text-brand" />
+        Dengan mendaftar, Anda menyetujui penggunaan demo ini untuk data kemasan yang Anda unggah. Tidak ada KTP, rekening, atau data bank yang diminta.
+      </p>
 
-      <p className="ui-muted">
+      <div className="border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
         Sudah memiliki akun Cireva?{" "}
-        <Link href="/login" className="ui-link">
+        <Link href="/login" className="font-heading font-bold text-brand transition-colors hover:text-emerald-700">
           Masuk di Sini →
         </Link>
-      </p>
-    </AuthPanel></PublicShell>
+      </div>
+    </AuthPanel>
   );
 }
 

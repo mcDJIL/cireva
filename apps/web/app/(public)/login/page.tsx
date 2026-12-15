@@ -9,7 +9,6 @@ import { tryGetSupabasePublicEnv } from "@/lib/supabase/env";
 import { AuthPanel } from "@/components/public/auth-panel";
 import { RoleTabs } from "@/components/public/role-tabs";
 import { Icon } from "@/components/public/icon";
-import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Masuk",
@@ -48,13 +47,17 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const notice = noticeCode ? (NOTICE_MESSAGES[noticeCode] ?? null) : null;
 
   return (
-    <PublicShell><AuthPanel
-      eyebrow="Demo · Cireva alur verifikasi"
-      title={<>Kembali mengelola setoran & poin Anda<span className="gold-text">.</span></>}
-      sub="Masuk untuk mengikuti klaim kemasan, menampilkan QR setoran, dan melihat riwayat poin yang final setelah penerimaan fisik mitra."
+    <AuthPanel
+      eyebrow="Cireva 2.0 · alur terverifikasi"
+      title={
+        <>
+          Kembali Mengubah Kemasan Menjadi <span className="text-gradient-gold">Poin Bernilai.</span>
+        </>
+      }
+      sub="Masuk untuk mengikuti klaim kemasan, menampilkan QR setoran, dan melihat riwayat poin final setelah penerimaan fisik mitra. Insentif berupa simulasi demo."
       stats={[
         { hint: "Tarif demo", value: "40 poin", caption: "per botol 42 g · v1", badge: "Demo" },
-        { hint: "Masa berlaku klaim", value: "24 jam", caption: "QR setoran 30 menit", badge: "Sistem" },
+        { hint: "Masa berlaku", value: "24 jam", caption: "QR setoran 30 menit", badge: "Sistem" },
       ]}
     >
       {!configured ? <ConfigNotice /> : null}
@@ -65,17 +68,19 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <Notice tone="success">{notice}</Notice>
       ) : null}
 
-      <header className="grid gap-2 text-center">
-        <h2 className="text-2xl">Selamat Datang Kembali</h2>
-        <p className="ui-muted">Masuk ke akun Cireva Anda untuk melanjutkan alur demo.</p>
+      <header className="grid gap-1.5 text-center">
+        <h2 className="font-heading text-2xl font-extrabold tracking-tight text-inkdark">Selamat Datang Kembali</h2>
+        <p className="mx-auto max-w-sm text-sm text-slate-500">
+          Masuk ke akun Cireva Anda untuk mengelola klaim kemasan &amp; poin final.
+        </p>
       </header>
 
       <RoleTabs mode="login" />
 
-      <form action={loginAction} className="ui-stack !gap-4">
+      <form action={loginAction} className="grid gap-3.5">
         <input type="hidden" name="next" value={next} />
         <AuthInput
-          label="Email"
+          label="Alamat Email"
           name="email"
           type="email"
           autoComplete="email"
@@ -83,27 +88,34 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           placeholder="nama@domain.com"
         />
         <AuthInput
-          label="Kata sandi"
+          label="Kata Sandi"
           name="password"
           type="password"
           autoComplete="current-password"
           required
+          placeholder="Masukkan kata sandi"
           hint="Reset kata sandi belum tersedia di demo."
         />
-        <SubmitButton disabled={!configured} className="ui-full-width">
-          Masuk ke Akun <Icon name="arrow" size={16} />
+        <SubmitButton
+          disabled={!configured}
+          className="!mt-1 !min-h-12 !w-full !rounded-full !bg-[linear-gradient(100deg,#00855d,#006948)] !text-sm !text-white !shadow-[0_14px_30px_rgba(0,105,72,0.28)] hover:!brightness-110"
+        >
+          Masuk ke Akun Cireva <Icon name="arrow" size={16} />
         </SubmitButton>
       </form>
 
-      <p className="text-center ui-field-hint">Dilindungi sesi terenkripsi; token QR tidak pernah disimpan atau dicatat.</p>
-
-      <p className="ui-muted">
-        Belum punya akun Cireva?{" "}
-        <Link href="/register" className="ui-link">
-          Daftar Sekarang
-        </Link>
+      <p className="flex items-center justify-center gap-2 text-center text-[11px] leading-relaxed text-slate-500">
+        <Icon name="shield" size={13} className="flex-none text-brand" />
+        Dilindungi sesi terenkripsi; token QR tidak pernah disimpan atau dicatat.
       </p>
-    </AuthPanel></PublicShell>
+
+      <div className="border-t border-slate-100 pt-4 text-center text-sm text-slate-500">
+        Belum punya akun Cireva?{" "}
+        <Link href="/register" className="font-heading font-bold text-brand transition-colors hover:text-emerald-700">
+          Daftar Sekarang →
+        </Link>
+      </div>
+    </AuthPanel>
   );
 }
 
