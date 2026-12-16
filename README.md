@@ -2,19 +2,46 @@
 
 **Circular Economy, Reimagined.** Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal — TECHCOMFEST 2027, subtheme Economy & Digital Empowerment (SDG 8).
 
-> Status: T06 done (auth/RLS, katalog & kampanye, adapter vision dengan gateway SumoPod `glm-5.3-flash` — teruji nyata, fallback CLIP lokal/review manual). Migrations dan seed sudah diterapkan ke project Supabase remote; `npm run test:db` 24/24, `npm run test:unit` 14/14, dan `npm run verify:remote` 11/11 lulus. Akurasi AI pada kemasan fisik belum diukur. Belum ada alur klaim, scan, QR, atau dashboard.
+| Karya | Tautan |
+|---|---|
+| Web (hosted, HTTPS) | <https://cireva.site> |
+| Source code | <https://github.com/mcDJIL/cireva> |
+| Video demo | `[ISI LINK DRIVE]` |
 
-## Baseline dokumentasi
+## Apa yang dibangun
 
-- Baseline v1.1 — 12 Desember 2026 (WIB). Deadline resmi 18 Desember 2026 23.59 WIB; target submit internal 18.00 WIB.
-- Implementasi harus diverifikasi dengan test dan bukti, bukan klaim.
-- Konfirmasi kelayakan tim, hak desain, dan interpretasi rulebook (T01) adalah tanggung jawab tim dan belum diverifikasi di repository ini.
+Vertical slice nyata (bukan mockup) alur **pindai → konfirmasi → verifikasi fisik → batch → pengolahan → recovery → pembagian ekonomi**:
+
+- **Konsumen** — pindai kemasan kosong (kamera/unggah), AI menyarankan SKU (tanpa klaim keyakinan persentase; hasil tidak pasti masuk tinjauan manual), konfirmasi klaim (klaim 24 jam, QR 30 menit), QR untuk setoran, riwayat, grafik aktivitas, tukar reward.
+- **Partner (kumpul + olah, satu organisasi)** — verifikasi fisik dengan timbang gram + checklist, penerimaan menghasilkan tepat lima catatan ledger atomik, pembentukan batch (satu brand + satu material), bukti recovery privat, hasil sebagian dilaporkan jujur.
+- **Brand** — metrik sirkulasi dari data nyata, kelola alokasi insentif (tarif append-only per versi), top-up dana demo, ledger ter-redaksi, ekspor CSV ter-cakup.
+- **Admin (staf)** — antrean review AI, review pengajuan kemitraan, monitor klaim/user/organisasi, audit trail.
+
+Invarian yang ditegakkan database (RLS default-deny + RPC transaksional): tidak ada poin sebelum penerimaan fisik; verifikasi + lima catatan ledger + komitmen budget + audit + idempotensi dalam **satu transaksi PostgreSQL**; replay tidak pernah mengkredit dua kali; budget kurang berarti tolak total, tanpa partial write; semua nilai finansial adalah **simulasi berlabel demo**.
+
+## Akun demo (semua data sintetis berlabel demo)
+
+Semua akun memakai password yang sama: `MYtc6MRVALvmbf7hqmU2Ad03`
+
+| Email | Peran | Dashboard |
+|---|---|---|
+| `konsumen@cireva.test` | CONSUMER (konsumen) | `/app` |
+| `brand.a@cireva.test` | BRAND (Brand Demo A) | `/brand` |
+| `brand.b@cireva.test` | BRAND (Brand Demo B) | `/brand` |
+| `partner.a@cireva.test` | PARTNER (Partner Demo A) | `/partner` |
+| `processor.a@cireva.test` | PARTNER (Processor Demo A) | `/partner` |
+| `admin@cireva.test` | ADMIN (staf) | `/admin` |
+| `reviewer@cireva.test` | ADMIN (staf, warisan refactor 008) | `/admin` |
+
+Registrasi publik hanya membuat CONSUMER; role lain diprovisi server-side. Tidak ada pembayaran, bank, KTP, atau kemitraan nyata.
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack, `proxy.ts`) + React 19 + TypeScript strict
 - Tailwind CSS 4
-- Supabase Auth + PostgreSQL + RLS (private Storage menyusul)
+- Supabase Auth + PostgreSQL + RLS (Storage privat dengan signed URL)
+- Vision adapter server-side: gateway OpenAI-compatible (SumoPod `glm-5.3-flash`, terpilih tim), DeepSeek, CLIP lokal ONNX, atau review manual
+- Deploy: Docker + nginx + Let's Encrypt di VPS
 - npm workspaces sebagai monorepo
 
 ## Struktur repository
@@ -22,25 +49,28 @@
 ```text
 cireva/
   apps/web/
-    app/                 # route, layout, auth actions, halaman per peran
-    components/auth/     # form, shell, access-denied, logout
+    app/(public)/        # landing, cara-kerja, fitur, bisnis, kalkulator, kemitraan, auth
+    app/(consumer)/      # /app: scan, history, rewards, profile
+    app/(brand)/         # /brand: metrik, sirkulasi, ledger
+    app/(operations)/    # /partner + /admin (dashboard operasional)
+    app/api/v1/          # REST API (claims, reviews, partner, brand, admin, rewards, wallet)
+    components/          # komponen shared, shell per peran, forms
     lib/auth/            # resolusi viewer dan role dari database
+    lib/vision/          # adapter vision server-side
     lib/db/types.ts      # tipe Supabase generated dari migrations
-    lib/supabase/        # server client, env, session refresh
-    proxy.ts             # refresh sesi + guard route
-  scripts/               # seed auth, smoke test, harness test DB
+    proxy.ts             # refresh sesi + CSP/security headers + guard route
+  scripts/               # seed auth/demo/rewards, smoke test, E2E runner
   supabase/
-    migrations/          # 001 schema + 001 RLS
-    seed.sql             # organisasi demo
-    config.jsonc         # konfigurasi Supabase CLI
+    migrations/          # 001-014 schema + RLS + RPC
+    seed.sql             # organisasi, SKU, drop point, kampanye, rate, funding demo
+  services/vision/       # service vision lokal opsional (CLIP)
   tests/
-    integration/         # RLS isolation tests
-    sql/                 # bootstrap Supabase-compatible untuk test lokal
-  .env.example           # nama variabel saja, tanpa nilai rahasia
-  package.json           # workspace root dan script delegasi
+    unit/                # unit test logika murni
+    integration/         # RLS/DB tests pada cluster Postgres sementara
+    e2e/                 # Playwright: fungsional, kontrak API, responsive, security
 ```
 
-## Setup
+## Setup lokal
 
 Prasyarat: Node.js >= 20.9 dan npm 10. Untuk migration remote, sediakan `SUPABASE_DB_URL` atau project yang sudah di-link ke Supabase CLI. Untuk `npm run test:db`, PostgreSQL binaries (`initdb`, `pg_ctl`, `psql`) harus tersedia; Docker tidak diperlukan.
 
@@ -61,6 +91,7 @@ Dengan project remote/dev:
 npx supabase db push --remote="$SUPABASE_DB_URL" --yes --include-all
 psql "$SUPABASE_DB_URL" -f supabase/seed.sql
 npm run seed:auth
+npm run seed:demo-flow     # opsional: isi alur demo (scan→accept→batch→recovery) berlabel demo
 ```
 
 Dengan Supabase lokal (butuh Docker):
@@ -71,25 +102,7 @@ npx supabase db reset        # migrations + seed.sql
 npm run seed:auth            # arahkan .env ke URL/keys lokal dari `supabase status`
 ```
 
-`npm run seed:auth` membuat akun demo dan membership melalui service role. Script menolak berjalan tanpa flag `--demo`, tidak pernah mencetak service-role key, dan memakai `SEED_PASSWORD` bila diisi; jika tidak, password acak dicetak sekali.
-
-### Akun demo sintetis
-
-| Email | Peran |
-|---|---|
-| `konsumen@cireva.test` | Consumer |
-| `brand.a@cireva.test` | Brand Demo A |
-| `brand.b@cireva.test` | Brand Demo B |
-| `partner.a@cireva.test` | Partner Demo A |
-| `processor.a@cireva.test` | Processor Demo A |
-| `reviewer@cireva.test` | Reviewer |
-| `admin@cireva.test` | Admin |
-
-Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
-
-### Data katalog demo
-
-`supabase/seed.sql` membuat 8 SKU fiktif (Brand Demo A: 5, Brand Demo B: 3), 2 drop point Partner Demo A, satu kampanye ACTIVE per brand, rate versi 1 dengan tarif contoh 40 poin / Rp400 konsumen + Rp300 mitra + Rp200 pengolah + Rp100 platform, serta `DEMO_FUNDING` Rp100.000 (Brand A) dan Rp50.000 (Brand B). Seed bersifat idempoten: rate dan funding tidak pernah di-update, dan `funded_rp` selalu sama dengan `SUM(DEMO_FUNDING)` lewat view `campaign_funding_reconciliation`. Penugasan staf partner ke drop point dibuat oleh `npm run seed:auth`.
+`npm run seed:auth` membuat akun demo dan membership melalui service role. Script menolak berjalan tanpa flag `--demo`, tidak pernah mencetak service-role key, dan memakai `SEED_PASSWORD` bila diisi. Semua skrip seed idempoten dan menandai data demo secara eksplisit.
 
 ## Perintah
 
@@ -100,51 +113,42 @@ Semua data demo. Tidak ada pembayaran, sertifikasi, atau kemitraan nyata.
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | ESLint untuk `apps/web` |
 | `npm run typecheck` | `next typegen` lalu `tsc --noEmit` |
-| `npm run test:db` | Buat cluster PostgreSQL sementara, terapkan migrations, jalankan RLS tests |
-| `npm run test:unit` | Test unit adapter vision dan logika keputusan (tanpa model) |
+| `npm run test:db` | Buat cluster PostgreSQL sementara, terapkan migrations, jalankan DB/RLS tests |
+| `npm run test:unit` | Unit test logika murni (vision, QR, finance, DTO) |
+| `npm run e2e` | Playwright E2E penuh pada production build |
+| `npm run e2e:public` | Playwright hanya halaman publik |
 | `npm run vision:serve` | Jalankan service vision lokal di `127.0.0.1:8787` |
-| `npm run vision:bench` | Benchmark latency model |
-| `npm run smoke:vision` | Satu panggilan nyata ke provider vision aktif (gateway/DeepSeek) |
+| `npm run smoke:vision` | Satu panggilan nyata ke provider vision aktif |
 | `npm run db:types` | Regenerasi `apps/web/lib/db/types.ts` dari migrations |
-| `npm run smoke:auth` | Buat/hapus satu user sementara untuk memverifikasi Supabase Auth remote |
-| `npm run verify:remote` | Verifikasi trigger profil, login, dan isolasi RLS per peran pada project remote |
+| `npm run verify:remote` | Verifikasi trigger profil, login, dan isolasi RLS pada project remote |
 | `npm run seed:auth` | Provision akun, membership, dan staff role demo |
-
-## Environment
-
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — aman untuk client.
-- `SUPABASE_SERVICE_ROLE_KEY` — hanya script server-side; jangan pernah dikirim ke client.
-- `SUPABASE_DB_URL` — connection string Postgres untuk migration/type generation; server-only.
-- `VISION_PROVIDER`, `VISION_SERVICE_URL`, `VISION_API_KEY`, `VISION_MODEL`, `VISION_TIMEOUT_MS` — adapter vision server-side. `remote`/`sumopod` memakai gateway OpenAI-compatible (default: SumoPod, `glm-5.3-flash`); `deepseek` memakai API DeepSeek; `local` memakai service offline di loopback; kosong berarti review manual.
-- `APP_URL` — URL kanonik aplikasi (HTTPS untuk kamera).
+| `npm run seed:demo-flow` | Isi alur demo end-to-end berlabel demo |
+| `npm run seed:ready` | Siapkan batch siap proses untuk demo partner |
+| `npm run seed:rewards` | Saldo poin konsumen demo |
 
 ## Keamanan dan otorisasi
 
-- Registrasi publik hanya membuat consumer. Role brand/partner/processor/reviewer/admin diprovisi server-side melalui service role; tidak ada field role pada form registrasi.
-- `memberships`, `staff_roles`, dan `organizations` tidak memiliki grant INSERT/UPDATE/DELETE untuk `authenticated`/`anon`. Self-grant ditolak oleh grant dan RLS.
-- RLS default-deny: profil hanya milik sendiri, organisasi hanya untuk member, admin staff dapat melihat cakupan administrasi. Semua diuji di `tests/integration/rls.test.mjs`.
-- Katalog publik dibatasi pada view `catalog_products` (SKU eligible dari brand aktif) dan `collection_points` aktif. `campaigns`, `campaign_rates`, dan `ledger_entries` tidak dapat dibaca guest/consumer, hanya brand pemilik atau admin.
-- Rate bersifat append-only per versi: field moneter dan `effective_at` tidak dapat diubah, versi baru harus non-overlap, dan produk harus milik brand kampanye. Ledger menolak UPDATE/DELETE untuk semua role.
-- Role/org mismatch ditolak trigger database, termasuk saat provisioning service role.
-- Service-role key tidak diimpor ke aplikasi web; hanya dipakai script Node di `scripts/`.
-- Adapter vision: mode `local` hanya menerima URL loopback; mode `remote`/`deepseek` mengirim gambar ke gateway yang dipilih tim dan menghasilkan review manual bila kunci hilang, timeout, respons tidak valid, atau ID di luar katalog.
+- Empat peran saja: CONSUMER, BRAND, PARTNER, ADMIN. Registrasi publik hanya consumer; role lain diprovisi service-role dan mismatch role/org ditolak trigger database.
+- RLS default-deny: profil milik sendiri, organisasi hanya untuk member, raw claims/batches/ledger consumer tidak bisa dibaca lintas tenant. Self-grant ditolak grant + policy + trigger.
+- Sesuatu yang berubah nilai (verifikasi, poin, budget, settlement) berjalan dalam RPC transaksional dengan idempotency receipt; ledger append-only (UPDATE/DELETE ditolak untuk semua role).
+- Rate append-only per versi (field moneter + `effective_at` immutable); funding hanya `DEMO_FUNDING`; `funded_rp` selalu sama dengan `SUM(DEMO_FUNDING)` lewat view rekonsiliasi.
+- Upload: ≤5 MB, decode ulang sharp, strip metadata, bucket privat + signed URL 60 detik ber-scope RLS; URL publik storage mengembalikan non-200 (teruji).
+- Security headers (CSP ketat, frame-ancestors none, HSTS via nginx), Origin + Idempotency-Key pada semua mutasi, kamera hanya via HTTPS.
+- Audit keamanan: tanpa temuan High/Critical; 1 Medium + 1 Low diperbaiki, 1 Low accepted risk terdokumentasi.
 
-## Batasan saat ini
+## Status verifikasi
 
-- Migrations dan seed sudah diterapkan ke project Supabase remote; data demo bersifat sintetis dan dapat dihapus.
-- Registrasi publik pada project remote dibatasi SMTP bawaan Supabase (kuota email per jam). `npm run verify:remote` memakai provisioning service role karena itu (ADR-008). Untuk menguji registrasi publik berulang, project demo perlu SMTP kustom atau konfirmasi email dimatikan.
-- Halaman per peran masih placeholder; belum ada scan, klaim, QR, batch, atau dashboard.
-- Endpoint `GET /catalog` dan `GET /points` belum dibuat; data katalog saat ini hanya tersedia sebagai tabel/view database.
-- Ledger baru mencatat `DEMO_FUNDING`. Lima entri acceptance, budget check, dan idempotensi transaksi menyusul di T12.
-- Model vision (gateway `glm-5.3-flash` maupun CLIP lokal) belum diuji pada kemasan fisik: akurasi, false accept rate, dan threshold belum dikalibrasi. Confidence model tidak ditampilkan sebagai persentase. Terukur: round trip gateway ~2,6 detik, 361 token gambar per request pada `detail: low`.
-- Belum ada deployment HTTPS; langkah ini memerlukan kredensial dan otorisasi tim.
-- Halaman `/` adalah penanda fondasi, bukan landing page final, dan tidak menampilkan metrik.
+- DB/integrasi: `npm run test:db` 97/97; unit: 53/53; remote auth/RLS hosted: 10/10.
+- E2E Playwright (chromium + mobile Pixel 5, production build + hosted Supabase): fungsional 102/102, responsive 38/38, kontrak HTTP API 28/28, security boundary 5/5.
+- Build, typecheck, lint: lulus tanpa error.
+- Aplikasi ter-hosting HTTPS di <https://cireva.site> (deploy Docker + nginx).
 
-## Langkah berikutnya
+## Batasan yang diakui terbuka
 
-1. T07 — landing/auth/cara kerja dan endpoint katalog publik.
-2. T08 — klaim, gambar privat, dan RPC review.
-3. T09 — sambungkan adapter vision ke alur claim/review dengan uji unknown dan timeout.
+- Akurasi model vision pada kemasan fisik belum dikalibrasi pada held-out samples; confidence model self-report dan tidak pernah ditampilkan sebagai persentase — jalur tinjauan manual selalu tersedia.
+- `getUserMedia`/`BarcodeDetector` tanpa deteksi liveness; QR hanya kode43 256-bit server-side dengan TTL 30 menit.
+- Kamera QR dan round-trip vision provider tidak diotomasi di E2E (headless tanpa kamera; hemat kuota provider) — diuji manual/fallback.
+- Semua nilai finansial adalah simulasi; bukan klaim kepatuhan EPR tersertifikasi; return rate tanpa denominasi distribusi tidak diklaim.
 
 ## Prinsip yang tidak boleh dilanggar
 
