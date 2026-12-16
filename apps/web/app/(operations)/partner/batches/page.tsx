@@ -22,8 +22,8 @@ export default async function BatchesPage() {
   ]);
 
   const list = batches?.items ?? [];
-  const openCount = list.filter((batch) => batch.status === "OPEN").length;
-  const transitCount = list.filter((batch) => batch.status === "IN_TRANSIT").length;
+  const receivedCount = list.filter((batch) => batch.status === "RECEIVED").length;
+  const doneCount = list.filter((batch) => ["RECOVERED", "PARTIALLY_RECOVERED", "NOT_RECOVERED"].includes(batch.status)).length;
 
   return <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-5 sm:gap-6">
     <DeepBanner
@@ -33,10 +33,10 @@ export default async function BatchesPage() {
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
-          <Icon name="box" size={14} className="text-[#85f8c4]" /> {openCount} menunggu proses
+          <Icon name="box" size={14} className="text-[#85f8c4]" /> {receivedCount} siap diolah
         </span>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
-          <Icon name="arrow" size={14} className="text-[#fbbf24]" /> {transitCount} dalam proses
+          <Icon name="check" size={14} className="text-[#fbbf24]" /> {doneCount} selesai
         </span>
       </div>
     </DeepBanner>

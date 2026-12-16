@@ -27,6 +27,7 @@ const commandReceipt = z.union([
 const summary = base.extend({ status, brand_id: z.uuid(), partner_id: z.uuid(), processor_id: z.uuid(), material_category: z.string(),
   created_at: z.iso.datetime({ offset: true }), collected_weight_g: total, item_count: total }).strict();
 const detail = summary.omit({ item_count: true }).extend({
+  received_weight_g: grams.nullable(), recovered_weight_g: grams.nullable(), residual_weight_g: grams.nullable(),
   items: z.array(z.object({ claim_id: z.uuid(), sku: z.string(), status: z.string(), measured_weight_g: grams.positive() }).strict()).max(100),
   events: z.array(z.object({ id: z.uuid(), event_type: z.enum(["RECEIPT", "OUTCOME"]), received_weight_g: grams.nullable(), recovered_weight_g: grams.nullable(),
     residual_weight_g: grams.nullable(), evidence_id: z.uuid(), recorded_at: z.iso.datetime({ offset: true }) }).strict()).max(2),
@@ -82,12 +83,12 @@ export async function getBatchWithEvidence(db: Db, id: string) {
   const { data: images, error } = await db.from("recovery_evidence").select("id,private_path").eq("batch_id", id);
   if (error) throwDatabaseError(error);
   if (!images?.length) return { ...batch, evidence: [] };
-  const signed = await db.storage.from("recovery-evidence").createSignedUrls(images.map((image) => image.private_path), 60);
+  const signed = await db.storage.from("recovery-evidence").createSignedUrls(images.map((image) => image.private_path), 600);
   if (signed.error || !signed.data) throw new ClaimError("SERVICE_UNAVAILABLE");
   return { ...batch, evidence: images.map((image) => {
     const entry = signed.data.find((item) => item.path === image.private_path);
     if (!entry || entry.error || !entry.signedUrl) throw new ClaimError("SERVICE_UNAVAILABLE");
-    return { id: image.id, url: entry.signedUrl, expires_in: 60 };
+    return { id: image.id, url: entry.signedUrl, expires_in: 600 };
   }) };
 }
 export async function uploadRecoveryEvidence(db: Db, storage: EvidenceStorage, id: string, form: FormData) {

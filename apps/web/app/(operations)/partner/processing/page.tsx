@@ -17,7 +17,7 @@ export default async function ProcessingPage() {
   const db = await createSupabaseServerClient();
   const batches = await listPartnerBatches(db, "processing", partnerBatchQuery.parse({ limit: 50 })).catch(() => null);
   const list = batches?.items ?? [];
-  const active = list.filter((batch) => ["OPEN", "IN_TRANSIT", "RECEIVED"].includes(batch.status));
+  const active = list.filter((batch) => batch.status === "RECEIVED");
   const done = list.filter((batch) => ["RECOVERED", "PARTIALLY_RECOVERED", "NOT_RECOVERED"].includes(batch.status));
   const receivedGrams = done.reduce((sum, batch) => sum + batch.collected_weight_g, 0);
 
@@ -25,7 +25,7 @@ export default async function ProcessingPage() {
     <DeepBanner
       eyebrow="Pengolahan · massa per batch"
       title={<>Pengolahan &amp; <span className="text-[#85f8c4]">Recovery</span></>}
-      description="Terima batch dari mitra pengumpul, unggah bukti foto, lalu catat hasil pemulihan gram aktual. Selisih massa wajib dijelaskan; hasil sebagian diungkap jujur."
+      description="Batch yang Anda terima langsung siap diolah. Unggah bukti foto, catat hasil pemulihan gram aktual, lalu tinjau hasilnya kapan saja. Selisih massa wajib dijelaskan; hasil sebagian diungkap jujur."
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
@@ -43,10 +43,10 @@ export default async function ProcessingPage() {
     <section className="ui-card grid content-start gap-4" aria-label="Batch menunggu pengolahan">
       <div className="grid gap-1">
         <h2 className="text-lg">Batch Menunggu Pengolahan</h2>
-        <p className="ui-field-hint">Batch dari organisasi Anda: baru dibuat, dalam pengiriman internal, atau sudah diterima menunggu hasil.</p>
+        <p className="ui-field-hint">Batch dari organisasi Anda yang sudah diterima dan siap dicatat hasil pemulihannya.</p>
       </div>
       {batches === null ? <div className="ui-state" role="alert"><p className="ui-state-title">Data belum dapat dimuat</p><p className="ui-muted">Coba muat ulang halaman atau periksa akses pengolahan Anda.</p></div>
-      : active.length === 0 ? <div className="ui-state"><p className="ui-state-title">Tidak ada batch aktif</p><p className="ui-muted">Batch masuk ke sini setelah mitra pengumpul mengirimkannya ke organisasi Anda.</p></div>
+      : active.length === 0 ? <div className="ui-state"><p className="ui-state-title">Tidak ada batch menunggu hasil</p><p className="ui-muted">Batch baru dari halaman Batch Kemasan langsung masuk ke sini dengan status diterima.</p></div>
       : <ul className="grid gap-3">
         {active.map((batch) => <li key={batch.batch_id} className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-[var(--color-border)] p-4">
           <div className="grid min-w-0 flex-1 gap-1">
@@ -65,7 +65,7 @@ export default async function ProcessingPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <h2 className="text-lg">Riwayat Pengolahan</h2>
-          <p className="ui-field-hint">Hasil pemulihan per batch yang sudah ditutup. Total massa terkumpul yang diproses: {grams(receivedGrams)}.</p>
+          <p className="ui-field-hint">Hasil pemulihan per batch yang sudah ditutup — buka &quot;Lihat hasil&quot; untuk ringkasan lengkap beserta bukti foto. Total massa terkumpul yang diproses: {grams(receivedGrams)}.</p>
         </div>
       </div>
       {done.length === 0 ? <div className="ui-state"><p className="ui-state-title">Belum ada hasil</p><p className="ui-muted">Batch yang selesai diproses akan muncul di sini beserta status pemulihannya.</p></div>

@@ -20,8 +20,8 @@ export const units = (value: number) => new Intl.NumberFormat(id).format(value);
 export const rupiah = (value: number) => new Intl.NumberFormat(id, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value);
 export const wib = (value: string) => new Intl.DateTimeFormat(id, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(value));
 export const dayLabel = (value: string) => new Intl.DateTimeFormat(id, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(value));
-export const pct = (recovered: number | null, received: number | null) =>
-  recovered === null || received === null || received <= 0 ? null : Math.round((recovered / received) * 1000) / 10;
+export const pct = (recovered: number | null | undefined, received: number | null | undefined) =>
+  recovered == null || received == null || received <= 0 ? null : Math.round((recovered / received) * 1000) / 10;
 
 /** Today's WIB date range for receipt/day filters (half-open, WIB midnight). */
 export function todayWib(nowMs: number = Date.now()) {
