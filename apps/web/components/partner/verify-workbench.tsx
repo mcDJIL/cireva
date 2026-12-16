@@ -76,19 +76,25 @@ export function VerifyWorkbench() {
 
   const startCamera = async () => {
     setError(null);
-    const Detector = (window as unknown as { BarcodeDetector?: new (options?: { formats?: string[] }) => { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-    if (!Detector) {
+    // Preview opens independently of QR detection; browsers without
+    // BarcodeDetector still show the live camera plus manual entry fallback.
+    if (!navigator.mediaDevices?.getUserMedia) {
       setCamera("unsupported");
-      setError("Deteksi QR kamera tidak didukung browser ini. Tempel kode QR manual atau gunakan pemindai perangkat.");
+      setError("Kamera tidak tersedia di browser/konteks ini. Gunakan HTTPS atau localhost, lalu tempel kode QR manual.");
       return;
     }
     setCamera("starting");
     try {
-      const detector = new Detector({ formats: ["qr_code"] });
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       streamRef.current = stream;
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        try { await videoRef.current.play(); } catch { /* autoplay policy; user gesture already given */ }
+      }
       setCamera("scanning");
+      const Detector = (window as unknown as { BarcodeDetector?: new (options?: { formats?: string[] }) => { detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
+      if (!Detector) return; // live preview only; manual paste remains available
+      const detector = new Detector({ formats: ["qr_code"] });
       const scan = async () => {
         if (!streamRef.current || !videoRef.current) return;
         try {
@@ -149,20 +155,28 @@ export function VerifyWorkbench() {
       </div>
 
       <div className="scan-viewport">
-        <video ref={videoRef} className="scan-media" muted playsInline aria-label="Pratinjau kamera pemindai QR" />
+        <video ref={videoRef} className="scan-media" muted autoPlay playsInline aria-label="Pratinjau kamera pemindai QR" />
         <span className="corner tl" aria-hidden="true" /><span className="corner tr" aria-hidden="true" /><span className="corner bl" aria-hidden="true" /><span className="corner br" aria-hidden="true" />
-        <div className="relative z-[1] grid justify-items-center gap-2 p-6 text-center">
-          <Icon name="qr" size={40} />
-          <p className="font-heading text-sm font-bold">{camera === "scanning" ? "Arahkan kamera ke QR konsumen" : "Scan QR atau masukkan kode manual"}</p>
-          <p className="text-xs text-[var(--color-muted-on-dark)]">{camera === "unsupported" ? "Kamera deteksi tidak tersedia — pakai kode manual." : "Kamera hanya membaca kode; keputusan tetap oleh petugas."}</p>
-        </div>
+        {camera !== "scanning" ? (
+          <div className="relative z-[1] grid justify-items-center gap-2 p-6 text-center">
+            <Icon name="qr" size={40} />
+            <p className="font-heading text-sm font-bold">Scan QR atau masukkan kode manual</p>
+            <p className="text-xs text-[var(--color-muted-on-dark)]">Kamera hanya membaca kode; keputusan tetap oleh petugas.</p>
+          </div>
+        ) : (
+          <div className="absolute inset-x-0 bottom-0 z-[1] grid justify-items-center pb-3 text-center">
+            <p className="rounded-full bg-[#02150dcc] px-3 py-1.5 text-xs font-semibold text-[#85f8c4] backdrop-blur">Arahkan kamera ke QR konsumen — deteksi berhenti saat kode terbaca</p>
+          </div>
+        )}
+        {camera === "scanning" ? <span className="animate-scan-line absolute inset-x-6 h-px bg-[linear-gradient(90deg,transparent,#85f8c4,transparent)]" aria-hidden="true" /> : null}
       </div>
       <div className="ui-actions">
         <button type="button" onClick={camera === "scanning" ? () => { stopCamera(); setCamera("idle"); } : startCamera} className="ui-button ui-button-secondary" disabled={camera === "starting"}>
           <Icon name="scan" size={16} /> {camera === "scanning" ? "Hentikan kamera" : camera === "starting" ? "Menyiapkan…" : "Pindai kamera"}
         </button>
-        {camera === "denied" ? <span className="ui-badge ui-tone-warning">Izin kamera ditolak</span> : null}
+        {camera === "denied" ? <span className="ui-badge ui-tone-warning">Izin kamera ditolak — cek izin browser lalu coba lagi</span> : null}
         {camera === "unavailable" ? <span className="ui-badge ui-tone-warning">Kamera tidak tersedia</span> : null}
+        {camera === "unsupported" ? <span className="ui-badge ui-tone-warning">Kamera tidak didukung — tempel kode manual</span> : null}
       </div>
 
       <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); void lookupToken(token); }}>
