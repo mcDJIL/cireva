@@ -7,6 +7,7 @@ import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Kalkulator Dampak · Cireva",
+  alternates: { canonical: "/kalkulator" },
 };
 
 const ECOSYSTEM = [

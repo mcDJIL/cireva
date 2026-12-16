@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cireva">
+  <defs>
+    <linearGradient id="ring" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FCD34D"/>
+      <stop offset="0.5" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#06231A"/>
+      <stop offset="1" stop-color="#04160E"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background: safe for Android maskable (circle) cropping. -->
+  <rect width="64" height="64" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="18" fill="none" stroke="url(#ring)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="84 29" transform="rotate(-48 32 32)"/>
+  <path d="M39 20c-11 1-19 7.5-19 17.5 0 4.8 2.8 8.6 6.6 10.4.3-10.2 5.5-16 13.3-18.9-6.8 3.7-10.5 8.6-11.4 17.2 8.5-.9 16-6.5 17.9-14.9.7-3.5.1-7.2-1.2-10.9-2.1-.3-4-.4-6.2-.4Z" fill="#F5FFF7"/>
+  <path d="M25.9 46c2.8-9.8 8.4-16.5 16.1-21" fill="none" stroke="#04160E" stroke-width="2.3" stroke-linecap="round"/>
+  <circle cx="44.4" cy="18.6" r="3" fill="#85F8C4"/>
+</svg>

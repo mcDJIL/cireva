@@ -7,6 +7,7 @@ import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Bisnis B2B · Cireva",
+  alternates: { canonical: "/bisnis" },
 };
 
 const CAPABILITIES = [

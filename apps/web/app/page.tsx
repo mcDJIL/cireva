@@ -8,6 +8,29 @@ import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Cireva · Circular Economy, Reimagined.",
+  alternates: { canonical: "/" },
+};
+
+const APP_URL = process.env.APP_URL?.startsWith("http") ? process.env.APP_URL.replace(/\/$/, "") : "https://cireva.site";
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${APP_URL}/#organization`,
+      name: "Cireva",
+      url: APP_URL,
+      description: "Platform ekonomi sirkular terverifikasi untuk kemasan skincare lokal.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${APP_URL}/#website`,
+      url: APP_URL,
+      name: "Cireva",
+      inLanguage: "id-ID",
+      publisher: { "@id": `${APP_URL}/#organization` },
+    },
+  ],
 };
 
 const BENTO_MATERIALS = ["Kaca flint", "PET #1", "Tutup logam", "HDPE #2"] as const;
@@ -73,6 +96,7 @@ function Pill({ children, tone = "mint" }: { children: React.ReactNode; tone?: "
 export default function HomePage() {
   return (
     <PublicShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#04160e] text-[#f5fff7]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_34rem_at_85%_-10%,rgba(16,185,129,0.22),transparent_60%),radial-gradient(42rem_28rem_at_-10%_110%,rgba(251,191,36,0.14),transparent_55%),linear-gradient(135deg,#04160e_10%,#03150d_60%,#06231a_100%)]" aria-hidden="true" />

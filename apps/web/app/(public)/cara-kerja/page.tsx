@@ -9,6 +9,7 @@ import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Cara Kerja · Cireva",
+  alternates: { canonical: "/cara-kerja" },
 };
 
 const HERO_CHIPS = [

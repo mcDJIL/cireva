@@ -12,6 +12,7 @@ import { Icon } from "@/components/public/icon";
 
 export const metadata: Metadata = {
   title: "Daftar",
+  robots: { index: false, follow: false },
 };
 
 const ERROR_MESSAGES: Record<string, string> = {

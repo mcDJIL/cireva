@@ -8,6 +8,7 @@ import { PartnershipForm } from "@/components/public/partnership-form";
 export const metadata: Metadata = {
   title: "Ajukan Kemitraan",
   description: "Ajukan diri sebagai mitra (pengepul & pengelola) atau brand. Pengajuan diverifikasi admin sebelum aktivasi.",
+  alternates: { canonical: "/kemitraan" },
 };
 
 export default async function KemitraanPage() {

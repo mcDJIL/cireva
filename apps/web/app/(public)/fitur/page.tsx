@@ -8,6 +8,7 @@ import { PublicShell } from "@/components/shell/public-shell";
 
 export const metadata: Metadata = {
   title: "Fitur Bento · Cireva",
+  alternates: { canonical: "/fitur" },
 };
 
 const BENCHMARK = [
