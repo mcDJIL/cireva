@@ -41,7 +41,12 @@ export async function consumeBatchSlot(db: Db, operation: "batch_read" | "recove
 export async function createBatch(db: Db, key: string, input: z.infer<typeof createBatchSchema>) {
   const { data, error } = await db.rpc("create_batch", { p_claim_ids: input.claim_ids, p_processor_id: null, p_idempotency_key: key });
   if (error) throwDatabaseError(error);
-  return unwrapClaimRpc(data, commandReceipt);
+  const receipt = unwrapClaimRpc(data, commandReceipt);
+  // A unified PARTNER organization is also the processor (ADR-035): dispatch
+  // immediately so the batch lands in Pengolahan & Recovery without a manual
+  // "kirim ke mitra" step. The dispatch command keeps its own idempotency key.
+  if (receipt.status === "OPEN") return dispatchBatch(db, receipt.batch_id, `${key}d`);
+  return receipt;
 }
 export async function dispatchBatch(db: Db, id: string, key: string) {
   const { data, error } = await db.rpc("dispatch_batch", { p_batch_id: id, p_idempotency_key: key });

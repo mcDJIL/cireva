@@ -78,7 +78,7 @@ export default async function PartnerHomePage() {
   const receivedCount = (processing?.items ?? []).filter((batch) => batch.status === "RECEIVED").length;
   const inTransitCount = (processing?.items ?? []).filter((batch) => batch.status === "IN_TRANSIT").length;
   const recent = receiptItems.slice(0, 5);
-  const processingBatches = (processing?.items ?? []).filter((batch) => ["IN_TRANSIT", "RECEIVED", "PARTIALLY_RECOVERED"].includes(batch.status)).slice(0, 4);
+  const processingBatches = (processing?.items ?? []).filter((batch) => ["OPEN", "IN_TRANSIT", "RECEIVED", "PARTIALLY_RECOVERED"].includes(batch.status)).slice(0, 4);
 
   // Last 7 WIB days of physical receipts (real server data only).
   const days = last7WibDays();

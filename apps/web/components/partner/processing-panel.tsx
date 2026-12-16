@@ -19,7 +19,7 @@ export function ProcessingPanel({ batchId, initialStatus, onClose }: Props) {
   const [detail, setDetail] = useState<PartnerBatchDetail | null>(null);
   const [reload, setReload] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [busy, setBusy] = useState<null | "evidence" | "receive" | "outcome">(null);
+  const [busy, setBusy] = useState<null | "dispatch" | "evidence" | "receive" | "outcome">(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [received, setReceived] = useState("");
@@ -52,6 +52,21 @@ export function ProcessingPanel({ batchId, initialStatus, onClose }: Props) {
       setNotice("Bukti foto tersimpan privat untuk batch ini.");
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "Bukti gagal diunggah. Coba lagi.");
+    } finally { setBusy(null); }
+  };
+
+  // Unified PARTNER org processes its own batches: an OPEN batch is started in
+  // place (internal dispatch) and then continues with the normal receive flow.
+  const startProcessing = async () => {
+    setBusy("dispatch"); setError(null); setNotice(null);
+    try {
+      const data = await claimApi<{ batch_id: string; status: string }>(`/api/v1/partner/batches/${batchId}/dispatch`, {
+        method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: "{}",
+      });
+      setStatus(data.status as BatchStatus);
+      router.refresh();
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure.message : "Layanan sementara tidak tersedia. Coba lagi nanti.");
     } finally { setBusy(null); }
   };
 
@@ -98,7 +113,7 @@ export function ProcessingPanel({ batchId, initialStatus, onClose }: Props) {
 
   return <>
     <button type="button" onClick={() => setDialogOpen(true)} className="ui-button ui-button-secondary min-h-9">
-      <Icon name="recovery" size={15} /> {status === "IN_TRANSIT" ? "Terima batch" : final ? "Lihat hasil" : "Catat hasil"}
+      <Icon name="recovery" size={15} /> {["OPEN", "IN_TRANSIT"].includes(status) ? "Terima batch" : final ? "Lihat hasil" : "Catat hasil"}
     </button>
     <dialog id="partner-processing-dialog" aria-label="Pengolahan dan pemulihan batch" className="batch-dialog"
       onClose={() => { setDialogOpen(false); onClose?.(); }}
@@ -150,7 +165,14 @@ export function ProcessingPanel({ batchId, initialStatus, onClose }: Props) {
             </FormField>
           </div> : <p className="ui-field-hint flex items-center gap-2"><Badge tone="success">Selesai</Badge> Batch telah ditutup; hasil bersifat final dan append-only.</p>}
 
-          {status === "IN_TRANSIT" ? <form className="grid gap-3 border-t border-[var(--color-border)] pt-4" onSubmit={receive}>
+          {status === "OPEN" ? (
+            <div className="grid gap-3 border-t border-[var(--color-border)] pt-4">
+              <p className="ui-field-hint">Batch baru dibuat dan siap diproses. Klik untuk melanjutkan ke pencatatan massa diterima.</p>
+              <button type="button" className="ui-button ui-button-primary w-fit" onClick={startProcessing} disabled={busy === "dispatch"}>
+                {busy === "dispatch" ? <><span className="ui-spinner" aria-hidden="true" /> Memproses…</> : <><Icon name="recycle" size={16} /> Mulai proses batch</>}
+              </button>
+            </div>
+          ) : status === "IN_TRANSIT" ? <form className="grid gap-3 border-t border-[var(--color-border)] pt-4" onSubmit={receive}>
             <FormField id="proc-received" label="Berat diterima (gram)" hint="Ditimbang saat diterima; selisih dengan berat terkumpul butuh catatan." required>
               <Input id="proc-received" inputMode="numeric" value={received} onChange={(event) => setReceived(event.target.value.replace(/[^0-9]/g, ""))} placeholder={detail.collected_weight_g ? String(detail.collected_weight_g) : "mis. 42"} />
             </FormField>

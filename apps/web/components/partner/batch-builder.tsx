@@ -8,14 +8,11 @@ import { ApiError, claimApi } from "@/lib/claims/client";
 import { MATERIAL_LABEL, grams, wib } from "./labels";
 import type { PartnerReceipt } from "@/lib/partner/service";
 
-type BatchReceipt = { batch_id: string; status: "OPEN"; item_count: number; collected_weight_g: number; is_demo: true };
-
 export function BatchBuilder({ available }: { available: PartnerReceipt[] }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<BatchReceipt | null>(null);
 
   // One batch = one brand + one material category (P0 invariant).
   const groups = useMemo(() => {
@@ -47,13 +44,15 @@ export function BatchBuilder({ available }: { available: PartnerReceipt[] }) {
     if (!valid) { setError("Pilih item dari satu brand dan satu kategori material."); return; }
     setBusy(true); setError(null);
     try {
-      const data = await claimApi<BatchReceipt>("/api/v1/partner/batches", {
+      await claimApi<{ batch_id: string; status: string }>("/api/v1/partner/batches", {
         method: "POST",
         headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() },
         body: JSON.stringify({ claim_ids: [...selected] }),
       });
-      setReceipt(data);
       setSelected(new Set());
+      // The unified partner org processes its own batches (ADR-035/ADR-039):
+      // creation auto-dispatches, so continue straight on Pengolahan & Recovery.
+      router.push("/partner/processing");
       router.refresh();
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : "Layanan sementara tidak tersedia. Coba lagi nanti.");
@@ -66,14 +65,6 @@ export function BatchBuilder({ available }: { available: PartnerReceipt[] }) {
   }
 
   return <div className="grid gap-4">
-    {receipt ? <div className="grid gap-2 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-heading text-sm font-bold">Batch dibuat</p>
-        <Badge tone="neutral">OPEN · siap dikirim</Badge>
-      </div>
-      <p className="ui-field-hint">#{receipt.batch_id.slice(0, 8)} · {receipt.item_count} unit · {grams(receipt.collected_weight_g)}. Kirim batch dari tab Batch Kemasan setelah siap.</p>
-    </div> : null}
-
     {error ? <p role="alert" className="ui-notice ui-tone-danger">{error}</p> : null}
 
     <div className="grid gap-4">

@@ -1,22 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Badge } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Icon } from "@/components/public/icon";
-import { ApiError, claimApi } from "@/lib/claims/client";
+import { claimApi } from "@/lib/claims/client";
 import { MATERIAL_LABEL, grams, wib, pct } from "./labels";
 import type { PartnerBatchDetail } from "@/lib/partner/service";
 import type { BatchStatus } from "@/lib/ui/status";
 
 type Props = { batchId: string; initialStatus: BatchStatus; onClose?: () => void };
-type Receipt = { batch_id: string; status: string };
 
 export function DispatchPanel({ batchId, initialStatus, onClose }: Props) {
-  const router = useRouter();
-  const [status, setStatus] = useState(initialStatus);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [status] = useState(initialStatus);
   const [detail, setDetail] = useState<PartnerBatchDetail | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -34,19 +30,6 @@ export function DispatchPanel({ batchId, initialStatus, onClose }: Props) {
     if (!dialogOpen && dialog?.open) dialog.close();
   }, [dialogOpen]);
 
-  const dispatch = async () => {
-    setBusy(true); setError(null);
-    try {
-      const data = await claimApi<Receipt>(`/api/v1/partner/batches/${batchId}/dispatch`, {
-        method: "POST", headers: { "content-type": "application/json", "Idempotency-Key": crypto.randomUUID() }, body: "{}",
-      });
-      setStatus(data.status as BatchStatus);
-      router.refresh();
-    } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : "Layanan sementara tidak tersedia. Coba lagi nanti.");
-    } finally { setBusy(false); }
-  };
-
   const progress = detail ? pct(detail.recovered_weight_g, detail.received_weight_g) : null;
 
   return <>
@@ -60,15 +43,13 @@ export function DispatchPanel({ batchId, initialStatus, onClose }: Props) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-lg">Batch #{batchId.slice(0, 8)}</h2>
-            <p className="ui-field-hint">Sisi pengumpulan · kirim ke mitra pengolah setelah pengepakan.</p>
+            <p className="ui-field-hint">Batch diproses langsung oleh organisasi Anda — pengumpul dan pengolah terpadu (PARTNER).</p>
           </div>
           <div className="flex items-center gap-2">
             <StatusChip kind="batch" status={status} />
             <button type="button" onClick={() => setDialogOpen(false)} className="ui-button ui-button-ghost ui-icon-button" aria-label="Tutup detail batch"><Icon name="chevron" size={16} /></button>
           </div>
         </div>
-
-        {error ? <p role="alert" className="ui-notice ui-tone-danger">{error}</p> : null}
 
         {!detail ? <span className="ui-skeleton" aria-hidden="true" /> : <div className="grid gap-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -101,9 +82,14 @@ export function DispatchPanel({ batchId, initialStatus, onClose }: Props) {
             </ul>
           </div> : null}
 
-          {status === "OPEN" ? <button type="button" onClick={dispatch} disabled={busy} className="ui-button ui-button-primary w-fit">
-            {busy ? <><span className="ui-spinner" aria-hidden="true" /> Mengirim…</> : <><Icon name="arrow" size={16} /> Kirim ke mitra pengolah</>}
-          </button> : <p className="ui-field-hint flex items-center gap-2"><Badge tone="success">Terkirim</Badge> Batch sudah dalam pengiriman; pembaruan berikutnya dicatat mitra pengolah.</p>}
+          {status === "OPEN" ? (
+            <div className="grid gap-2">
+              <p className="ui-field-hint">Batch siap diproses — lanjutkan ke Pengolahan &amp; Recovery untuk mengunggah bukti penerimaan dan mencatat massa aktual.</p>
+              <Link href="/partner/processing" className="ui-button ui-button-primary w-fit">
+                <Icon name="recycle" size={16} /> Buka di Pengolahan &amp; Recovery
+              </Link>
+            </div>
+          ) : <p className="ui-field-hint flex items-center gap-2"><Badge tone="success">Diproses</Badge> Batch berada di alur pengolahan organisasi Anda; hasil pemulihan dicatat di halaman Pengolahan &amp; Recovery.</p>}
         </div>}
       </div>
     </dialog>

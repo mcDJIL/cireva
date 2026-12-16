@@ -29,14 +29,14 @@ export default async function BatchesPage() {
     <DeepBanner
       eyebrow="Pengumpulan · satu brand satu material"
       title={<>Batch <span className="text-[#85f8c4]">Kemasan</span></>}
-      description="Kelompokkan setoran yang sudah diterima menjadi batch, lalu kirim ke mitra pengolah. Satu item hanya dapat berada dalam satu batch."
+      description="Kelompokkan setoran yang sudah diterima menjadi batch. Batch langsung diproses oleh organisasi Anda di halaman Pengolahan & Recovery — satu item hanya dapat berada dalam satu batch."
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
-          <Icon name="box" size={14} className="text-[#85f8c4]" /> {openCount} siap kirim
+          <Icon name="box" size={14} className="text-[#85f8c4]" /> {openCount} menunggu proses
         </span>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
-          <Icon name="arrow" size={14} className="text-[#fbbf24]" /> {transitCount} dalam pengiriman
+          <Icon name="arrow" size={14} className="text-[#fbbf24]" /> {transitCount} dalam proses
         </span>
       </div>
     </DeepBanner>
@@ -54,7 +54,7 @@ export default async function BatchesPage() {
       <section className="ui-card grid content-start gap-4" aria-label="Daftar batch pengumpulan">
         <div className="grid gap-1">
           <h2 className="text-lg">Batch Pengumpulan</h2>
-          <p className="ui-field-hint">Batch yang Anda buat beserta status pengiriman ke pengolah.</p>
+          <p className="ui-field-hint">Batch yang Anda buat, langsung diproses oleh organisasi Anda.</p>
         </div>
         {batches === null ? <div className="ui-state" role="alert"><p className="ui-state-title">Data belum dapat dimuat</p><p className="ui-muted">Coba muat ulang halaman.</p></div>
         : list.length === 0 ? <div className="ui-state"><p className="ui-state-title">Belum ada batch</p><p className="ui-muted">Batch muncul setelah Anda mengelompokkan setoran yang diterima.</p></div>
