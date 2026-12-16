@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { DashboardShell } from "@/components/shell/dashboard-shell";
+import { BrandShell } from "@/components/brand/brand-shell";
 import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 
 export default async function BrandLayout({ children }: { children: ReactNode }) {
   const viewer = await requireRole(["BRAND"]);
   if (!viewer) return <AccessDenied />;
-  return <DashboardShell workspace="brand" viewer={viewer}>{children}</DashboardShell>;
+  return <BrandShell viewer={viewer}>{children}</BrandShell>;
 }
 
 export const instant = false;

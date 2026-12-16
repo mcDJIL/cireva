@@ -101,6 +101,10 @@ export default async function BrandHomePage() {
   const recovery = metrics?.recovery_rate ?? null;
   const recoveryReason = metrics?.recovery_rate_reason ? RECOVERY_REASONS[metrics.recovery_rate_reason] : null;
   const outcome = metrics?.outcome_period;
+  // Honest fallback: while the collection cohort is not fully covered by closed
+  // batches, the closed-batch mass ratio is shown and clearly labeled as such.
+  const outcomeRatio = outcome && outcome.received_weight_g > 0 ? outcome.recovered_weight_g / outcome.received_weight_g : null;
+  const displayed = recovery ?? outcomeRatio;
   const asOf = metrics ? new Intl.DateTimeFormat(id, { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(metrics.as_of)) : null;
   const totalUnits = metrics ? metrics.collection_series.reduce((sum: number, point: { collected_units: number }) => sum + point.collected_units, 0) : 0;
 
@@ -114,7 +118,9 @@ export default async function BrandHomePage() {
       <div className="ui-card flex flex-wrap items-center gap-2 !py-3">
         <span className="size-2.5 rounded-full bg-[var(--color-brand)]" aria-hidden="true" />
         <p className="font-heading text-sm font-bold">{periodText}</p>
-        {recovery !== null ? <span className="ui-badge ui-tone-success">Pemulihan {pct(recovery)}</span> : <span className="ui-badge ui-tone-warning">Pemulihan N/A</span>}
+        {recovery !== null ? <span className="ui-badge ui-tone-success">Pemulihan {pct(recovery)}</span>
+          : outcomeRatio !== null ? <span className="ui-badge ui-tone-neutral">Pemulihan {pct(outcomeRatio)} (batch)</span>
+          : <span className="ui-badge ui-tone-warning">Pemulihan N/A</span>}
       </div>
     </header>
 
@@ -124,9 +130,12 @@ export default async function BrandHomePage() {
         sub={delta !== null ? `${delta > 0 ? "+" : ""}${new Intl.NumberFormat(id, { maximumFractionDigits: 1 }).format(delta)}% vs periode lalu` : "Bandingkan dengan periode sebelumnya belum tersedia"} strip="brand" />
       <StatCard label="Berat Terkumpul" chip="GRAM AKTUAL" value={metrics ? kg(metrics.collected_weight_g) : undefined}
         valueState={metrics ? undefined : "error"} sub="Ditimbang mitra saat penerimaan fisik, bukan estimasi" strip="mix" />
-      <StatCard label="Tingkat Pemulihan" chip="PEMULIHAN" value={recovery !== null ? pct(recovery) : undefined}
-        valueState={recovery !== null ? undefined : (metrics ? "empty" : "error")}
-        sub={recovery !== null ? `${kg(metrics!.recovered_weight_g)} pulih dari kohort batch lengkap` : recoveryReason ?? "N/A tanpa kohort batch lengkap"} strip="brand" />
+      <StatCard label="Tingkat Pemulihan" chip={recovery !== null ? "PEMULIHAN" : displayed !== null ? "BATCH SELESAI" : "PEMULIHAN"} chipTone={recovery !== null ? "neutral" : displayed !== null ? "demo" : "neutral"}
+        value={displayed !== null ? pct(displayed) : undefined}
+        valueState={displayed !== null ? undefined : (metrics ? "empty" : "error")}
+        sub={recovery !== null ? `${kg(metrics!.recovered_weight_g)} pulih dari kohort batch lengkap`
+          : outcomeRatio !== null ? `${kg(outcome!.recovered_weight_g)} pulih dari ${kg(outcome!.received_weight_g)} diterima pada batch yang sudah ditutup; kohort penuh menunggu batch menutup seluruh item`
+          : recoveryReason ?? "N/A tanpa kohort batch lengkap"} strip="brand" />
       <StatCard label="Biaya Program" chip="AKTIF" chipTone="demo" value={metrics ? rupiah(metrics.program_cost_rp) : undefined}
         valueState={metrics ? undefined : "error"} sub={metrics ? `Termasuk komisi mitra ${rupiah(metrics.partner_compensation_rp)} (insentif program)` : "Nilai dari ledger"} strip="gold" />
     </section>
