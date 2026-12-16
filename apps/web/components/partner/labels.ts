@@ -29,3 +29,23 @@ export function todayWib(nowMs: number = Date.now()) {
   const iso = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate())).toISOString().slice(0, 10);
   return iso;
 }
+
+/** WIB calendar day key (YYYY-MM-DD) for a timestamp. */
+export function wibDayKey(value: string) {
+  return new Date(Date.parse(value) + 7 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** Last 7 WIB calendar days (oldest first) as empty daily buckets for charts. */
+export function last7WibDays(nowMs: number = Date.now()) {
+  const shifted = new Date(nowMs + 7 * 3_600_000);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate() - (6 - index)));
+    return {
+      key: date.toISOString().slice(0, 10),
+      label: new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" }).format(date),
+      full: new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(date),
+      accepted: 0,
+      rejected: 0,
+    };
+  });
+}

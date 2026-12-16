@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listPartnerLedger, partnerLedgerQuery, sumEarned } from "@/lib/partner/service";
 import { Badge } from "@/components/ui/card";
 import { Icon } from "@/components/public/icon";
+import { DeepBanner } from "@/components/consumer/ui";
 import { wib, rupiah } from "@/components/partner/labels";
 
 export const metadata: Metadata = { title: "Alokasi Insentif" };
@@ -41,18 +42,24 @@ export default async function InsentifPage({ searchParams }: { searchParams: Pro
 
   const totals = totalsPage ? sumEarned(totalsPage.items, orgIds) : null;
 
-  return <div className="brand-home">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Insentif sirkular</Badge><Badge tone="neutral">{orgIds.length} organisasi</Badge></div>
-        <h1>Alokasi <span className="green-text">Insentif Mitra</span></h1>
-        <p className="ui-muted">Komisi pengumpulan dan insentif pengolahan tercatat dari ledger. Nilai adalah hak insentif program — tanpa pencairan tunai atau pembayaran nyata.</p>
+  return <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-5 sm:gap-6">
+    <DeepBanner
+      eyebrow="Insentif sirkular · hak insentif program"
+      title={<>Alokasi <span className="text-[#85f8c4]">Insentif Mitra</span></>}
+      description="Komisi pengumpulan dan insentif pengolahan tercatat dari ledger. Nilai adalah hak insentif program — tanpa pencairan tunai atau pembayaran nyata."
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="coins" size={14} className="text-[#fbbf24]" /> {totals ? rupiah(totals.total) : "Memuat…"} tercatat
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          {orgIds.length} organisasi mitra
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#fbbf2455] bg-[#fbbf241f] px-3 py-1 text-[0.6875rem] font-semibold text-[#fde68a] backdrop-blur">
+          Ledger append-only
+        </span>
       </div>
-      <div className="ui-card grid gap-1 !py-4">
-        <p className="text-xs font-semibold tracking-[.12em] text-[var(--color-muted)] uppercase">Total Insentif Tercatat</p>
-        <p className="font-heading text-2xl font-extrabold tabular-nums text-[var(--color-brand)]">{totals ? rupiah(totals.total) : "—"}</p>
-      </div>
-    </header>
+    </DeepBanner>
 
     <section className="brand-stats-3" aria-label="Ringkasan insentif">
       <div className="ui-card metric-card grid gap-3">

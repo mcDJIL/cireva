@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listPartnerReceipts, partnerReceiptQuery } from "@/lib/partner/service";
 import { Badge } from "@/components/ui/card";
 import { Icon } from "@/components/public/icon";
+import { DeepBanner } from "@/components/consumer/ui";
 
 export const metadata: Metadata = { title: "Riwayat Mitra" };
 
@@ -23,12 +24,21 @@ export default async function PartnerHistoryPage() {
 
   const receipts = [...(accepted?.items ?? []), ...(rejected?.items ?? [])].sort((a, b) => Date.parse(b.verified_at) - Date.parse(a.verified_at));
 
-  return <div className="brand-home">
-    <header className="grid gap-2">
-      <Badge tone="demo">Tanda terima fisik</Badge>
-      <h1>Riwayat <span className="green-text">Verifikasi</span></h1>
-      <p className="ui-muted max-w-2xl">Semua verifikasi fisik yang Anda catat di titik setoran organisasi ini — penerimaan dan penolakan, dengan berat dan material aktual. Token QR mentah tidak pernah ditampilkan.</p>
-    </header>
+  return <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-5 sm:gap-6">
+    <DeepBanner
+      eyebrow="Tanda terima fisik"
+      title={<>Riwayat <span className="text-[#85f8c4]">Verifikasi</span></>}
+      description="Semua verifikasi fisik yang Anda catat di titik setoran organisasi ini — penerimaan dan penolakan, dengan berat dan material aktual. Token QR mentah tidak pernah ditampilkan."
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="check" size={14} className="text-[#85f8c4]" /> {accepted?.items.length ?? "—"} diterima
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="shield" size={14} className="text-[#fbbf24]" /> Append-only tanpa data pribadi konsumen
+        </span>
+      </div>
+    </DeepBanner>
 
     <section className="brand-stats-3" aria-label="Ringkasan riwayat">
       <div className="ui-card metric-card grid gap-3">

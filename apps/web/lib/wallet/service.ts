@@ -54,6 +54,42 @@ function readSnapshotPoints(snapshot: Json | null): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+export type MonthlyClaimActivity = {
+  key: string;
+  label: string;
+  accepted: number;
+  total: number;
+};
+
+/** Aggregates the consumer's own claims per WIB month for the dashboard trend chart. */
+export async function listConsumerMonthlyActivity(db: Db, userId: string, months = 6): Promise<MonthlyClaimActivity[]> {
+  const nowWib = new Date(Date.now() + 7 * 3_600_000);
+  const buckets: Array<{ key: string; label: string; accepted: number; total: number }> = [];
+  for (let offset = months - 1; offset >= 0; offset -= 1) {
+    const date = new Date(Date.UTC(nowWib.getUTCFullYear(), nowWib.getUTCMonth() - offset, 1));
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    const label = new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" }).format(date);
+    buckets.push({ key, label, accepted: 0, total: 0 });
+  }
+  const start = `${buckets[0].key}-01T00:00:00+07:00`;
+  const { data, error } = await db.from("claims")
+    .select("created_at,status")
+    .eq("consumer_id", userId)
+    .gte("created_at", start);
+  if (error) throw new Error("WALLET_UNAVAILABLE");
+
+  const byKey = new Map(buckets.map((bucket) => [bucket.key, bucket]));
+  for (const row of data ?? []) {
+    const shifted = new Date(Date.parse(row.created_at) + 7 * 3_600_000);
+    const key = `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, "0")}`;
+    const bucket = byKey.get(key);
+    if (!bucket) continue;
+    bucket.total += 1;
+    if ((COLLECTED_STATUSES as readonly string[]).includes(row.status)) bucket.accepted += 1;
+  }
+  return buckets;
+}
+
 export async function countConsumerClaims(db: Db, userId: string, statuses?: readonly ClaimStatus[]) {
   let query = db.from("claims").select("id", { count: "exact", head: true }).eq("consumer_id", userId);
   if (statuses) query = query.in("status", [...statuses]);

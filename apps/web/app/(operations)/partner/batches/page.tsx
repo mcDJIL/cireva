@@ -3,9 +3,9 @@ import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listPartnerBatches, listPartnerReceipts, partnerBatchQuery, partnerReceiptQuery } from "@/lib/partner/service";
-import { Badge } from "@/components/ui/card";
-import { StatusChip } from "@/components/ui/status-chip";
 import { Icon } from "@/components/public/icon";
+import { DeepBanner } from "@/components/consumer/ui";
+import { StatusChip } from "@/components/ui/status-chip";
 import { BatchBuilder } from "@/components/partner/batch-builder";
 import { DispatchRow } from "@/components/partner/dispatch-row";
 import { MATERIAL_LABEL, grams, wib } from "@/components/partner/labels";
@@ -25,15 +25,21 @@ export default async function BatchesPage() {
   const openCount = list.filter((batch) => batch.status === "OPEN").length;
   const transitCount = list.filter((batch) => batch.status === "IN_TRANSIT").length;
 
-  return <div className="brand-home">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengumpulan</Badge><Badge tone="neutral">Satu brand · satu material</Badge></div>
-        <h1>Batch <span className="green-text">Kemasan</span></h1>
-        <p className="ui-muted">Kelompokkan setoran yang sudah diterima menjadi batch, lalu kirim ke mitra pengolah. Satu item hanya dapat berada dalam satu batch.</p>
+  return <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-5 sm:gap-6">
+    <DeepBanner
+      eyebrow="Pengumpulan · satu brand satu material"
+      title={<>Batch <span className="text-[#85f8c4]">Kemasan</span></>}
+      description="Kelompokkan setoran yang sudah diterima menjadi batch, lalu kirim ke mitra pengolah. Satu item hanya dapat berada dalam satu batch."
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="box" size={14} className="text-[#85f8c4]" /> {openCount} siap kirim
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="arrow" size={14} className="text-[#fbbf24]" /> {transitCount} dalam pengiriman
+        </span>
       </div>
-      <div className="ui-card flex flex-wrap items-center gap-2 !py-3"><span className="size-2.5 rounded-full bg-[var(--color-brand)]" aria-hidden="true" /><p className="font-heading text-sm font-bold">{openCount} siap kirim · {transitCount} dalam pengiriman</p></div>
-    </header>
+    </DeepBanner>
 
     <div className="brand-columns">
       <section className="ui-card grid content-start gap-4" aria-label="Buat batch dari setoran tersedia">

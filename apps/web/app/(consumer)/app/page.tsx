@@ -4,11 +4,12 @@ import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listRewards } from "@/lib/rewards/service";
-import { countConsumerClaims, getWalletSummary, listHistoryClaims, COLLECTED_STATUSES, RUNNING_STATUSES, MATERIAL_LABELS } from "@/lib/wallet/service";
+import { countConsumerClaims, getWalletSummary, listConsumerMonthlyActivity, listHistoryClaims, COLLECTED_STATUSES, RUNNING_STATUSES, MATERIAL_LABELS } from "@/lib/wallet/service";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Icon } from "@/components/public/icon";
 import { REWARD_CATEGORY_LABEL, type RewardCategory } from "@/components/consumer/labels";
 import { EmptyState, IconTile, Panel, StatCard } from "@/components/consumer/ui";
+import { ActivityLineChart } from "@/components/charts/activity-line-chart";
 
 export const metadata: Metadata = {
   title: "Beranda Konsumen",
@@ -66,12 +67,13 @@ export default async function ConsumerHomePage() {
   const viewer = await requireRole(["CONSUMER"]);
   if (!viewer) return <AccessDenied />;
   const db = await createSupabaseServerClient();
-  const [wallet, recent, rewards, collectedCount, runningCount] = await Promise.all([
+  const [wallet, recent, rewards, collectedCount, runningCount, monthly] = await Promise.all([
     getWalletSummary(db, viewer.userId).catch(() => null),
     listHistoryClaims(db, viewer.userId, { limit: 5 }).catch(() => ({ items: [], next_cursor: null })),
     listRewards(db).catch(() => []),
     countConsumerClaims(db, viewer.userId, COLLECTED_STATUSES).catch(() => null),
     countConsumerClaims(db, viewer.userId, RUNNING_STATUSES).catch(() => null),
+    listConsumerMonthlyActivity(db, viewer.userId, 6).catch(() => []),
   ]);
 
   const affordable = wallet ? rewards.filter((reward) => reward.points_cost <= wallet.final_points).length : 0;
@@ -163,67 +165,61 @@ export default async function ConsumerHomePage() {
       </section>
 
       <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[1.15fr_0.85fr]">
-        <Panel className="animate-fade-up delay-200 grid gap-4 p-5 sm:p-6" aria-label="Aktivitas terakhir">
+        <Panel className="animate-fade-up delay-200 grid content-start gap-4 p-5 sm:p-6" aria-label="Jejak kontribusi dan dampak">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <IconTile icon="doc" tone="emerald" />
+              <IconTile icon="chart" tone="emerald" />
               <div>
-                <h2 className="font-heading text-base font-bold text-[#131b2e]">Aktivitas Terakhir</h2>
-                <p className="text-xs text-[#5c6b64]">Status klaim terbaru akun Anda</p>
+                <h2 className="font-heading text-base font-bold text-[#131b2e]">Jejak Kontribusi &amp; Dampak</h2>
+                <p className="text-xs text-[#5c6b64]">Kemasan yang diterima mitra per bulan dari riwayat klaim Anda</p>
               </div>
             </div>
-            <Link href="/app/history" className="inline-flex items-center gap-1 text-xs font-bold text-[#006948] transition-colors hover:text-[#004f35]">
-              Lihat semua <Icon name="arrow" size={14} />
-            </Link>
+            <span className="rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[0.625rem] font-bold text-[#006948]">6 bulan terakhir</span>
           </div>
 
-          {recent.items.length === 0 ? (
-            <EmptyState icon="scan" title="Belum ada aktivitas" body="Mulai dengan memindai kemasan kosmetik pertama Anda untuk melihat riwayat di sini.">
-              <Link href="/app/scan" className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#006948] px-4 py-2 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#004f35]">
-                <Icon name="scan" size={15} /> Pindai sekarang
-              </Link>
-            </EmptyState>
-          ) : (
-            <ul className="grid min-w-0 grid-cols-1 gap-2.5">
-              {recent.items.map((claim, index) => (
-                <li key={claim.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${220 + index * 50}ms` }}>
-                  <Link href={`/app/scan/${claim.id}`} className="group flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-[#e2ece6] bg-[#fbfdfc] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#10b98166] hover:bg-white hover:shadow-[0_12px_24px_-18px_rgba(2,21,13,0.4)]">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <span className="grid size-10 flex-none place-items-center rounded-xl bg-[#ecfdf5] font-heading text-xs font-bold text-[#006948]">#{claim.id.slice(0, 4).toUpperCase()}</span>
-                      <div className="min-w-0">
-                        <p className="truncate font-heading text-sm font-bold text-[#131b2e]">
-                          {claim.product ? claim.product.name : `Klaim #${claim.id.slice(0, 8)}`}
-                        </p>
-                        <p className="mt-0.5 truncate text-[0.6875rem] text-[#5c6b64]">
-                          {dateLabel(claim.created_at)} WIB
-                          {claim.product ? ` · ${materialLabel(claim.product.material_category)}` : ""}
-                          {claim.point_name ? ` · ${claim.point_name}` : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="flex-none"><StatusChip status={claim.status} /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <p className="font-heading text-[2.4rem] leading-none font-extrabold tracking-[-0.04em] text-[#006948] tabular-nums">
+              {collectedCount ?? "—"}
+            </p>
+            <p className="pb-1 font-heading text-sm font-bold text-[#131b2e]">kemasan diterima mitra</p>
+          </div>
+          <p className="-mt-2 text-xs leading-relaxed text-[#3d4a42]">
+            {wallet ? `Setara ${rupiah(wallet.program_cost_rp)} alokasi program dari ledger akun Anda. Poin final hanya setelah verifikasi fisik.` : "Ringkasan ledger sedang dimuat."}
+          </p>
 
-          <div className="mt-1 grid gap-3 rounded-[1.15rem] border border-[#e2ece6] bg-[#f8fbf9] p-4 sm:grid-cols-3">
-            {[
-              { no: "01", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog produk." },
-              { no: "02", title: "Tunjukkan QR", body: "Petugas mitra menimbang dan memeriksa fisik kemasan." },
-              { no: "03", title: "Poin final", body: "Poin tercatat di ledger setelah verifikasi." },
-            ].map((step) => (
-              <div key={step.no} className="flex gap-3">
-                <span className="grid size-7 flex-none place-items-center rounded-full bg-[#006948] font-heading text-[0.625rem] font-bold text-white">{step.no}</span>
-                <div className="min-w-0">
-                  <p className="font-heading text-xs font-bold text-[#131b2e]">{step.title}</p>
-                  <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[#5c6b64]">{step.body}</p>
-                </div>
+          <div className="rounded-[1.25rem] border border-[#e2ece6] bg-[#f8fbf9] p-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-heading text-xs font-bold text-[#131b2e]">Tren Kemasan Diterima</p>
+              <p className="text-[0.625rem] font-semibold text-[#5c6b64]">{monthly.length ? `${monthly[0].label} – ${monthly[monthly.length - 1].label}` : "Belum ada data"}</p>
+            </div>
+            {monthly.length ? (
+              <ActivityLineChart
+                ariaLabel={`Jumlah kemasan diterima mitra per bulan: ${monthly.map((point) => `${point.label} ${point.accepted}`).join(", ")}`}
+                points={monthly.map((point) => ({ label: point.label, value: point.accepted, detail: `${point.total} klaim dibuat` }))}
+              />
+            ) : (
+              <div className="grid h-40 place-items-center rounded-xl border border-dashed border-[#cfe0d7] bg-white/60 text-center text-xs text-[#5c6b64]">
+                Grafik muncul setelah ada aktivitas klaim pada akun ini.
               </div>
-            ))}
+            )}
           </div>
-          <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Belum ada pencairan tunai; nilai rupiah adalah alokasi program.</p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="group flex items-center gap-3 rounded-[1.15rem] bg-[#eff6ff] px-4 py-3 transition-transform duration-300 hover:-translate-y-0.5">
+              <span className="grid size-10 flex-none place-items-center rounded-2xl bg-white text-[#075985] shadow-[0_6px_14px_-8px_rgba(7,89,133,0.6)]" aria-hidden="true"><Icon name="coins" size={18} /></span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg leading-tight font-extrabold text-[#131b2e] tabular-nums">{wallet ? number(wallet.final_points) : "—"} <span className="text-xs font-bold text-[#075985]">poin</span></p>
+                <p className="truncate text-[0.6875rem] text-[#3d4a42]">Poin final dari ledger</p>
+              </div>
+            </div>
+            <div className="group flex items-center gap-3 rounded-[1.15rem] bg-[#ecfdf5] px-4 py-3 transition-transform duration-300 hover:-translate-y-0.5">
+              <span className="grid size-10 flex-none place-items-center rounded-2xl bg-white text-[#006948] shadow-[0_6px_14px_-8px_rgba(0,105,72,0.6)]" aria-hidden="true"><Icon name="recycle" size={18} /></span>
+              <div className="min-w-0">
+                <p className="font-heading text-lg leading-tight font-extrabold text-[#131b2e] tabular-nums">{runningCount ?? "—"} <span className="text-xs font-bold text-[#006948]">klaim</span></p>
+                <p className="truncate text-[0.6875rem] text-[#3d4a42]">Sedang berjalan</p>
+              </div>
+            </div>
+          </div>
         </Panel>
 
         <Panel className="animate-fade-up delay-300 grid content-start gap-4 p-5 sm:p-6" aria-label="Katalog reward">
@@ -278,6 +274,69 @@ export default async function ConsumerHomePage() {
           </div>
         </Panel>
       </div>
+
+      <Panel className="animate-fade-up delay-300 grid gap-4 p-5 sm:p-6" aria-label="Aktivitas terakhir">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <IconTile icon="doc" tone="emerald" />
+            <div>
+              <h2 className="font-heading text-base font-bold text-[#131b2e]">Aktivitas Terakhir</h2>
+              <p className="text-xs text-[#5c6b64]">Status klaim terbaru akun Anda</p>
+            </div>
+          </div>
+          <Link href="/app/history" className="inline-flex items-center gap-1 text-xs font-bold text-[#006948] transition-colors hover:text-[#004f35]">
+            Lihat semua <Icon name="arrow" size={14} />
+          </Link>
+        </div>
+
+        {recent.items.length === 0 ? (
+          <EmptyState icon="scan" title="Belum ada aktivitas" body="Mulai dengan memindai kemasan kosmetik pertama Anda untuk melihat riwayat di sini.">
+            <Link href="/app/scan" className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#006948] px-4 py-2 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#004f35]">
+              <Icon name="scan" size={15} /> Pindai sekarang
+            </Link>
+          </EmptyState>
+        ) : (
+          <ul className="grid min-w-0 grid-cols-1 gap-2.5 md:grid-cols-2">
+            {recent.items.map((claim, index) => (
+              <li key={claim.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${220 + index * 50}ms` }}>
+                <Link href={`/app/scan/${claim.id}`} className="group flex flex-wrap items-center justify-between gap-3 rounded-[1.1rem] border border-[#e2ece6] bg-[#fbfdfc] p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#10b98166] hover:bg-white hover:shadow-[0_12px_24px_-18px_rgba(2,21,13,0.4)]">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="grid size-10 flex-none place-items-center rounded-xl bg-[#ecfdf5] font-heading text-xs font-bold text-[#006948]">#{claim.id.slice(0, 4).toUpperCase()}</span>
+                    <div className="min-w-0">
+                      <p className="truncate font-heading text-sm font-bold text-[#131b2e]">
+                        {claim.product ? claim.product.name : `Klaim #${claim.id.slice(0, 8)}`}
+                      </p>
+                      <p className="mt-0.5 truncate text-[0.6875rem] text-[#5c6b64]">
+                        {dateLabel(claim.created_at)} WIB
+                        {claim.product ? ` · ${materialLabel(claim.product.material_category)}` : ""}
+                        {claim.point_name ? ` · ${claim.point_name}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="flex-none"><StatusChip status={claim.status} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-1 grid gap-3 rounded-[1.15rem] border border-[#e2ece6] bg-[#f8fbf9] p-4 sm:grid-cols-3">
+          {[
+            { no: "01", title: "Pindai kemasan", body: "AI menyarankan kandidat produk dari katalog produk." },
+            { no: "02", title: "Tunjukkan QR", body: "Petugas mitra menimbang dan memeriksa fisik kemasan." },
+            { no: "03", title: "Poin final", body: "Poin tercatat di ledger setelah verifikasi." },
+          ].map((step) => (
+            <div key={step.no} className="flex gap-3">
+              <span className="grid size-7 flex-none place-items-center rounded-full bg-[#006948] font-heading text-[0.625rem] font-bold text-white">{step.no}</span>
+              <div className="min-w-0">
+                <p className="font-heading text-xs font-bold text-[#131b2e]">{step.title}</p>
+                <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[#5c6b64]">{step.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="text-[0.6875rem] leading-relaxed text-[#5c6b64]">Belum ada pencairan tunai; nilai rupiah adalah alokasi program.</p>
+      </Panel>
     </div>
   );
 }

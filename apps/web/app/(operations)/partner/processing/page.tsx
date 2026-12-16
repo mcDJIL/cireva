@@ -3,9 +3,9 @@ import { AccessDenied } from "@/components/auth/access-denied";
 import { requireRole } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listPartnerBatches, partnerBatchQuery } from "@/lib/partner/service";
-import { Badge } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Icon } from "@/components/public/icon";
+import { DeepBanner } from "@/components/consumer/ui";
 import { ProcessingRow } from "@/components/partner/processing-row";
 import { MATERIAL_LABEL, grams, wib } from "@/components/partner/labels";
 
@@ -21,15 +21,24 @@ export default async function ProcessingPage() {
   const done = list.filter((batch) => ["RECOVERED", "PARTIALLY_RECOVERED", "NOT_RECOVERED"].includes(batch.status));
   const receivedGrams = done.reduce((sum, batch) => sum + batch.collected_weight_g, 0);
 
-  return <div className="brand-home">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="grid max-w-2xl gap-2">
-        <div className="flex flex-wrap gap-2"><Badge tone="demo">Pengolahan</Badge><Badge tone="neutral">Massa per batch</Badge></div>
-        <h1>Pengolahan & <span className="green-text">Recovery</span></h1>
-        <p className="ui-muted">Terima batch dari mitra pengumpul, unggah bukti foto, lalu catat hasil pemulihan gram aktual. Selisih massa wajib dijelaskan; hasil sebagian diungkap jujur.</p>
+  return <div className="mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 gap-5 sm:gap-6">
+    <DeepBanner
+      eyebrow="Pengolahan · massa per batch"
+      title={<>Pengolahan &amp; <span className="text-[#85f8c4]">Recovery</span></>}
+      description="Terima batch dari mitra pengumpul, unggah bukti foto, lalu catat hasil pemulihan gram aktual. Selisih massa wajib dijelaskan; hasil sebagian diungkap jujur."
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="recycle" size={14} className="text-[#85f8c4]" /> {active.length} batch aktif
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[0.6875rem] font-semibold text-[#e6fff2] backdrop-blur">
+          <Icon name="check" size={14} className="text-[#fbbf24]" /> {done.length} selesai
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#fbbf2455] bg-[#fbbf241f] px-3 py-1 text-[0.6875rem] font-semibold text-[#fde68a] backdrop-blur">
+          Pemulihan per batch, bukan per botol
+        </span>
       </div>
-      <div className="ui-card flex flex-wrap items-center gap-2 !py-3"><span className="size-2.5 rounded-full bg-[var(--color-brand)]" aria-hidden="true" /><p className="font-heading text-sm font-bold">{active.length} batch aktif · {done.length} selesai</p></div>
-    </header>
+    </DeepBanner>
 
     <section className="ui-card grid content-start gap-4" aria-label="Batch menunggu pengolahan">
       <div className="grid gap-1">
