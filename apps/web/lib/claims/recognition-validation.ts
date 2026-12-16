@@ -8,8 +8,12 @@ export const reviewDecisionSchema = z.discriminatedUnion("decision", [
 ]);
 export const reviewListSchema = z.object({ limit: claimListSchema.shape.limit, cursor: claimListSchema.shape.cursor }).strict();
 
+// DISCARDED is not a claim_status: the claim row was deleted server-side after an
+// unidentified or uncertain AI outcome, so nothing exists to list or track.
+export const RECOGNITION_RECEIPT_STATUSES = ["DISCARDED", ...CLAIM_STATUSES] as const;
+
 export const recognitionReceiptSchema = z.object({
-  claim_id: z.uuid(), status: z.enum(CLAIM_STATUSES),
+  claim_id: z.uuid(), status: z.enum(RECOGNITION_RECEIPT_STATUSES),
   candidates: z.array(z.object({ product_id: z.uuid(), name: z.string(), material_category: z.string(), confidence: z.null() })),
   source: z.enum(["VISION_MODEL", "MANUAL_REVIEW"]), model_version: z.string().nullable(), reasons: z.array(z.string()),
 });

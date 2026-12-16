@@ -62,46 +62,54 @@ test("concurrent identify calls get only one active lease and stale lease cannot
   await root.query("update private.claim_identification_leases set expires_at=now()-interval '1 second' where claim_id=$1", [claim.id]);
   const newLease = await begin(claim.id);
   await fails(finish(claim.id,oldLease), /VERSION_CONFLICT/);
-  assert.equal((await finish(claim.id,newLease,result("REVIEW",[]))).status, "REVIEW_REQUIRED");
+  const discarded = await finish(claim.id,newLease,result("REVIEW",[]));
+  assert.equal(discarded.status, "DISCARDED");
+  assert.equal((await root.query("select count(*)::int n from public.claims where id=$1", [claim.id])).rows[0].n, 0);
+  assert.equal((await root.query("select count(*)::int n from public.claim_images where claim_id=$1", [claim.id])).rows[0].n, 0);
 });
 
-test("unknown/timeout enters review; only provisioned reviewer approves and late AI cannot overwrite", async () => {
+test("unknown/timeout discards the claim; reviewer approve path stays provisioned for queue rows", async () => {
   const claim = await create(), lease = await begin(claim.id);
-  assert.equal((await finish(claim.id,lease,result("REVIEW",[]))).status, "REVIEW_REQUIRED");
-  await fails(user(owner, db => db.query("select public.review_claim($1,'APPROVE',$2,'x')", [claim.id,product])), /FORBIDDEN/);
+  const receipt = await finish(claim.id,lease,result("REVIEW",[]));
+  assert.equal(receipt.status, "DISCARDED");
+  assert.equal((await root.query("select count(*)::int n from public.claims where id=$1", [claim.id])).rows[0].n, 0);
+  await fails(review(claim.id,"APPROVE"), /NOT_FOUND/);
+  // Reviewer capability is exercised against a legacy/manually seeded queue row.
+  const queued = (await root.query("insert into public.claims(consumer_id,point_id,status) values ($1,$2,'REVIEW_REQUIRED') returning id", [owner,point])).rows[0].id;
+  await fails(user(owner, db => db.query("select public.review_claim($1,'APPROVE',$2,'x')", [queued,product])), /FORBIDDEN/);
   await fails(user(other, db => db.query("select * from private.claim_identification_leases")), /permission denied/);
-  const approved = await review(claim.id,"APPROVE");
+  const approved = await review(queued,"APPROVE");
   assert.equal(approved.status,"AWAITING_CONFIRMATION"); assert.equal(approved.source,"MANUAL_REVIEW");
-  const late = await finish(claim.id,lease,result());
+  const late = await finish(queued,lease,result());
   assert.equal(late.source,"MANUAL_REVIEW"); assert.equal(late.status,"AWAITING_CONFIRMATION");
-  assert.equal((await root.query("select count(*)::int n from public.vision_results where claim_id=$1", [claim.id])).rows[0].n,2);
-  assert.equal((await user(reviewer, db => db.query("select * from public.claim_images where claim_id=$1", [claim.id]))).rowCount,0);
+  assert.equal((await root.query("select count(*)::int n from public.vision_results where claim_id=$1", [queued])).rows[0].n,1);
 });
 
-test("archived or invented candidates route to review; reviewer cannot approve ineligible SKU", async () => {
+test("ineligible or invented candidates are discarded without a review queue entry", async () => {
   const claim = await create(), lease = await begin(claim.id);
   await root.query("update public.products set eligible=false where id=$1", [product]);
   try {
     const receipt = await finish(claim.id,lease);
-    assert.equal(receipt.status,"REVIEW_REQUIRED"); assert.deepEqual(receipt.candidates,[]);
+    assert.equal(receipt.status,"DISCARDED"); assert.deepEqual(receipt.candidates,[]);
     assert.deepEqual(receipt.reasons,["vision_candidate_ineligible"]);
-    await fails(review(claim.id,"APPROVE"),/INVALID_CANDIDATE/);
+    assert.equal((await root.query("select count(*)::int n from public.claims where id=$1", [claim.id])).rows[0].n, 0);
+    await fails(review(claim.id,"APPROVE"),/NOT_FOUND/);
   } finally { await root.query("update public.products set eligible=true where id=$1", [product]); }
-  await fails(review(claim.id,"APPROVE",randomUUID()),/INVALID_CANDIDATE/);
-  const rejected = await review(claim.id,"REJECT",null,"Item outside eligible catalog");
+  const queued = (await root.query("insert into public.claims(consumer_id,point_id,status) values ($1,$2,'REVIEW_REQUIRED') returning id", [owner,point])).rows[0].id;
+  await fails(review(queued,"APPROVE",randomUUID()),/INVALID_CANDIDATE/);
+  const rejected = await review(queued,"REJECT",null,"Item outside eligible catalog");
   assert.equal(rejected.status,"REJECTED"); assert.deepEqual(rejected.candidates,[]);
-  await fails(review(claim.id,"APPROVE"),/INVALID_STATE/);
+  await fails(review(queued,"APPROVE"),/INVALID_STATE/);
   const unknown = await create(), unknownLease = await begin(unknown.id);
-  assert.equal((await finish(unknown.id,unknownLease,result("SUGGEST",[{ product_id: randomUUID() }]))).status,"REVIEW_REQUIRED");
+  assert.equal((await finish(unknown.id,unknownLease,result("SUGGEST",[{ product_id: randomUUID() }]))).status,"DISCARDED");
 });
 
 test("review RPC validates body even when bypassing HTTP; reviewer cannot issue ready state", async () => {
-  const claim = await create(), lease = await begin(claim.id);
-  await finish(claim.id,lease,result("REVIEW",[]));
-  await fails(review(claim.id,"READY_FOR_DROPOFF"),/VALIDATION_ERROR/);
-  await fails(review(claim.id,"REJECT",null,""),/VALIDATION_ERROR/);
-  await fails(review(claim.id,"REJECT",product,"invalid combination"),/VALIDATION_ERROR/);
-  assert.equal((await root.query("select status from public.claims where id=$1", [claim.id])).rows[0].status,"REVIEW_REQUIRED");
+  const claimId = (await root.query("insert into public.claims(consumer_id,point_id,status) values ($1,$2,'REVIEW_REQUIRED') returning id", [owner,point])).rows[0].id;
+  await fails(review(claimId,"READY_FOR_DROPOFF"),/VALIDATION_ERROR/);
+  await fails(review(claimId,"REJECT",null,""),/VALIDATION_ERROR/);
+  await fails(review(claimId,"REJECT",product,"invalid combination"),/VALIDATION_ERROR/);
+  assert.equal((await root.query("select status from public.claims where id=$1", [claimId])).rows[0].status,"REVIEW_REQUIRED");
 });
 
 test("DB quotas bound recognition and review operations, including direct RPC callers", async () => {

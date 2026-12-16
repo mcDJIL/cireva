@@ -8,7 +8,7 @@ import { IconTile, Panel } from "./ui";
 
 type Point = { id: string; name: string; address: string };
 type Candidate = { product_id: string; name: string; material_category: string; confidence: string | null };
-type IdentifyData = { claim_id: string; status: "AWAITING_CONFIRMATION" | "REVIEW_REQUIRED"; candidates: Candidate[]; source: string; reasons: string[] };
+type IdentifyData = { claim_id: string; status: "AWAITING_CONFIRMATION" | "REVIEW_REQUIRED" | "DISCARDED"; candidates: Candidate[]; source: string; reasons: string[] };
 type ConfirmData = { claim_id: string; status: "READY_FOR_DROPOFF"; token: string; qr_payload: string; token_expires_at: string; claim_expires_at: string; pending_points: number };
 
 const REASON_TEXT: Record<string, string> = {
@@ -327,7 +327,8 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
             {qr ? <span className="rounded-full bg-[#ecfdf5] px-3 py-1 text-[0.6875rem] font-bold text-[#006948]">Siap setor</span>
               : identify?.status === "AWAITING_CONFIRMATION" ? <span className="rounded-full bg-[#fffbeb] px-3 py-1 text-[0.6875rem] font-bold text-[#b15f00]">Kandidat siap</span>
                 : identify?.status === "REVIEW_REQUIRED" ? <span className="rounded-full bg-[#fffbeb] px-3 py-1 text-[0.6875rem] font-bold text-[#b15f00]">Perlu tinjauan</span>
-                  : <span className="rounded-full bg-[#f2f3ff] px-3 py-1 text-[0.6875rem] font-bold text-[#3d4a42]">Menunggu scan</span>}
+                  : identify?.status === "DISCARDED" ? <span className="rounded-full bg-[#fff1f1] px-3 py-1 text-[0.6875rem] font-bold text-[#a82828]">Tidak dikenali</span>
+                    : <span className="rounded-full bg-[#f2f3ff] px-3 py-1 text-[0.6875rem] font-bold text-[#3d4a42]">Menunggu scan</span>}
           </header>
 
           {!identify && !qr ? (
@@ -359,6 +360,14 @@ export function ScanWorkbench({ points }: { points: Point[] }) {
               <p className="flex items-center gap-2 font-heading text-sm font-bold text-[#b15f00]"><Icon name="eye" size={16} /> Perlu tinjauan manual</p>
               {reviewReasons.map((reason, index) => <p key={index} className="text-xs leading-relaxed text-[#7a4a08]">{reason}</p>)}
               <p className="text-[0.6875rem] leading-relaxed text-[#7a4a08]">Pantau status di Riwayat; petugas akan menyetujui atau menolak kandidat.</p>
+            </div>
+          ) : null}
+
+          {identify?.status === "DISCARDED" ? (
+            <div className="animate-fade-up grid gap-2 rounded-[1.25rem] border border-[#fecaca] bg-[linear-gradient(160deg,#fff5f5,#fff1f1)] p-4">
+              <p className="flex items-center gap-2 font-heading text-sm font-bold text-[#a82828]"><Icon name="scan" size={16} /> Produk belum teridentifikasi</p>
+              <p className="text-xs leading-relaxed text-[#7a2e2e]">Hasil scan ini tidak disimpan — tidak masuk riwayat dan tidak diproses petugas. Pastikan kemasan bersih, terang, dan terlihat utuh, lalu pindai ulang.</p>
+              {reviewReasons.length ? <p className="text-[0.6875rem] text-[#a87c7c]">Alasan sistem: {identify.reasons.join(", ")}</p> : null}
             </div>
           ) : null}
 
