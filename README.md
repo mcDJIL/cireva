@@ -6,7 +6,7 @@
 |---|---|
 | Web (hosted, HTTPS) | <https://cireva.site> |
 | Source code | <https://github.com/mcDJIL/cireva> |
-| Video demo | `[ISI LINK DRIVE]` |
+| Video demo | <https://drive.google.com/drive/folders/1ZmECdsQ1w0pbZ0SnUDqxsrag45bpJF3X?usp=sharing> |
 
 ## Apa yang dibangun
 
@@ -17,6 +17,10 @@ Vertical slice nyata (bukan mockup) alur **pindai → konfirmasi → verifikasi 
 - **Brand** — metrik sirkulasi dari data nyata, kelola alokasi insentif (tarif append-only per versi), top-up dana demo, ledger ter-redaksi, ekspor CSV ter-cakup.
 - **Admin (staf)** — antrean review AI, review pengajuan kemitraan, monitor klaim/user/organisasi, audit trail.
 
+### Halaman kemitraan (`/kemitraan`)
+
+Halaman publik `/kemitraan` adalah jalur resmi bagi brand dan partner untuk mendaftar: pengajuan dikirim sebagai `organization_applications`, lalu direview dan disetujui oleh ADMIN melalui dashboard admin. Setelah disetujui, akun organisasi beserta membership rolenya diprovisikan oleh staf — akun BRAND/PARTNER tidak bisa didapat lewat registrasi mandiri (self-grant ditolak di level database).
+
 Invarian yang ditegakkan database (RLS default-deny + RPC transaksional): tidak ada poin sebelum penerimaan fisik; verifikasi + lima catatan ledger + komitmen budget + audit + idempotensi dalam **satu transaksi PostgreSQL**; replay tidak pernah mengkredit dua kali; budget kurang berarti tolak total, tanpa partial write; semua nilai finansial adalah **simulasi berlabel demo**.
 
 ## Akun demo (semua data sintetis berlabel demo)
@@ -26,21 +30,17 @@ Semua akun memakai password yang sama: `MYtc6MRVALvmbf7hqmU2Ad03`
 | Email | Peran | Dashboard |
 |---|---|---|
 | `konsumen@cireva.test` | CONSUMER (konsumen) | `/app` |
-| `brand.a@cireva.test` | BRAND (Brand Demo A) | `/brand` |
-| `brand.b@cireva.test` | BRAND (Brand Demo B) | `/brand` |
-| `partner.a@cireva.test` | PARTNER (Partner Demo A) | `/partner` |
-| `processor.a@cireva.test` | PARTNER (Processor Demo A) | `/partner` |
+| `brand.a@cireva.test` | BRAND (Brand A) | `/brand` |
+| `brand.b@cireva.test` | BRAND (Brand B) | `/brand` |
+| `partner.a@cireva.test` | PARTNER (partner) | `/partner` |
 | `admin@cireva.test` | ADMIN (staf) | `/admin` |
-| `reviewer@cireva.test` | ADMIN (staf, warisan refactor 008) | `/admin` |
-
-Registrasi publik hanya membuat CONSUMER; role lain diprovisi server-side. Tidak ada pembayaran, bank, KTP, atau kemitraan nyata.
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack, `proxy.ts`) + React 19 + TypeScript strict
 - Tailwind CSS 4
 - Supabase Auth + PostgreSQL + RLS (Storage privat dengan signed URL)
-- Vision adapter server-side: gateway OpenAI-compatible (SumoPod `glm-5.3-flash`, terpilih tim), DeepSeek, CLIP lokal ONNX, atau review manual
+- Vision adapter server-side: gateway OpenAI-compatible (InferHub `glm-5.3-flash`, terpilih tim)
 - Deploy: Docker + nginx + Let's Encrypt di VPS
 - npm workspaces sebagai monorepo
 
