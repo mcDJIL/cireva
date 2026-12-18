@@ -50,7 +50,7 @@ export function BatchBuilder({ available }: { available: PartnerReceipt[] }) {
         body: JSON.stringify({ claim_ids: [...selected] }),
       });
       setSelected(new Set());
-      // The unified partner org processes its own batches (ADR-035/ADR-039):
+      // The unified partner org processes its own batches:
       // creation auto-dispatches, so continue straight on Pengolahan & Recovery.
       router.push("/partner/processing");
       router.refresh();

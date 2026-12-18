@@ -120,9 +120,9 @@ const report = {
   runs,
 };
 
-const docsDir = path.join(repoRoot, "docs");
-mkdirSync(docsDir, { recursive: true });
-const outPath = path.join(docsDir, "vision-bench-results.json");
+const outputDir = path.join(repoRoot, ".cache");
+mkdirSync(outputDir, { recursive: true });
+const outPath = path.join(outputDir, "vision-bench-results.json");
 writeFileSync(outPath, `${JSON.stringify(report, null, 2)}\n`);
 
 console.log(`model: ${MODEL_VERSION}`);
